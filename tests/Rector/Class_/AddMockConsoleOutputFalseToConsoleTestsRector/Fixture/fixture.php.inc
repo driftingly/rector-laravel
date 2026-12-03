@@ -24,7 +24,7 @@ use Illuminate\Foundation\Testing\TestCase;
 
 final class SomeTest extends TestCase
 {
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->mockConsoleOutput = false;
