@@ -9,6 +9,7 @@ use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -18,7 +19,6 @@ use Rector\Enum\ObjectReference;
 use Rector\NodeAnalyzer\PropertyFetchAnalyzer;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PhpParser\Node\Value\ValueResolver;
-use Rector\PHPUnit\NodeAnalyzer\SetUpMethodDecorator;
 use Rector\Privatization\NodeManipulator\VisibilityManipulator;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -38,7 +38,6 @@ final class AddMockConsoleOutputFalseToConsoleTestsRector extends AbstractRector
 {
     public function __construct(
         private readonly PropertyFetchAnalyzer $propertyFetchAnalyzer,
-        private readonly SetUpMethodDecorator $setUpMethodDecorator,
         private readonly VisibilityManipulator $visibilityManipulator,
         private readonly BetterNodeFinder $betterNodeFinder,
         private readonly ValueResolver $valueResolver,
@@ -128,7 +127,7 @@ CODE_SAMPLE
                 new Expression(new StaticCall(new Name(ObjectReference::PARENT), MethodName::SET_UP)),
                 new Expression($assign),
             ];
-            $this->setUpMethodDecorator->decorate($setUpClassMethod);
+            $setUpClassMethod->returnType = new Identifier('void');
             $this->visibilityManipulator->makeProtected($setUpClassMethod);
 
             $node->stmts = array_merge([$setUpClassMethod], $node->stmts);
