@@ -55,10 +55,6 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): Equal|Identical|null
     {
-        if (! $node instanceof Equal && ! $node instanceof Identical) {
-            return null;
-        }
-
         $result = $this->matchModelComparison($node);
         if ($result === null) {
             return null;
