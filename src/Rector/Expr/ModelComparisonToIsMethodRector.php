@@ -53,7 +53,7 @@ CODE_SAMPLE
     /**
      * @param  Equal|Identical  $node
      */
-    public function refactor(Node $node): ?Node
+    public function refactor(Node $node): Equal|Identical|null
     {
         if (! $node instanceof Equal && ! $node instanceof Identical) {
             return null;
