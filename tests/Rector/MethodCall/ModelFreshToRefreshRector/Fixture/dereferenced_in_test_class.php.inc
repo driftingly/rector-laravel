@@ -2,7 +2,7 @@
 
 namespace RectorLaravel\Tests\Rector\MethodCall\ModelFreshToRefreshRector\Fixture;
 
-use Illuminate\Foundation\Testing\TestCase;
+use PHPUnit\Framework\TestCase;
 use UserLand\SomeModel;
 
 class SomeTest extends TestCase
@@ -20,7 +20,7 @@ class SomeTest extends TestCase
 
 namespace RectorLaravel\Tests\Rector\MethodCall\ModelFreshToRefreshRector\Fixture;
 
-use Illuminate\Foundation\Testing\TestCase;
+use PHPUnit\Framework\TestCase;
 use UserLand\SomeModel;
 
 class SomeTest extends TestCase

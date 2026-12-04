@@ -9,9 +9,10 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
-use PHPStan\Analyser\Scope;
 use PHPStan\Type\ObjectType;
 use Rector\PHPStan\ScopeFetcher;
+use Rector\PHPUnit\Enum\PHPUnitClassName;
+use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
@@ -24,9 +25,11 @@ use RectorLaravel\Tests\Rector\MethodCall\ModelFreshToRefreshRector\ModelFreshTo
  */
 final class ModelFreshToRefreshRector extends AbstractRector
 {
-    private const string TEST_CASE_CLASS = 'Illuminate\Foundation\Testing\TestCase';
-
     private const string MODEL_CLASS = 'Illuminate\Database\Eloquent\Model';
+
+    public function __construct(
+        private readonly TestsNodeAnalyzer $testsNodeAnalyzer,
+    ) {}
 
     public function getRuleDefinition(): RuleDefinition
     {
@@ -35,7 +38,7 @@ final class ModelFreshToRefreshRector extends AbstractRector
             [
                 new CodeSample(
                     <<<'CODE_SAMPLE'
-use Illuminate\Foundation\Testing\TestCase;
+use PHPUnit\Framework\TestCase;
 
 class SomeTest extends TestCase
 {
@@ -48,7 +51,7 @@ class SomeTest extends TestCase
 }
 CODE_SAMPLE,
                     <<<'CODE_SAMPLE'
-use Illuminate\Foundation\Testing\TestCase;
+use PHPUnit\Framework\TestCase;
 
 class SomeTest extends TestCase
 {
@@ -87,7 +90,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! $this->isInLaravelTestCaseScope(ScopeFetcher::fetch($node))) {
+        if (! $this->isInTestScope($node)) {
             return null;
         }
 
@@ -96,19 +99,20 @@ CODE_SAMPLE
         return $node;
     }
 
-    private function isInLaravelTestCaseScope(Scope $scope): bool
+    private function isInTestScope(Node $node): bool
     {
-        if ($scope->isInClass()) {
-            return $scope->getClassReflection()->is(self::TEST_CASE_CLASS);
+        if ($this->testsNodeAnalyzer->isInTestClass($node)) {
+            return true;
         }
 
         // Pest closures: `@param-closure-this` on the test function makes `$this` a TestCase
-        if (! $scope->hasVariableType('this')->yes()) {
+        $scope = ScopeFetcher::fetch($node);
+        if ($scope->isInClass() || ! $scope->hasVariableType('this')->yes()) {
             return false;
         }
 
         $thisType = $scope->getType(new Variable('this'));
 
-        return (new ObjectType(self::TEST_CASE_CLASS))->isSuperTypeOf($thisType)->yes();
+        return (new ObjectType(PHPUnitClassName::TEST_CASE))->isSuperTypeOf($thisType)->yes();
     }
 }

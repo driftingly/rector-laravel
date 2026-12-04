@@ -2,7 +2,7 @@
 
 namespace RectorLaravel\Tests\Rector\MethodCall\ModelFreshToRefreshRector\Fixture;
 
-use Illuminate\Foundation\Testing\TestCase;
+use PHPUnit\Framework\TestCase;
 use UserLand\SomeModel;
 
 class SkipNotDereferencedTest extends TestCase

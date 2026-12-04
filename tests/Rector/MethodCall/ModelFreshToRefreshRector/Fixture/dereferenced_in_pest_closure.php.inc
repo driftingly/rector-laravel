@@ -3,7 +3,7 @@
 namespace RectorLaravel\Tests\Rector\MethodCall\ModelFreshToRefreshRector\Fixture;
 
 use Closure;
-use Illuminate\Foundation\Testing\TestCase;
+use PHPUnit\Framework\TestCase;
 use UserLand\SomeModel;
 
 /**
@@ -28,7 +28,7 @@ runTest(function () {
 namespace RectorLaravel\Tests\Rector\MethodCall\ModelFreshToRefreshRector\Fixture;
 
 use Closure;
-use Illuminate\Foundation\Testing\TestCase;
+use PHPUnit\Framework\TestCase;
 use UserLand\SomeModel;
 
 /**
