@@ -33,7 +33,7 @@ final class EloquentWhereIdToWhereKeyRector extends AbstractRector
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
-            'Refactor model calls to the primary key using the `whereKey` and `whereKeyNot` methods',
+            'Refactor model calls to the primary key, including `whereIn` and `whereNotIn`, using the `whereKey` and `whereKeyNot` methods',
             [
                 new CodeSample(
                     <<<'CODE_SAMPLE'
@@ -55,6 +55,16 @@ User::whereKeyNot($user)->get();
 User::whereKeyNot($user)->get();
 CODE_SAMPLE
                 ),
+                new CodeSample(
+                    <<<'CODE_SAMPLE'
+User::whereIn('id', [1, 2, 3])->get();
+User::whereNotIn('id', [1, 2, 3])->get();
+CODE_SAMPLE,
+                    <<<'CODE_SAMPLE'
+User::whereKey([1, 2, 3])->get();
+User::whereKeyNot([1, 2, 3])->get();
+CODE_SAMPLE
+                ),
             ]
         );
     }
@@ -74,6 +84,14 @@ CODE_SAMPLE
     {
         if (! $node instanceof MethodCall && ! $node instanceof StaticCall) {
             return null;
+        }
+
+        if ($this->queryBuilderAnalyzer->isMatchingCall($node, 'whereIn')) {
+            return $this->refactorWhereIn($node, 'whereKey');
+        }
+
+        if ($this->queryBuilderAnalyzer->isMatchingCall($node, 'whereNotIn')) {
+            return $this->refactorWhereIn($node, 'whereKeyNot');
         }
 
         $isWhere = $this->queryBuilderAnalyzer->isMatchingCall($node, 'where');
@@ -119,6 +137,31 @@ CODE_SAMPLE
 
         $node->name = new Identifier($operator === '=' ? 'whereKey' : 'whereKeyNot');
         $node->args = [new Arg($propertyFetch->var)];
+
+        return $node;
+    }
+
+    private function refactorWhereIn(MethodCall|StaticCall $node, string $newMethodName): ?Node
+    {
+        $args = $node->getArgs();
+        if (count($args) !== 2 || ! $args[0]->value instanceof String_) {
+            return null;
+        }
+
+        // whereKey() only handles arrays and Arrayable, not closures or subqueries
+        $valueType = $this->getType($args[1]->value);
+        if (! $valueType->isArray()->yes()
+            && ! (new ObjectType('Illuminate\Contracts\Support\Arrayable'))->isSuperTypeOf($valueType)->yes()) {
+            return null;
+        }
+
+        $primaryKey = $this->resolvePrimaryKey($node);
+        if ($primaryKey === null || $args[0]->value->value !== $primaryKey) {
+            return null;
+        }
+
+        $node->name = new Identifier($newMethodName);
+        $node->args = [$args[1]];
 
         return $node;
     }

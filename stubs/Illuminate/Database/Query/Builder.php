@@ -56,6 +56,22 @@ class Builder implements \Illuminate\Contracts\Database\Query\Builder
         return $this;
     }
 
+    /**
+     * @return $this
+     */
+    public function whereIn($column, $values, $boolean = 'and', $not = false): static
+    {
+        return $this;
+    }
+
+    /**
+     * @return $this
+     */
+    public function whereNotIn($column, $values, $boolean = 'and'): static
+    {
+        return $this;
+    }
+
     protected function protectedMethodBelongsToQueryBuilder(): void {}
 
     private function privateMethodBelongsToQueryBuilder(): void {}

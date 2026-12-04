@@ -49,4 +49,20 @@ class Builder extends QueryBuilder implements \Illuminate\Contracts\Database\Elo
     {
         return $this;
     }
+
+    /**
+     * @return $this
+     */
+    public function whereIn($column, $values, $boolean = 'and', $not = false): static
+    {
+        return $this;
+    }
+
+    /**
+     * @return $this
+     */
+    public function whereNotIn($column, $values, $boolean = 'and'): static
+    {
+        return $this;
+    }
 }
