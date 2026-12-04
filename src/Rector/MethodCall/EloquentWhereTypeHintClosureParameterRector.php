@@ -111,7 +111,10 @@ CODE_SAMPLE
             ? $node->var
             : $node->class;
 
-        $type = $this->isObjectType($classOrVar, new ObjectType('Illuminate\Database\Eloquent\Model'))
+        $isEloquent = $this->isObjectType($classOrVar, new ObjectType('Illuminate\Database\Eloquent\Model'))
+            || $this->isObjectType($classOrVar, new ObjectType('Illuminate\Contracts\Database\Eloquent\Builder'));
+
+        $type = $isEloquent
             ? 'Illuminate\Contracts\Database\Eloquent\Builder'
             : 'Illuminate\Contracts\Database\Query\Builder';
 

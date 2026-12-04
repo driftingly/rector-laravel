@@ -16,7 +16,7 @@ if (class_exists('Illuminate\Database\Eloquent\Relations\Relation')) {
  *
  * @mixin Builder<TRelatedModel>
  */
-abstract class Relation
+abstract class Relation implements \Illuminate\Contracts\Database\Eloquent\Builder
 {
     /**
      * An array to map morph names to their class names in the database.
