@@ -14,6 +14,7 @@ class SkipUnsafeArguments
         $unpacked = (int) $request->input(...$arguments);
         $extraArgument = (float) $request->input('price', 0, 'extra');
         $missingKey = (int) $request->input();
+        $firstClassCallable = (int) $request->input(...);
     }
 }
 

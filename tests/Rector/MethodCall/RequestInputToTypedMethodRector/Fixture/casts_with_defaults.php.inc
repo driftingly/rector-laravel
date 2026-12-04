@@ -13,6 +13,8 @@ class CastsWithDefaults
         $name = (string) $request->input('name', '');
         $fallback = (string) $request->input('name', 'Guest');
         $null = (string) $request->input('name', null);
+        $nullAge = (int) $request->input('age', null);
+        $nullTags = (array) $request->input('tags', null);
         $age = (int) $request->input('age', 0);
         $page = (int) $request->input('page', self::PER_PAGE);
         $price = (float) $request->input('price', 0);
@@ -40,7 +42,9 @@ class CastsWithDefaults
     {
         $name = $request->string('name')->toString();
         $fallback = $request->string('name', 'Guest')->toString();
-        $null = $request->string('name', null)->toString();
+        $null = $request->string('name')->toString();
+        $nullAge = $request->integer('age');
+        $nullTags = $request->array('tags');
         $age = $request->integer('age');
         $page = $request->integer('page', self::PER_PAGE);
         $price = $request->float('price');

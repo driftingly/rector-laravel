@@ -74,7 +74,7 @@ CODE_SAMPLE
         }
 
         $expr = $node->expr;
-        if ($expr instanceof Coalesce && $expr->right instanceof ConstFetch && $this->isName($expr->right, 'null')) {
+        if ($expr instanceof Coalesce && $this->isAccessorDefault(new Arg($expr->right), $typedMethod)) {
             $expr = $expr->left;
         }
 
@@ -130,6 +130,11 @@ CODE_SAMPLE
     private function isAccessorDefault(Arg $arg, string $typedMethod): bool
     {
         $value = $arg->value;
+
+        // The cast turns null into the accessor's own empty value.
+        if ($value instanceof ConstFetch && $this->isName($value, 'null')) {
+            return true;
+        }
 
         return match ($typedMethod) {
             'string' => $value instanceof ScalarString && $value->value === '',
