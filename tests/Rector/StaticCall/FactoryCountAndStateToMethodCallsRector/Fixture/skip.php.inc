@@ -42,6 +42,8 @@ function returnsNull(): null
 function skip(mixed $mixed, int $int, array $states, User $model)
 {
     User::factory();
+    User::factory(null);
+    User::factory(count: null);
     User::factory()->count(3);
     User::factory(config('x'));
     User::factory($mixed);

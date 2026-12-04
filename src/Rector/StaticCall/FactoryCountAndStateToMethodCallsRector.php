@@ -68,7 +68,7 @@ CODE_SAMPLE
         }
 
         $methodCalls = $this->resolveMethodCalls($node);
-        if ($methodCalls === null) {
+        if ($methodCalls === null || $methodCalls === []) {
             return null;
         }
 
