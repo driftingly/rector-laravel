@@ -25,6 +25,7 @@ use RectorLaravel\Rector\FuncCall\ThrowIfAndThrowUnlessExceptionsToUseClassStrin
 use RectorLaravel\Rector\FuncCall\UnlinkFuncCallToFileFacadeDeleteRector;
 use RectorLaravel\Rector\MethodCall\EloquentOrderByToLatestOrOldestRector;
 use RectorLaravel\Rector\MethodCall\EloquentQueryToModelStaticMethodRector;
+use RectorLaravel\Rector\MethodCall\EloquentWhereIdToWhereKeyRector;
 use RectorLaravel\Rector\MethodCall\RedirectBackToBackHelperRector;
 use RectorLaravel\Rector\MethodCall\RedirectRouteToToRouteHelperRector;
 use RectorLaravel\Rector\MethodCall\ReverseConditionableMethodCallRector;
@@ -64,4 +65,5 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->rule(RelationTableStringToPivotClassRector::class);
     $rectorConfig->rule(UnlinkFuncCallToFileFacadeDeleteRector::class);
     $rectorConfig->rule(RemoveDefaultAuthorizeTrueFromFormRequestRector::class);
+    $rectorConfig->rule(EloquentWhereIdToWhereKeyRector::class);
 };
