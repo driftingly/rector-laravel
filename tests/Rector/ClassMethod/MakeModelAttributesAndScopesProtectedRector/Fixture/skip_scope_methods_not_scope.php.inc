@@ -34,11 +34,6 @@ class SkipScopeMethodsNotScope extends Model
         return $this->where('foo', true);
     }
 
-    public function scopeString(Builder $builder): string
-    {
-        return 'foo';
-    }
-
     public function scopeVoid(): void {}
 }
 
