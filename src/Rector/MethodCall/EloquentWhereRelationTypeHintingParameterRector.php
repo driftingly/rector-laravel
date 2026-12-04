@@ -54,11 +54,11 @@ $query->whereHas('posts', function ($query) {
 CODE_SAMPLE
                     ,
                     <<<'CODE_SAMPLE'
-User::whereHas('posts', function (\Illuminate\Contracts\Database\Query\Builder $query) {
+User::whereHas('posts', function (\Illuminate\Contracts\Database\Eloquent\Builder $query) {
     $query->where('is_published', true);
 });
 
-$query->whereHas('posts', function (\Illuminate\Contracts\Database\Query\Builder $query) {
+$query->whereHas('posts', function (\Illuminate\Contracts\Database\Eloquent\Builder $query) {
     $query->where('is_published', true);
 });
 CODE_SAMPLE
@@ -112,7 +112,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $param->type = new FullyQualified('Illuminate\Contracts\Database\Query\Builder');
+        $param->type = new FullyQualified('Illuminate\Contracts\Database\Eloquent\Builder');
 
         return $node;
     }
