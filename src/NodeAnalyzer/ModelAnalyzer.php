@@ -127,6 +127,33 @@ final readonly class ModelAnalyzer
     }
 
     /**
+     * Whether removing the model's own declaration of the given method would make
+     * Illuminate\Database\Eloquent\Model's implementation run, rather than an
+     * override from a trait used by the model or from a parent class.
+     */
+    public function isInheritedFromBaseModel(ClassReflection $classReflection, string $methodName): bool
+    {
+        foreach ($classReflection->getTraits() as $traitReflection) {
+            if ($traitReflection->hasNativeMethod($methodName)) {
+                return false;
+            }
+        }
+
+        $parentClassReflection = $classReflection->getParentClass();
+        if (! $parentClassReflection instanceof ClassReflection) {
+            return false;
+        }
+
+        if (! $parentClassReflection->hasNativeMethod($methodName)) {
+            return true;
+        }
+
+        return $parentClassReflection->getNativeMethod($methodName)
+            ->getDeclaringClass()
+            ->getName() === 'Illuminate\Database\Eloquent\Model';
+    }
+
+    /**
      * @param  class-string<Model>|ObjectType  $model
      */
     public function isRelationshipOnModel(string|ObjectType $model, string $relationName, Scope $scope): bool

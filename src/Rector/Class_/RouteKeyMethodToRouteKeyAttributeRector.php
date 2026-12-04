@@ -12,14 +12,17 @@ use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\ObjectType;
 use Rector\Php80\NodeAnalyzer\PhpAttributeAnalyzer;
+use Rector\Reflection\ReflectionResolver;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use Rector\TypeDeclarationDocblocks\NodeFinder\ReturnNodeFinder;
 use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
 use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 use RectorLaravel\AbstractRector;
+use RectorLaravel\NodeAnalyzer\ModelAnalyzer;
 use RectorLaravel\Tests\Rector\Class_\RouteKeyMethodToRouteKeyAttributeRector\RouteKeyMethodToRouteKeyAttributeRectorTest;
 
 /**
@@ -30,6 +33,8 @@ final class RouteKeyMethodToRouteKeyAttributeRector extends AbstractRector imple
     public function __construct(
         private readonly PhpAttributeAnalyzer $phpAttributeAnalyzer,
         private readonly ReturnNodeFinder $returnNodeFinder,
+        private readonly ReflectionResolver $reflectionResolver,
+        private readonly ModelAnalyzer $modelAnalyzer,
     ) {}
 
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
@@ -88,6 +93,16 @@ CODE_SAMPLE
 
         $routeKeyMethod = $node->getMethod('getRouteKeyName');
         if (! $routeKeyMethod instanceof ClassMethod) {
+            return null;
+        }
+
+        $classReflection = $this->reflectionResolver->resolveClassReflection($node);
+        if (! $classReflection instanceof ClassReflection) {
+            return null;
+        }
+
+        // the attribute is only read by Model::getRouteKeyName(), so it must be what runs once the method is removed
+        if (! $this->modelAnalyzer->isInheritedFromBaseModel($classReflection, 'getRouteKeyName')) {
             return null;
         }
 
