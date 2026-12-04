@@ -19,31 +19,19 @@ use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\NodeVisitor;
 use PHPStan\Type\ObjectType;
 use Rector\PhpDocParser\NodeTraverser\SimpleCallableNodeTraverser;
+use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
 use RectorLaravel\Tests\Rector\Catch_\AddExceptionToLoggerContextInCatchBlockRector\AddExceptionToLoggerContextInCatchBlockRectorTest;
 
+use function array_values;
 use function count;
 use function in_array;
 use function is_string;
 
 /**
- * PSR-3 requires an exception passed in the logger context to be under the `exception` key. Monolog
- * handlers of Sentry, Bugsnag, Rollbar, Honeybadger, Flare and New Relic only read that key: under
- * another key, or when it is missing, they report a plain message without the exception class and
- * its stack trace. See https://www.php-fig.org/psr/psr-3/#13-context
- *
- * The rule is not part of any set. It only rewrites calls it can prove safe:
- *
- * - the receiver is a `Psr\Log\LoggerInterface` or the `Log` facade, and the method is one of the
- *   PSR-3 logging methods (`error()`, `log()`...);
- * - the context is missing or an array literal. A context held in a variable is left alone because
- *   the same array may be used for something else than logging;
- * - an existing `exception` key is never touched, whatever its value.
- *
- * Calls inside a closure, an arrow function or a nested catch block are not rewritten with the
- * outer exception.
+ * Puts the caught exception under the PSR-3 "exception" context key, so error trackers report its stack trace
  *
  * @see AddExceptionToLoggerContextInCatchBlockRectorTest
  */
@@ -58,6 +46,10 @@ final class AddExceptionToLoggerContextInCatchBlockRector extends AbstractRector
     private const string LOG_FACADE = 'Illuminate\Support\Facades\Log';
 
     private const string LOGGER_INTERFACE = 'Psr\Log\LoggerInterface';
+
+    public function __construct(
+        private readonly ValueResolver $valueResolver,
+    ) {}
 
     public function getRuleDefinition(): RuleDefinition
     {
@@ -211,17 +203,33 @@ CODE_SAMPLE
                 return false;
             }
 
-            if ($item->key instanceof String_ && $item->key->value === self::EXCEPTION_KEY) {
+            // a constant key may resolve to "exception" too
+            if ($item->key instanceof Node && $this->valueResolver->isValue($item->key, self::EXCEPTION_KEY)) {
                 return false;
             }
         }
 
-        foreach ($context->items as $item) {
-            if ($this->isSameVariable($item->value, $caughtVariable)) {
-                $item->key = new String_(self::EXCEPTION_KEY);
-
-                return true;
+        $hasRenamedKey = false;
+        foreach ($context->items as $key => $item) {
+            if (! $this->isSameVariable($item->value, $caughtVariable)) {
+                continue;
             }
+
+            // keep the exception once, under the "exception" key
+            if ($hasRenamedKey) {
+                unset($context->items[$key]);
+
+                continue;
+            }
+
+            $item->key = new String_(self::EXCEPTION_KEY);
+            $hasRenamedKey = true;
+        }
+
+        if ($hasRenamedKey) {
+            $context->items = array_values($context->items);
+
+            return true;
         }
 
         $context->items[] = $this->createExceptionItem($caughtVariable);
