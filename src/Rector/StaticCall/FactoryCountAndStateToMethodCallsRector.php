@@ -81,7 +81,7 @@ CODE_SAMPLE
     }
 
     /**
-     * Late static binding or an expression receiver may dispatch to a model that overrides factory().
+     * Ensures factory() resolves to HasFactory::factory(), not an override
      */
     private function callsHasFactoryMethod(StaticCall $staticCall): bool
     {
@@ -99,6 +99,7 @@ CODE_SAMPLE
             return false;
         }
 
+        // BetterReflection reports the trait as declaring class, native reflection reports the using class
         $factoryMethod = $classReflection->getNativeReflection()->getMethod('factory')->getBetterReflection();
 
         return $factoryMethod->getDeclaringClass()->getName() === HasFactory::class;
