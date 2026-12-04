@@ -16,6 +16,7 @@ if (class_exists('Illuminate\Database\Eloquent\Model')) {
  */
 abstract class Model
 {
+    use HasCollection;
     use HasRelationships;
 
     /**
@@ -117,6 +118,16 @@ abstract class Model
     public function getKeyName()
     {
         return $this->primaryKey;
+    }
+
+    /**
+     * Get the route key for the model.
+     *
+     * @return string
+     */
+    public function getRouteKeyName()
+    {
+        return $this->getKeyName();
     }
 
     /**
