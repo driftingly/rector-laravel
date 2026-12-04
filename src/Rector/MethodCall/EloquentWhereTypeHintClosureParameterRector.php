@@ -11,6 +11,7 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name\FullyQualified;
 use PHPStan\Type\ObjectType;
+use PHPStan\Type\Type;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
@@ -71,12 +72,19 @@ CODE_SAMPLE
     }
 
     /**
-     * @param  MethodCall|StaticCall  $node
+     * @param  StaticCall|MethodCall  $node
      */
     public function refactor(Node $node): ?Node
     {
-        if ($this->isWhereMethodWithClosureOrArrowFunction($node)) {
-            return $this->changeClosureParamType($node);
+        $type = new ObjectType('Illuminate\Contracts\Database\Eloquent\Builder');
+
+        if ($node instanceof MethodCall) {
+            $type = $this->getType($node->var);
+        }
+
+        /** @phpstan-ignore argument.type */
+        if ($this->isWhereMethodWithClosureOrArrowFunction($node) && $this->changeClosureParamType($node, $type)) {
+            return $node;
         }
 
         return null;
@@ -91,33 +99,32 @@ CODE_SAMPLE
         return ($node->getArgs()[0]->value ?? null) instanceof Closure || ($node->getArgs()[0]->value ?? null) instanceof ArrowFunction;
     }
 
-    private function changeClosureParamType(MethodCall|StaticCall $node): ?Node
+    /**
+     * @param  ObjectType  $type
+     */
+    private function changeClosureParamType(MethodCall|StaticCall $node, Type $type): bool
     {
         /** @var ArrowFunction|Closure $closure */
         $closure = $node->getArgs()[0]
             ->value;
 
         if (! isset($closure->getParams()[0])) {
-            return null;
+            return false;
         }
 
         $param = $closure->getParams()[0];
 
         if ($param->type !== null) {
-            return null;
+            return false;
         }
 
-        $classOrVar = $node instanceof MethodCall
-            ? $node->var
-            : $node->class;
+        if ($type->isObject()->no()) {
+            return false;
+        }
 
-        $type = $this->isObjectType($classOrVar, new ObjectType('Illuminate\Database\Eloquent\Model'))
-            ? 'Illuminate\Contracts\Database\Eloquent\Builder'
-            : 'Illuminate\Contracts\Database\Query\Builder';
+        $param->type = new FullyQualified($type->getClassName());
 
-        $param->type = new FullyQualified($type);
-
-        return $node;
+        return true;
     }
 
     private function expectedObjectTypeAndMethodCall(MethodCall|StaticCall $node): bool
