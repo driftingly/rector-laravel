@@ -72,24 +72,6 @@ abstract class Model
     }
 
     /**
-     * @param  mixed  $id
-     * @return static|null
-     */
-    public static function find($id)
-    {
-        return new static;
-    }
-
-    /**
-     * @param  array<string, mixed>  $attributes
-     * @return static
-     */
-    public static function create(array $attributes = [])
-    {
-        return new static($attributes);
-    }
-
-    /**
      * @param  array<int, string>|string  $with
      * @return static|null
      */
