@@ -9,12 +9,16 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\BinaryOp\Equal;
 use PhpParser\Node\Expr\BinaryOp\Identical;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
-use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
-use PHPStan\Type\MixedType;
+use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Return_;
+use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\ObjectType;
+use Rector\PhpParser\AstResolver;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
@@ -25,6 +29,11 @@ use RectorLaravel\Tests\Rector\Expr\ModelComparisonToIsMethodRector\ModelCompari
  */
 final class ModelComparisonToIsMethodRector extends AbstractRector
 {
+    public function __construct(
+        private readonly AstResolver $astResolver,
+        private readonly ReflectionProvider $reflectionProvider,
+    ) {}
+
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
@@ -55,93 +64,157 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?MethodCall
     {
-        $result = $this->matchModelComparison($node);
-        if ($result === null) {
+        if (! $node->left instanceof PropertyFetch || ! $node->right instanceof PropertyFetch) {
             return null;
         }
 
-        [$leftVar, $relationshipName, $rightVar] = $result;
+        return $this->refactorForeignKeyComparison($node->left, $node->right)
+            ?? $this->refactorForeignKeyComparison($node->right, $node->left);
+    }
 
-        if (! $this->couldBeModel($leftVar) || ! $this->couldBeModel($rightVar)) {
+    private function refactorForeignKeyComparison(PropertyFetch $foreignKeyFetch, PropertyFetch $ownerKeyFetch): ?MethodCall
+    {
+        $foreignKey = $this->getName($foreignKeyFetch->name);
+        $ownerKey = $this->getName($ownerKeyFetch->name);
+        if ($foreignKey === null || $ownerKey === null) {
             return null;
         }
 
-        $methodCall = new MethodCall($leftVar, new Identifier($relationshipName));
+        // "national_team_id" => "nationalTeam", keys are verified against the relation below
+        $lastUnderscorePosition = strrpos($foreignKey, '_');
+        if ($lastUnderscorePosition === false || $lastUnderscorePosition === 0) {
+            return null;
+        }
 
-        return new MethodCall($methodCall, new Identifier('is'), [new Arg($rightVar)]);
+        $relationName = lcfirst(str_replace('_', '', ucwords(substr($foreignKey, 0, $lastUnderscorePosition), '_')));
+
+        $childClassName = $this->resolveModelClassName($foreignKeyFetch->var);
+        $relatedClassName = $this->resolveModelClassName($ownerKeyFetch->var);
+        if ($childClassName === null || $relatedClassName === null) {
+            return null;
+        }
+
+        if (! $this->isBelongsToRelation($childClassName, $relationName, $relatedClassName, $foreignKey, $ownerKey)) {
+            return null;
+        }
+
+        $relationCall = new MethodCall($foreignKeyFetch->var, new Identifier($relationName));
+
+        return new MethodCall($relationCall, new Identifier('is'), [new Arg($ownerKeyFetch->var)]);
+    }
+
+    private function resolveModelClassName(Expr $expr): ?string
+    {
+        if (! $this->isObjectType($expr, new ObjectType('Illuminate\Database\Eloquent\Model'))) {
+            return null;
+        }
+
+        $classNames = $this->getType($expr)->getObjectClassNames();
+
+        return count($classNames) === 1 ? $classNames[0] : null;
     }
 
     /**
-     * @return array{Expr, string, Expr}|null
+     * Checks the relation method is "return $this->belongsTo(Related::class, ...)" with matching keys
      */
-    private function matchModelComparison(Equal|Identical $node): ?array
-    {
-        $left = $node->left;
-        $right = $node->right;
+    private function isBelongsToRelation(
+        string $childClassName,
+        string $relationName,
+        string $relatedClassName,
+        string $foreignKey,
+        string $ownerKey
+    ): bool {
+        if (! $this->reflectionProvider->hasClass($childClassName)) {
+            return false;
+        }
 
-        if (! $left instanceof PropertyFetch || ! $right instanceof PropertyFetch) {
+        $childClassReflection = $this->reflectionProvider->getClass($childClassName);
+        if (! $childClassReflection->hasNativeMethod($relationName)) {
+            return false;
+        }
+
+        $classMethod = $this->astResolver->resolveClassMethodFromMethodReflection($childClassReflection->getNativeMethod($relationName));
+        if (! $classMethod instanceof ClassMethod || $classMethod->stmts === null || count($classMethod->stmts) !== 1) {
+            return false;
+        }
+
+        $return = $classMethod->stmts[0];
+        if (! $return instanceof Return_ || ! $return->expr instanceof MethodCall) {
+            return false;
+        }
+
+        $belongsToCall = $return->expr;
+        if (! $this->isName($belongsToCall->var, 'this') || ! $this->isName($belongsToCall->name, 'belongsTo')) {
+            return false;
+        }
+
+        $args = $belongsToCall->getArgs();
+        if ($args === [] || ! $args[0]->value instanceof ClassConstFetch || ! $this->isName($args[0]->value->name, 'class')) {
+            return false;
+        }
+
+        $relationClassName = $this->getName($args[0]->value->class);
+        if ($relationClassName === null) {
+            return false;
+        }
+
+        // custom keys must be string literals to be compared
+        foreach (array_slice($args, 1) as $arg) {
+            if (! $arg->value instanceof String_) {
+                return false;
+            }
+        }
+
+        // is() compares tables too, so the compared model must be exactly the related model
+        if ($relationClassName !== $relatedClassName) {
+            return false;
+        }
+
+        $relatedKeyName = $this->resolvePrimaryKeyName($relationClassName);
+        if ($relatedKeyName === null) {
+            return false;
+        }
+
+        $expectedOwnerKey = $this->resolveStringArg($args, 2) ?? $relatedKeyName;
+        $expectedForeignKey = $this->resolveStringArg($args, 1) ?? $this->snake($relationName) . '_' . $relatedKeyName;
+
+        return $expectedOwnerKey === $ownerKey && $expectedForeignKey === $foreignKey;
+    }
+
+    /**
+     * @param  Arg[]  $args
+     */
+    private function resolveStringArg(array $args, int $position): ?string
+    {
+        if (! isset($args[$position])) {
             return null;
         }
 
-        $leftProperty = $left->name;
-        $rightProperty = $right->name;
+        $value = $args[$position]->value;
 
-        if (! $leftProperty instanceof Identifier || ! $rightProperty instanceof Identifier) {
+        return $value instanceof String_ ? $value->value : null;
+    }
+
+    private function resolvePrimaryKeyName(string $className): ?string
+    {
+        if (! $this->reflectionProvider->hasClass($className)) {
             return null;
         }
 
-        $leftPropertyName = $leftProperty->name;
-        $rightPropertyName = $rightProperty->name;
+        $nativeReflection = $this->reflectionProvider->getClass($className)->getNativeReflection();
 
-        if ($this->isForeignKeyToIdPattern($leftPropertyName, $rightPropertyName)) {
-            // $model->foreign_key_id == $otherModel->id
-            $relationshipName = $this->extractRelationshipName($leftPropertyName);
-
-            return [$left->var, $relationshipName, $right->var];
+        // custom getKeyName() cannot be resolved statically
+        if ($nativeReflection->getMethod('getKeyName')->getDeclaringClass()->getName() !== 'Illuminate\Database\Eloquent\Model') {
+            return null;
         }
 
-        if ($this->isForeignKeyToIdPattern($rightPropertyName, $leftPropertyName)) {
-            // $otherModel->id == $model->foreign_key_id
-            $relationshipName = $this->extractRelationshipName($rightPropertyName);
+        $primaryKey = $nativeReflection->getDefaultProperties()['primaryKey'] ?? null;
 
-            return [$right->var, $relationshipName, $left->var];
-        }
-
-        return null;
+        return is_string($primaryKey) ? $primaryKey : null;
     }
 
-    private function isForeignKeyToIdPattern(string $leftProperty, string $rightProperty): bool
+    private function snake(string $value): string
     {
-        return str_ends_with($leftProperty, '_id') && $rightProperty === 'id';
-    }
-
-    private function extractRelationshipName(string $foreignKeyProperty): string
-    {
-        return substr($foreignKeyProperty, 0, -3);
-    }
-
-    private function couldBeModel(Expr $expr): bool
-    {
-        $objectType = new ObjectType('Illuminate\Database\Eloquent\Model');
-
-        if ($expr instanceof PropertyFetch) {
-            $varType = $this->getType($expr->var);
-            if ($this->isObjectType($expr->var, $objectType)) {
-                return true;
-            }
-
-            return $varType instanceof MixedType;
-        }
-
-        if ($expr instanceof Variable) {
-            $varType = $this->getType($expr);
-            if ($this->isObjectType($expr, $objectType)) {
-                return true;
-            }
-
-            return $varType instanceof MixedType;
-        }
-
-        return false;
+        return strtolower((string) preg_replace('/(.)(?=[A-Z])/u', '$1_', $value));
     }
 }

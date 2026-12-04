@@ -2,60 +2,24 @@
 
 namespace RectorLaravel\Tests\Rector\Expr\ModelComparisonToIsMethodRector\Fixture;
 
-class User
-{
-    public $id;
-}
+use RectorLaravel\Tests\Rector\Expr\ModelComparisonToIsMethodRector\Source\Team;
+use RectorLaravel\Tests\Rector\Expr\ModelComparisonToIsMethodRector\Source\User;
 
-class Team
+class SkipNonModelVariables
 {
-    public $user_id;
-
-    public function user()
+    public function run($team, $user, Team $typedTeam, User $typedUser, \stdClass $object)
     {
-        return $this->belongsTo(User::class);
+        // unknown types
+        $team->user_id === $user->id;
+
+        // not a model
+        $object->user_id === $typedUser->id;
+
+        // not a property comparison
+        $typedTeam->user_id === 5;
+        $typedTeam->user_id === $typedUser->email;
+        $typedTeam->user_id = $typedUser->id;
     }
 }
-
-// Should NOT be transformed - non-model variables
-$team = new Team();
-$user = new User();
-$index = 0;
-$data = ['key' => 'value'];
-
-$team->user_id = $user->id;
-$team->user_id === $index;
-$post->author_id == $data;
-
-?>
------
-<?php
-
-namespace RectorLaravel\Tests\Rector\Expr\ModelComparisonToIsMethodRector\Fixture;
-
-class User
-{
-    public $id;
-}
-
-class Team
-{
-    public $user_id;
-
-    public function user()
-    {
-        return $this->belongsTo(User::class);
-    }
-}
-
-// Should NOT be transformed - non-model variables
-$team = new Team();
-$user = new User();
-$index = 0;
-$data = ['key' => 'value'];
-
-$team->user_id = $user->id;
-$team->user_id === $index;
-$post->author_id == $data;
 
 ?>

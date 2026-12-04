@@ -2,42 +2,19 @@
 
 namespace RectorLaravel\Tests\Rector\Expr\ModelComparisonToIsMethodRector\Fixture;
 
-use Illuminate\Database\Eloquent\Model;
+use RectorLaravel\Tests\Rector\Expr\ModelComparisonToIsMethodRector\Source\Post;
+use RectorLaravel\Tests\Rector\Expr\ModelComparisonToIsMethodRector\Source\Team;
+use RectorLaravel\Tests\Rector\Expr\ModelComparisonToIsMethodRector\Source\User;
 
-class User extends Model
+class Fixture
 {
-    public $id;
-}
-
-class Team extends Model
-{
-    public $user_id;
-
-    public function user()
+    public function run(Team $team, Post $post, User $user)
     {
-        return $this->belongsTo(User::class);
+        $team->user_id === $user->id;
+        $post->author_id == $user->id;
+        $user->id === $team->user_id;
     }
 }
-
-class Post extends Model
-{
-    public $author_id;
-
-    public function author()
-    {
-        return $this->belongsTo(User::class);
-    }
-}
-
-// Basic comparison cases
-$team->user_id === $user->id;
-$team->user_id === $user->id;
-$post->author_id === $author->id;
-$post->author_id === $author->id;
-
-// Reversed comparison
-$user->id === $team->user_id;
-$author->id === $post->author_id;
 
 ?>
 -----
@@ -45,41 +22,18 @@ $author->id === $post->author_id;
 
 namespace RectorLaravel\Tests\Rector\Expr\ModelComparisonToIsMethodRector\Fixture;
 
-use Illuminate\Database\Eloquent\Model;
+use RectorLaravel\Tests\Rector\Expr\ModelComparisonToIsMethodRector\Source\Post;
+use RectorLaravel\Tests\Rector\Expr\ModelComparisonToIsMethodRector\Source\Team;
+use RectorLaravel\Tests\Rector\Expr\ModelComparisonToIsMethodRector\Source\User;
 
-class User extends Model
+class Fixture
 {
-    public $id;
-}
-
-class Team extends Model
-{
-    public $user_id;
-
-    public function user()
+    public function run(Team $team, Post $post, User $user)
     {
-        return $this->belongsTo(User::class);
+        $team->user()->is($user);
+        $post->author()->is($user);
+        $team->user()->is($user);
     }
 }
-
-class Post extends Model
-{
-    public $author_id;
-
-    public function author()
-    {
-        return $this->belongsTo(User::class);
-    }
-}
-
-// Basic comparison cases
-$team->user()->is($user);
-$team->user()->is($user);
-$post->author()->is($author);
-$post->author()->is($author);
-
-// Reversed comparison
-$team->user()->is($user);
-$post->author()->is($author);
 
 ?>
