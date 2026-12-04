@@ -185,15 +185,10 @@ CODE_SAMPLE,
             return null;
         }
 
-        $modelName = $this->nodeNameResolver->getShortName($className);
+        $relativeModelName = $this->resolveRelativeModelName($className);
 
-        $factoryName = $modelName . 'Factory';
-
-        $currentNamespace = $class->namespacedName?->toString() ?? $className;
-
-        $factoryClassNames = $this->getPotentialFactoryClassNames($currentNamespace, $factoryName);
-
-        foreach ($factoryClassNames as $factoryClassName) {
+        foreach ($this->factoryNamespaces as $factoryNamespace) {
+            $factoryClassName = '\\' . trim($factoryNamespace, '\\') . '\\' . $relativeModelName . 'Factory';
             if ($this->reflectionProvider->hasClass($factoryClassName)) {
                 return $factoryClassName;
             }
@@ -238,49 +233,16 @@ CODE_SAMPLE,
     }
 
     /**
-     * @return string[]
+     * Mirrors Laravel's Factory::resolveFactoryName(), e.g. App\Models\Tenant\User => Tenant\User
      */
-    private function getPotentialFactoryClassNames(string $modelNamespace, string $factoryName): array
+    private function resolveRelativeModelName(string $className): string
     {
-        $factoryClassNames = [];
-
-        foreach ($this->factoryNamespaces as $factoryNamespace) {
-            // Remove leading backslash if present
-            $factoryNamespace = ltrim($factoryNamespace, '\\');
-
-            if (str_contains($modelNamespace, '\\Models\\')) {
-                $modelsPosition = strpos($modelNamespace, '\\Models\\');
-                if ($modelsPosition === false) {
-                    continue;
-                }
-                $afterModels = substr($modelNamespace, $modelsPosition + 8);
-
-                if (str_contains($afterModels, '\\')) {
-                    $namespaceParts = explode('\\', $afterModels);
-                    array_pop($namespaceParts);
-                    $deepNamespace = implode('\\', $namespaceParts);
-
-                    $factoryClassNames[] = '\\' . $factoryNamespace . '\\' . $deepNamespace . '\\' . $factoryName;
-                }
-            } elseif (str_contains($modelNamespace, 'App\\')) {
-                $appPosition = strpos($modelNamespace, 'App\\');
-                if ($appPosition === false) {
-                    continue;
-                }
-                $afterApp = substr($modelNamespace, $appPosition + 4);
-
-                if (str_contains($afterApp, '\\')) {
-                    $namespaceParts = explode('\\', $afterApp);
-                    array_pop($namespaceParts);
-                    $deepNamespace = implode('\\', $namespaceParts);
-
-                    $factoryClassNames[] = '\\' . $factoryNamespace . '\\' . $deepNamespace . '\\' . $factoryName;
-                }
+        foreach (['App\\Models\\', 'App\\'] as $appNamespacePrefix) {
+            if (str_starts_with($className, $appNamespacePrefix)) {
+                return substr($className, strlen($appNamespacePrefix));
             }
-
-            $factoryClassNames[] = '\\' . $factoryNamespace . '\\' . $factoryName;
         }
 
-        return array_unique($factoryClassNames);
+        return $this->nodeNameResolver->getShortName($className);
     }
 }
