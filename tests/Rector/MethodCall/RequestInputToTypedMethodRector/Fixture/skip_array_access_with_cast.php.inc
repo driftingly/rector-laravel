@@ -12,6 +12,10 @@ class ArrayAccessWithCast
         $age = (int) $request['age'];
         $price = (float) $request['price'];
         $isActive = (bool) $request['is_active'];
+        $name = (string) ($request['name'] ?? null);
+        $age = (int) ($request['age'] ?? null);
+        $price = (float) ($request['price'] ?? null);
+        $isActive = (bool) ($request['is_active'] ?? null);
     }
 }
 
