@@ -5,9 +5,8 @@ declare(strict_types=1);
 use Rector\Config\RectorConfig;
 use RectorLaravel\Rector\FuncCall\FuncCallToNewRector;
 
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->import(__DIR__ . '/../../../../../config/config.php');
-    $rectorConfig->ruleWithConfiguration(FuncCallToNewRector::class, [
+return RectorConfig::configure()
+    ->withSets([__DIR__ . '/../../../../../config/config.php'])
+    ->withConfiguredRule(FuncCallToNewRector::class, [
         'collect' => 'Illuminate\Support\Collection',
     ]);
-};

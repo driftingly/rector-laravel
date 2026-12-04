@@ -5,6 +5,5 @@ declare(strict_types=1);
 use Rector\Config\RectorConfig;
 use RectorLaravel\Rector\Class_\HelpPropertyToHelpAttributeRector;
 
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->rule(HelpPropertyToHelpAttributeRector::class);
-};
+return RectorConfig::configure()
+    ->withRules([HelpPropertyToHelpAttributeRector::class]);

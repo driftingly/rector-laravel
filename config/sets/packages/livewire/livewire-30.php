@@ -8,13 +8,12 @@ use Rector\Renaming\ValueObject\RenameAttribute;
 use RectorLaravel\Rector\Class_\LivewireComponentComputedMethodToComputedAttributeRector;
 use RectorLaravel\Rector\Class_\LivewireComponentQueryStringToUrlAttributeRector;
 
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->import(__DIR__ . '/../../../config.php');
-
-    $rectorConfig->rule(LivewireComponentQueryStringToUrlAttributeRector::class);
-    $rectorConfig->rule(LivewireComponentComputedMethodToComputedAttributeRector::class);
-
-    $rectorConfig->ruleWithConfiguration(RenameAttributeRector::class, [
+return RectorConfig::configure()
+    ->withSets([__DIR__ . '/../../../config.php'])
+    ->withRules([
+        LivewireComponentQueryStringToUrlAttributeRector::class,
+        LivewireComponentComputedMethodToComputedAttributeRector::class,
+    ])
+    ->withConfiguredRule(RenameAttributeRector::class, [
         new RenameAttribute('Livewire\Attributes\Rule', 'Livewire\Attributes\Validate'),
     ]);
-};

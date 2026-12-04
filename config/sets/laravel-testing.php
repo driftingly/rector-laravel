@@ -9,11 +9,12 @@ use RectorLaravel\Rector\MethodCall\JsonCallToExplicitJsonCallRector;
 use RectorLaravel\Rector\StaticCall\AssertWithClassStringToTypeHintedClosureRector;
 use RectorLaravel\Rector\StaticCall\CarbonSetTestNowToTravelToRector;
 
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->import(__DIR__ . '/../config.php');
-    $rectorConfig->rule(JsonCallToExplicitJsonCallRector::class);
-    $rectorConfig->rule(AssertStatusToAssertMethodRector::class);
-    $rectorConfig->rule(AssertDatabaseCountToAssertDatabaseEmptyRector::class);
-    $rectorConfig->rule(AssertWithClassStringToTypeHintedClosureRector::class);
-    $rectorConfig->rule(CarbonSetTestNowToTravelToRector::class);
-};
+return RectorConfig::configure()
+    ->withSets([__DIR__ . '/../config.php'])
+    ->withRules([
+        JsonCallToExplicitJsonCallRector::class,
+        AssertStatusToAssertMethodRector::class,
+        AssertDatabaseCountToAssertDatabaseEmptyRector::class,
+        AssertWithClassStringToTypeHintedClosureRector::class,
+        CarbonSetTestNowToTravelToRector::class,
+    ]);

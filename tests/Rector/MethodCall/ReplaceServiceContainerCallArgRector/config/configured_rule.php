@@ -8,10 +8,9 @@ use Rector\Config\RectorConfig;
 use RectorLaravel\Rector\MethodCall\ReplaceServiceContainerCallArgRector;
 use RectorLaravel\ValueObject\ReplaceServiceContainerCallArg;
 
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->import(__DIR__ . '/../../../../../config/config.php');
-
-    $rectorConfig->ruleWithConfiguration(
+return RectorConfig::configure()
+    ->withSets([__DIR__ . '/../../../../../config/config.php'])
+    ->withConfiguredRule(
         ReplaceServiceContainerCallArgRector::class,
         [
             new ReplaceServiceContainerCallArg(
@@ -30,4 +29,3 @@ return static function (RectorConfig $rectorConfig): void {
             ),
         ]
     );
-};

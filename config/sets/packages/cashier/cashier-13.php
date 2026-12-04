@@ -8,10 +8,9 @@ use Rector\Renaming\ValueObject\MethodCallRename;
 use RectorLaravel\Rector\Class_\CashierStripeOptionsToStripeRector;
 
 // see https://github.com/laravel/cashier-stripe/blob/master/UPGRADE.md#upgrading-to-130-from-12x
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->import(__DIR__ . '/../../../config.php');
-
-    $rectorConfig->ruleWithConfiguration(RenameMethodRector::class, [
+return RectorConfig::configure()
+    ->withSets([__DIR__ . '/../../../config.php'])
+    ->withConfiguredRule(RenameMethodRector::class, [
         new MethodCallRename('Laravel\Cashier\Billable', 'subscribedToPlan', 'subscribedToPrice'),
         new MethodCallRename('Laravel\Cashier\Billable', 'onPlan', 'onPrice'),
         new MethodCallRename('Laravel\Cashier\Billable', 'planTaxRates', 'priceTaxRates'),
@@ -23,7 +22,5 @@ return static function (RectorConfig $rectorConfig): void {
         new MethodCallRename('Laravel\Cashier\Subscription', 'addPlan', 'addPrice'),
         new MethodCallRename('Laravel\Cashier\Subscription', 'addPlanAndInvoice', 'addPriceAndInvoice'),
         new MethodCallRename('Laravel\Cashier\Subscription', 'removePlan', 'removePrice'),
-    ]);
-
-    $rectorConfig->rule(CashierStripeOptionsToStripeRector::class);
-};
+    ])
+    ->withRules([CashierStripeOptionsToStripeRector::class]);

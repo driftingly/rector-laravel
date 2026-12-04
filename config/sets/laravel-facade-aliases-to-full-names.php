@@ -5,10 +5,9 @@ declare(strict_types=1);
 use Rector\Config\RectorConfig;
 use Rector\Renaming\Rector\Name\RenameClassRector;
 
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->import(__DIR__ . '/../config.php');
-
-    $rectorConfig->ruleWithConfiguration(RenameClassRector::class, [
+return RectorConfig::configure()
+    ->withSets([__DIR__ . '/../config.php'])
+    ->withConfiguredRule(RenameClassRector::class, [
         'App' => 'Illuminate\Support\Facades\App',
         'Arr' => 'Illuminate\Support\Arr',
         'Artisan' => 'Illuminate\Support\Facades\Artisan',
@@ -52,4 +51,3 @@ return static function (RectorConfig $rectorConfig): void {
         'View' => 'Illuminate\Support\Facades\View',
         'Vite' => 'Illuminate\Support\Facades\Vite',
     ]);
-};
