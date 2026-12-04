@@ -53,7 +53,7 @@ CODE_SAMPLE
     /**
      * @param  Equal|Identical  $node
      */
-    public function refactor(Node $node): Equal|Identical|null
+    public function refactor(Node $node): ?MethodCall
     {
         $result = $this->matchModelComparison($node);
         if ($result === null) {
