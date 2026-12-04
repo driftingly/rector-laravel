@@ -17,42 +17,34 @@ use RectorLaravel\Rector\MethodCall\ReplaceWithoutJobsEventsAndNotificationsWith
 use RectorLaravel\Rector\StaticCall\ReplaceAssertTimesSendWithAssertSentTimesRector;
 
 // see https://laravel.com/docs/10.x/upgrade
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->import(__DIR__ . '/../config.php');
-
-    // https://github.com/laravel/framework/pull/32856/files
-    $rectorConfig->rule(UnifyModelDatesWithCastsRector::class);
-
-    // https://github.com/laravel/framework/pull/44784/files
-    $rectorConfig->rule(DatabaseExpressionCastsToMethodCallRector::class);
-    $rectorConfig->rule(DatabaseExpressionToStringToMethodCallRector::class);
-
-    // https://github.com/laravel/framework/pull/41136/files
-    $rectorConfig->rule(ReplaceExpectsMethodsInTestsRector::class);
-    $rectorConfig->rule(ReplaceAssertTimesSendWithAssertSentTimesRector::class);
-    $rectorConfig->rule(ReplaceWithoutJobsEventsAndNotificationsWithFacadeFakeRector::class);
-
-    $rectorConfig
-        ->ruleWithConfiguration(RenamePropertyRector::class, [
-            // https://github.com/laravel/laravel/commit/edcbe6de7c3f17070bf0ccaa2e2b785158ae5ceb
-            new RenameProperty('Illuminate\Foundation\Http\Kernel', 'routeMiddleware', 'middlewareAliases'),
-        ]);
-
-    $rectorConfig
-        ->ruleWithConfiguration(RenameMethodRector::class, [
-            // https://github.com/laravel/framework/pull/42591/files
-            new MethodCallRename('Illuminate\Support\Facades\Bus', 'dispatchNow', 'dispatchSync'),
-            new MethodCallRename('Illuminate\Foundation\Bus\Dispatchable', 'dispatchNow', 'dispatchSync'),
-            new MethodCallRename('Illuminate\Foundation\Bus\DispatchesJobs', 'dispatchNow', 'dispatchSync'),
-        ]);
-
-    $rectorConfig
-        ->ruleWithConfiguration(RenameFunctionRector::class, [
-            // https://github.com/laravel/framework/pull/42591/files
-            'dispatch_now' => 'dispatch_sync',
-        ]);
-
-    // https://laravel.com/docs/10.x/upgrade#dispatch-return
-    $rectorConfig
-        ->rule(DispatchNonShouldQueueToDispatchSyncRector::class);
-};
+return RectorConfig::configure()
+    ->withSets([__DIR__ . '/../config.php'])
+    ->withRules([
+        // https://github.com/laravel/framework/pull/32856/files
+        UnifyModelDatesWithCastsRector::class,
+        // https://github.com/laravel/framework/pull/44784/files
+        DatabaseExpressionCastsToMethodCallRector::class,
+        DatabaseExpressionToStringToMethodCallRector::class,
+        // https://github.com/laravel/framework/pull/41136/files
+        ReplaceExpectsMethodsInTestsRector::class,
+        ReplaceAssertTimesSendWithAssertSentTimesRector::class,
+        ReplaceWithoutJobsEventsAndNotificationsWithFacadeFakeRector::class,
+    ])
+    ->withConfiguredRule(RenamePropertyRector::class, [
+        // https://github.com/laravel/laravel/commit/edcbe6de7c3f17070bf0ccaa2e2b785158ae5ceb
+        new RenameProperty('Illuminate\Foundation\Http\Kernel', 'routeMiddleware', 'middlewareAliases'),
+    ])
+    ->withConfiguredRule(RenameMethodRector::class, [
+        // https://github.com/laravel/framework/pull/42591/files
+        new MethodCallRename('Illuminate\Support\Facades\Bus', 'dispatchNow', 'dispatchSync'),
+        new MethodCallRename('Illuminate\Foundation\Bus\Dispatchable', 'dispatchNow', 'dispatchSync'),
+        new MethodCallRename('Illuminate\Foundation\Bus\DispatchesJobs', 'dispatchNow', 'dispatchSync'),
+    ])
+    ->withConfiguredRule(RenameFunctionRector::class, [
+        // https://github.com/laravel/framework/pull/42591/files
+        'dispatch_now' => 'dispatch_sync',
+    ])
+    ->withRules([
+        // https://laravel.com/docs/10.x/upgrade#dispatch-return
+        DispatchNonShouldQueueToDispatchSyncRector::class,
+    ]);

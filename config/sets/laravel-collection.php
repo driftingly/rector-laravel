@@ -11,13 +11,14 @@ use RectorLaravel\Rector\MethodCall\CollectionWhereToContainsRector;
 use RectorLaravel\Rector\MethodCall\ConvertEnumerableToArrayToAllRector;
 use RectorLaravel\Rector\MethodCall\UnaliasCollectionMethodsRector;
 
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->import(__DIR__ . '/../config.php');
-    $rectorConfig->rule(AvoidNegatedCollectionContainsOrDoesntContainRector::class);
-    $rectorConfig->rule(AvoidNegatedCollectionFilterOrRejectRector::class);
-    $rectorConfig->rule(CollectionCountComparisonToIsEmptyRector::class);
-    $rectorConfig->rule(CollectionWhereToContainsRector::class);
-    $rectorConfig->rule(ConvertEnumerableToArrayToAllRector::class);
-    $rectorConfig->rule(RangeToCollectionRangeRector::class);
-    $rectorConfig->rule(UnaliasCollectionMethodsRector::class);
-};
+return RectorConfig::configure()
+    ->withSets([__DIR__ . '/../config.php'])
+    ->withRules([
+        AvoidNegatedCollectionContainsOrDoesntContainRector::class,
+        AvoidNegatedCollectionFilterOrRejectRector::class,
+        CollectionCountComparisonToIsEmptyRector::class,
+        CollectionWhereToContainsRector::class,
+        ConvertEnumerableToArrayToAllRector::class,
+        RangeToCollectionRangeRector::class,
+        UnaliasCollectionMethodsRector::class,
+    ]);

@@ -5,6 +5,5 @@ declare(strict_types=1);
 use Rector\Config\RectorConfig;
 use RectorLaravel\Set\LaravelSetList;
 
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->sets([LaravelSetList::LARAVEL_130_WITHOUT_ATTRIBUTES]);
-};
+return RectorConfig::configure()
+    ->withSets([LaravelSetList::LARAVEL_130_WITHOUT_ATTRIBUTES]);

@@ -5,6 +5,5 @@ declare(strict_types=1);
 use Rector\Config\RectorConfig;
 use RectorLaravel\Rector\Class_\UniqueForPropertyToUniqueForAttributeRector;
 
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->rule(UniqueForPropertyToUniqueForAttributeRector::class);
-};
+return RectorConfig::configure()
+    ->withRules([UniqueForPropertyToUniqueForAttributeRector::class]);

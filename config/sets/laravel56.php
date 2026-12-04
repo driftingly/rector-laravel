@@ -11,27 +11,23 @@ use Rector\Visibility\ValueObject\ChangeMethodVisibility;
 
 // see: https://laravel.com/docs/5.6/upgrade
 
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->import(__DIR__ . '/../config.php');
-    $rectorConfig
-        ->ruleWithConfiguration(RenameMethodRector::class, [new MethodCallRename(
-            'Illuminate\Validation\ValidatesWhenResolvedTrait',
+return RectorConfig::configure()
+    ->withSets([__DIR__ . '/../config.php'])
+    ->withConfiguredRule(RenameMethodRector::class, [new MethodCallRename(
+        'Illuminate\Validation\ValidatesWhenResolvedTrait',
+        'validate',
+        'validateResolved'
+    ),
+        new MethodCallRename(
+            'Illuminate\Contracts\Validation\ValidatesWhenResolved',
             'validate',
             'validateResolved'
         ),
-            new MethodCallRename(
-                'Illuminate\Contracts\Validation\ValidatesWhenResolved',
-                'validate',
-                'validateResolved'
-            ),
-        ]);
-
-    $rectorConfig
-        ->ruleWithConfiguration(
-            ChangeMethodVisibilityRector::class,
-            [new ChangeMethodVisibility('Illuminate\Routing\Router', 'addRoute', Visibility::PUBLIC),
-                new ChangeMethodVisibility('Illuminate\Contracts\Auth\Access\Gate', 'raw', Visibility::PUBLIC),
-                new ChangeMethodVisibility('Illuminate\Database\Grammar', 'getDateFormat', Visibility::PUBLIC),
-            ]
-        );
-};
+    ])
+    ->withConfiguredRule(
+        ChangeMethodVisibilityRector::class,
+        [new ChangeMethodVisibility('Illuminate\Routing\Router', 'addRoute', Visibility::PUBLIC),
+            new ChangeMethodVisibility('Illuminate\Contracts\Auth\Access\Gate', 'raw', Visibility::PUBLIC),
+            new ChangeMethodVisibility('Illuminate\Database\Grammar', 'getDateFormat', Visibility::PUBLIC),
+        ]
+    );

@@ -4,7 +4,5 @@ declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
 
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->import(__DIR__ . '/laravel130-core.php');
-    $rectorConfig->import(__DIR__ . '/laravel130-attributes.php');
-};
+return RectorConfig::configure()
+    ->withSets([__DIR__ . '/laravel130-core.php', __DIR__ . '/laravel130-attributes.php']);

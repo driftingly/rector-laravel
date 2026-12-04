@@ -8,10 +8,9 @@ use RectorLaravel\Tests\Rector\StaticCall\RenameStaticMethodRector\Source\NewCla
 use RectorLaravel\Tests\Rector\StaticCall\RenameStaticMethodRector\Source\OldClass;
 use RectorLaravel\ValueObject\RenameStaticMethod;
 
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->import(__DIR__ . '/../../../../../config/config.php');
-    $rectorConfig->ruleWithConfiguration(RenameStaticMethodRector::class, [
+return RectorConfig::configure()
+    ->withSets([__DIR__ . '/../../../../../config/config.php'])
+    ->withConfiguredRule(RenameStaticMethodRector::class, [
         new RenameStaticMethod(OldClass::class, 'get', NewClass::class, 'input'),
         new RenameStaticMethod(OldClass::class, 'oldMethod', OldClass::class, 'newMethod'),
     ]);
-};

@@ -113,18 +113,18 @@ use RectorLaravel\ValueObject\RenameStaticMethod;
  * A rule stays active from its version upwards, so a direct upgrade across several major versions is covered
  * by this one config.
  */
-return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->import(__DIR__ . '/../config.php');
+$internalFunctions = get_defined_functions()['internal'];
 
+return RectorConfig::configure()
+    ->withSets([__DIR__ . '/../config.php'])
     // ---------------------------------------------------------------------------------------------
     // Laravel 5.0 — see https://laravel.com/docs/5.0/upgrade
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameClassRector::class, [
+    ->withComposerBasedRule(RenameClassRector::class, [
         'Illuminate\Cache\CacheManager' => 'Illuminate\Contracts\Cache\Repository',
         'Illuminate\Database\Eloquent\SoftDeletingTrait' => 'Illuminate\Database\Eloquent\SoftDeletes',
-    ], 'laravel/framework', '>=5.0 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameMethodRector::class, [
+    ], 'laravel/framework', '>=5.0 <6.0')
+    ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Illuminate\Contracts\Pagination\Paginator', 'links', 'render'),
         new MethodCallRename('Illuminate\Contracts\Pagination\Paginator', 'getFrom', 'firstItem'),
         new MethodCallRename('Illuminate\Contracts\Pagination\Paginator', 'getTo', 'lastItem'),
@@ -132,25 +132,22 @@ return static function (RectorConfig $rectorConfig): void {
         new MethodCallRename('Illuminate\Contracts\Pagination\Paginator', 'getCurrentPage', 'currentPage'),
         new MethodCallRename('Illuminate\Contracts\Pagination\Paginator', 'getLastPage', 'lastPage'),
         new MethodCallRename('Illuminate\Contracts\Pagination\Paginator', 'getTotal', 'total'),
-    ], 'laravel/framework', '>=5.0 <6.0');
-
+    ], 'laravel/framework', '>=5.0 <6.0')
     // ---------------------------------------------------------------------------------------------
     // Laravel 5.1 — see https://laravel.com/docs/5.1/upgrade
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameClassRector::class, [
+    ->withComposerBasedRule(RenameClassRector::class, [
         'Illuminate\Validation\Validator' => 'Illuminate\Contracts\Validation\Validator',
-    ], 'laravel/framework', '>=5.1 <6.0');
-
+    ], 'laravel/framework', '>=5.1 <6.0')
     // ---------------------------------------------------------------------------------------------
     // Laravel 5.2 — see https://laravel.com/docs/5.2/upgrade
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameClassRector::class, [
+    ->withComposerBasedRule(RenameClassRector::class, [
         'Illuminate\Auth\Access\UnauthorizedException' => 'Illuminate\Auth\Access\AuthorizationException',
         'Illuminate\Http\Exception\HttpResponseException' => 'Illuminate\Foundation\Validation\ValidationException',
         'Illuminate\Foundation\Composer' => 'Illuminate\Support\Composer',
-    ], 'laravel/framework', '>=5.2 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(EventStringToClassConstantRector::class, [
+    ], 'laravel/framework', '>=5.2 <6.0')
+    ->withComposerBasedRule(EventStringToClassConstantRector::class, [
         new StringToClassConstant('artisan.start', 'Illuminate\Console\Events\ArtisanStarting', 'class'),
         new StringToClassConstant('auth.attempting', 'Illuminate\Auth\Events\Attempting', 'class'),
         new StringToClassConstant('auth.login', 'Illuminate\Auth\Events\Login', 'class'),
@@ -166,54 +163,46 @@ return static function (RectorConfig $rectorConfig): void {
         new StringToClassConstant('illuminate.queue.stopping', 'Illuminate\Queue\Events\WorkerStopping', 'class'),
         new StringToClassConstant('mailer.sending', 'Illuminate\Mail\Events\MessageSending', 'class'),
         new StringToClassConstant('router.matched', 'Illuminate\Routing\Events\RouteMatched', 'class'),
-    ], 'laravel/framework', '>=5.2 <6.0');
-
+    ], 'laravel/framework', '>=5.2 <6.0')
     // ---------------------------------------------------------------------------------------------
     // Laravel 5.3 — see https://laravel.com/docs/5.3/upgrade
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RemoveTraitUseRector::class, [
+    ->withComposerBasedRule(RemoveTraitUseRector::class, [
         'Illuminate\Foundation\Auth\Access\AuthorizesResources',
-    ], 'laravel/framework', '>=5.3 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameMethodRector::class, [
+    ], 'laravel/framework', '>=5.3 <6.0')
+    ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Illuminate\Support\Collection', 'lists', 'pluck'),
         new MethodCallRename('Illuminate\Database\Query\Builder', 'lists', 'pluck'),
         new MethodCallRename('Illuminate\Database\Eloquent\Collection', 'withHidden', 'makeVisible'),
         new MethodCallRename('Illuminate\Database\Eloquent\Model', 'withHidden', 'makeVisible'),
-    ], 'laravel/framework', '>=5.3 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RemoveInterfacesRector::class, [
+    ], 'laravel/framework', '>=5.3 <6.0')
+    ->withComposerBasedRule(RemoveInterfacesRector::class, [
         'Illuminate\Contracts\Bus\SelfHandling',
-    ], 'laravel/framework', '>=5.3 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameClassRector::class, [
+    ], 'laravel/framework', '>=5.3 <6.0')
+    ->withComposerBasedRule(RenameClassRector::class, [
         'Illuminate\Database\Eloquent\ScopeInterface' => 'Illuminate\Database\Eloquent\Scope',
         'Illuminate\View\Expression' => 'Illuminate\Support\HtmlString',
-    ], 'laravel/framework', '>=5.3 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(StaticCallToFuncCallRector::class, [
+    ], 'laravel/framework', '>=5.3 <6.0')
+    ->withComposerBasedRule(StaticCallToFuncCallRector::class, [
         new StaticCallToFuncCall('Illuminate\Support\Str', 'randomBytes', 'random_bytes'),
         new StaticCallToFuncCall('Illuminate\Support\Str', 'equals', 'hash_equals'),
-    ], 'laravel/framework', '>=5.3 <6.0');
-
+    ], 'laravel/framework', '>=5.3 <6.0')
     // ---------------------------------------------------------------------------------------------
     // Laravel 5.4 — see https://laravel.com/docs/5.4/upgrade
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(EventStringToClassConstantRector::class, [
+    ->withComposerBasedRule(EventStringToClassConstantRector::class, [
         new StringToClassConstant('kernel.handled', 'Illuminate\Foundation\Http\Events\RequestHandled', 'class'),
         new StringToClassConstant('locale.changed', 'Illuminate\Foundation\Events\LocaleUpdated', 'class'),
         new StringToClassConstant('illuminate.log', 'Illuminate\Log\Events\MessageLogged', 'class'),
-    ], 'laravel/framework', '>=5.4 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameClassRector::class, [
+    ], 'laravel/framework', '>=5.4 <6.0')
+    ->withComposerBasedRule(RenameClassRector::class, [
         'Illuminate\Console\AppNamespaceDetectorTrait' => 'Illuminate\Console\DetectsApplicationNamespace',
         'Illuminate\Http\Exception\HttpResponseException' => 'Illuminate\Http\Exceptions\HttpResponseException',
         'Illuminate\Http\Exception\PostTooLargeException' => 'Illuminate\Http\Exceptions\PostTooLargeException',
         'Illuminate\Foundation\Http\Middleware\VerifyPostSize' => 'Illuminate\Foundation\Http\Middleware\ValidatePostSize',
         'Symfony\Component\HttpFoundation\Session\SessionInterface' => 'Illuminate\Contracts\Session\Session',
-    ], 'laravel/framework', '>=5.4 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameMethodRector::class, [
+    ], 'laravel/framework', '>=5.4 <6.0')
+    ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Illuminate\Database\Eloquent\Relations\BelongsToMany', 'setJoin', 'performJoin'),
         new MethodCallRename('Illuminate\Database\Eloquent\Relations\BelongsToMany', 'getRelatedIds', 'allRelatedIds'),
         new MethodCallRename('Illuminate\Routing\Router', 'middleware', 'aliasMiddleware'),
@@ -232,72 +221,63 @@ return static function (RectorConfig $rectorConfig): void {
         new MethodCallRename('Illuminate\Foundation\Testing\Concerns\InteractsWithDatabase', 'missingFromDatabase', 'assertDatabaseMissing'),
         new MethodCallRename('Illuminate\Foundation\Testing\Concerns\InteractsWithDatabase', 'dontSeeInDatabase', 'assertDatabaseMissing'),
         new MethodCallRename('Illuminate\Foundation\Testing\Concerns\InteractsWithDatabase', 'notSeeInDatabase', 'assertDatabaseMissing'),
-    ], 'laravel/framework', '>=5.4 <6.0');
-
+    ], 'laravel/framework', '>=5.4 <6.0')
     // ---------------------------------------------------------------------------------------------
     // Laravel 5.5 — see https://laravel.com/docs/5.5/upgrade
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameMethodRector::class, [
+    ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Illuminate\Console\Command', 'fire', 'handle'),
-    ], 'laravel/framework', '>=5.5 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenamePropertyRector::class, [
+    ], 'laravel/framework', '>=5.5 <6.0')
+    ->withComposerBasedRule(RenamePropertyRector::class, [
         new RenameProperty('Illuminate\Database\Eloquent\Concerns\HasEvents', 'events', 'dispatchesEvents'),
         new RenameProperty('Illuminate\Database\Eloquent\Relations\Pivot', 'parent', 'pivotParent'),
-    ], 'laravel/framework', '>=5.5 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameClassRector::class, [
+    ], 'laravel/framework', '>=5.5 <6.0')
+    ->withComposerBasedRule(RenameClassRector::class, [
         'Illuminate\Translation\LoaderInterface' => 'Illuminate\Contracts\Translation\Loader',
-    ], 'laravel/framework', '>=5.5 <6.0');
-
+    ], 'laravel/framework', '>=5.5 <6.0')
     // ---------------------------------------------------------------------------------------------
     // Laravel 5.6 — see https://laravel.com/docs/5.6/upgrade
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameMethodRector::class, [
+    ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Illuminate\Validation\ValidatesWhenResolvedTrait', 'validate', 'validateResolved'),
         new MethodCallRename('Illuminate\Contracts\Validation\ValidatesWhenResolved', 'validate', 'validateResolved'),
-    ], 'laravel/framework', '>=5.6 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(ChangeMethodVisibilityRector::class, [
+    ], 'laravel/framework', '>=5.6 <6.0')
+    ->withComposerBasedRule(ChangeMethodVisibilityRector::class, [
         new ChangeMethodVisibility('Illuminate\Routing\Router', 'addRoute', Visibility::PUBLIC),
         new ChangeMethodVisibility('Illuminate\Contracts\Auth\Access\Gate', 'raw', Visibility::PUBLIC),
         new ChangeMethodVisibility('Illuminate\Database\Grammar', 'getDateFormat', Visibility::PUBLIC),
-    ], 'laravel/framework', '>=5.6 <6.0');
-
+    ], 'laravel/framework', '>=5.6 <6.0')
     // ---------------------------------------------------------------------------------------------
     // Laravel 5.7 — see https://laravel.com/docs/5.7/upgrade
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(ChangeMethodVisibilityRector::class, [
+    ->withComposerBasedRule(ChangeMethodVisibilityRector::class, [
         new ChangeMethodVisibility('Illuminate\Routing\Router', 'addRoute', Visibility::PUBLIC),
         new ChangeMethodVisibility('Illuminate\Contracts\Auth\Access\Gate', 'raw', Visibility::PUBLIC),
-    ], 'laravel/framework', '>=5.7 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(ArgumentAdderRector::class, [
+    ], 'laravel/framework', '>=5.7 <6.0')
+    ->withComposerBasedRule(ArgumentAdderRector::class, [
         new ArgumentAdder('Illuminate\Auth\Middleware\Authenticate', 'authenticate', 0, 'request'),
         new ArgumentAdder('Illuminate\Foundation\Auth\ResetsPasswords', 'sendResetResponse', 0, 'request', null, new ObjectType('Illuminate\Http\Illuminate\Http')),
         new ArgumentAdder('Illuminate\Foundation\Auth\SendsPasswordResetEmails', 'sendResetLinkResponse', 0, 'request', null, new ObjectType('Illuminate\Http\Illuminate\Http')),
         new ArgumentAdder('Illuminate\Database\ConnectionInterface', 'select', 2, 'useReadPdo', true),
         new ArgumentAdder('Illuminate\Database\ConnectionInterface', 'selectOne', 2, 'useReadPdo', true),
-    ], 'laravel/framework', '>=5.7 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(ArgumentRemoverRector::class, [
+    ], 'laravel/framework', '>=5.7 <6.0')
+    ->withComposerBasedRule(ArgumentRemoverRector::class, [
         new ArgumentRemover('Illuminate\Foundation\Application', 'register', 1, [
             'name' => 'options',
         ]),
-    ], 'laravel/framework', '>=5.7 <6.0');
-
-    $rectorConfig->rule(Redirect301ToPermanentRedirectRector::class);
-    $rectorConfig->rule(AddParentBootToModelClassMethodRector::class);
-    $rectorConfig->rule(ChangeQueryWhereDateValueWithCarbonRector::class);
-    $rectorConfig->rule(AddMockConsoleOutputFalseToConsoleTestsRector::class);
-    $rectorConfig->rule(AddGuardToLoginEventRector::class);
-
+    ], 'laravel/framework', '>=5.7 <6.0')
+    ->withRules([
+        Redirect301ToPermanentRedirectRector::class,
+        AddParentBootToModelClassMethodRector::class,
+        ChangeQueryWhereDateValueWithCarbonRector::class,
+        AddMockConsoleOutputFalseToConsoleTestsRector::class,
+        AddGuardToLoginEventRector::class,
+    ])
     // ---------------------------------------------------------------------------------------------
     // Laravel 5.8 — see https://laravel.com/docs/5.8/upgrade
     // ---------------------------------------------------------------------------------------------
     // https://laravel-news.com/laravel-5-8-deprecates-string-and-array-helpers
-    $internalFunctions = get_defined_functions()['internal'];
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(FuncCallToStaticCallRector::class, array_filter([
+    ->withComposerBasedRule(FuncCallToStaticCallRector::class, array_filter([
         new FuncCallToStaticCall('array_add', 'Illuminate\Support\Arr', 'add'),
         new FuncCallToStaticCall('array_collapse', 'Illuminate\Support\Arr', 'collapse'),
         new FuncCallToStaticCall('array_divide', 'Illuminate\Support\Arr', 'divide'),
@@ -340,127 +320,105 @@ return static function (RectorConfig $rectorConfig): void {
         new FuncCallToStaticCall('str_start', 'Illuminate\Support\Str', 'start'),
         new FuncCallToStaticCall('studly_case', 'Illuminate\Support\Str', 'studly'),
         new FuncCallToStaticCall('title_case', 'Illuminate\Support\Str', 'title'),
-    ], fn ($function) => ! in_array($function->getOldFuncName(), $internalFunctions, true)), 'laravel/framework', '>=5.8 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(AddReturnTypeDeclarationRector::class, [
+    ], fn ($function) => ! in_array($function->getOldFuncName(), $internalFunctions, true)), 'laravel/framework', '>=5.8 <6.0')
+    ->withComposerBasedRule(AddReturnTypeDeclarationRector::class, [
         new AddReturnTypeDeclaration('Illuminate\Contracts\Cache\Repository', 'put', new BooleanType),
         new AddReturnTypeDeclaration('Illuminate\Contracts\Cache\Repository', 'forever', new BooleanType),
         new AddReturnTypeDeclaration('Illuminate\Contracts\Cache\Store', 'put', new BooleanType),
         new AddReturnTypeDeclaration('Illuminate\Contracts\Cache\Store', 'putMany', new BooleanType),
         new AddReturnTypeDeclaration('Illuminate\Contracts\Cache\Store', 'forever', new BooleanType),
-    ], 'laravel/framework', '>=5.8 <6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenamePropertyRector::class, [
+    ], 'laravel/framework', '>=5.8 <6.0')
+    ->withComposerBasedRule(RenamePropertyRector::class, [
         new RenameProperty('Illuminate\Routing\UrlGenerator', 'cachedSchema', 'cachedScheme'),
-    ], 'laravel/framework', '>=5.8 <6.0');
-
-    $rectorConfig->rule(PropertyDeferToDeferrableProviderToRector::class);
-
+    ], 'laravel/framework', '>=5.8 <6.0')
+    ->withRules([PropertyDeferToDeferrableProviderToRector::class])
     // ---------------------------------------------------------------------------------------------
     // Laravel 6.0 — see https://laravel.com/docs/6.x/upgrade
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameMethodRector::class, [
+    ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Illuminate\Auth\Access\Gate', 'access', 'inspect'),
         new MethodCallRename('Illuminate\Support\Facades\Lang', 'trans', 'get'),
         new MethodCallRename('Illuminate\Support\Facades\Lang', 'transChoice', 'choice'),
         new MethodCallRename('Illuminate\Translation\Translator', 'getFromJson', 'get'),
-    ], 'laravel/framework', '>=6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameStaticMethodRector::class, [
+    ], 'laravel/framework', '>=6.0')
+    ->withComposerBasedRule(RenameStaticMethodRector::class, [
         new RenameStaticMethod('Illuminate\Support\Facades\Input', 'get', 'Illuminate\Support\Facades\Request', 'input'),
-    ], 'laravel/framework', '>=6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameClassRector::class, [
+    ], 'laravel/framework', '>=6.0')
+    ->withComposerBasedRule(RenameClassRector::class, [
         'Illuminate\Support\Facades\Input' => 'Illuminate\Support\Facades\Request',
-    ], 'laravel/framework', '>=6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(ChangeMethodVisibilityRector::class, [
+    ], 'laravel/framework', '>=6.0')
+    ->withComposerBasedRule(ChangeMethodVisibilityRector::class, [
         new ChangeMethodVisibility('Illuminate\Foundation\Http\FormRequest', 'validationData', Visibility::PUBLIC),
-    ], 'laravel/framework', '>=6.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(ArgumentAdderRector::class, [
+    ], 'laravel/framework', '>=6.0')
+    ->withComposerBasedRule(ArgumentAdderRector::class, [
         new ArgumentAdder('Illuminate\Database\Capsule\Manager', 'table', 1, 'as'),
-    ], 'laravel/framework', '>=6.0');
-
+    ], 'laravel/framework', '>=6.0')
     // ---------------------------------------------------------------------------------------------
     // Laravel 7.0 — see https://laravel.com/docs/7.x/upgrade
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(AddParamTypeDeclarationRector::class, [
+    ->withComposerBasedRule(AddParamTypeDeclarationRector::class, [
         new AddParamTypeDeclaration('Illuminate\Contracts\Debug\ExceptionHandler', 'report', 0, new ObjectType('Throwable')),
         new AddParamTypeDeclaration('Illuminate\Contracts\Debug\ExceptionHandler', 'shouldReport', 0, new ObjectType('Throwable')),
         new AddParamTypeDeclaration('Illuminate\Contracts\Debug\ExceptionHandler', 'render', 1, new ObjectType('Throwable')),
         new AddParamTypeDeclaration('Illuminate\Contracts\Debug\ExceptionHandler', 'renderForConsole', 1, new ObjectType('Throwable')),
-    ], 'laravel/framework', '>=7.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(ArgumentAdderRector::class, [
+    ], 'laravel/framework', '>=7.0')
+    ->withComposerBasedRule(ArgumentAdderRector::class, [
         new ArgumentAdder('Illuminate\Contracts\Routing\UrlRoutable', 'resolveRouteBinding', 1, 'field'),
-    ], 'laravel/framework', '>=7.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameMethodRector::class, [
+    ], 'laravel/framework', '>=7.0')
+    ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Illuminate\Support\Facades\Blade', 'component', 'aliasComponent'),
         new MethodCallRename('Illuminate\Database\Eloquent\Concerns\HidesAttributes', 'addHidden', 'makeHidden'),
         new MethodCallRename('Illuminate\Database\Eloquent\Concerns\HidesAttributes', 'addVisible', 'makeVisible'),
-    ], 'laravel/framework', '>=7.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameClassRector::class, [
+    ], 'laravel/framework', '>=7.0')
+    ->withComposerBasedRule(RenameClassRector::class, [
         'Illuminate\Http\Resources\Json\Resource' => 'Illuminate\Http\Resources\Json\JsonResource',
         'Illuminate\Foundation\Testing\TestResponse' => 'Illuminate\Testing\TestResponse',
         'Illuminate\Foundation\Testing\Assert' => 'Illuminate\Testing\Assert',
-    ], 'laravel/framework', '>=7.0');
-
+    ], 'laravel/framework', '>=7.0')
     // ---------------------------------------------------------------------------------------------
     // Laravel 8.0 — see https://laravel.com/docs/8.x/upgrade
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(ArgumentAdderRector::class, [
+    ->withComposerBasedRule(ArgumentAdderRector::class, [
         new ArgumentAdderWithoutDefaultValue('Illuminate\Contracts\Database\Eloquent\Castable', 'castUsing', 0, 'arguments', new ArrayType(new MixedType, new MixedType)),
-    ], 'laravel/framework', '>=8.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(AddArgumentDefaultValueRector::class, [
+    ], 'laravel/framework', '>=8.0')
+    ->withComposerBasedRule(AddArgumentDefaultValueRector::class, [
         new AddArgumentDefaultValue('Illuminate\Contracts\Events\Dispatcher', 'listen', 1, null),
-    ], 'laravel/framework', '>=8.0');
-
-    $rectorConfig->rule(AddParentRegisterToEventServiceProviderRector::class);
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenamePropertyRector::class, [
+    ], 'laravel/framework', '>=8.0')
+    ->withRules([AddParentRegisterToEventServiceProviderRector::class])
+    ->withComposerBasedRule(RenamePropertyRector::class, [
         new RenameProperty('Illuminate\Support\Manager', 'app', 'container'),
         new RenameProperty('Illuminate\Contracts\Queue\ShouldQueue', 'retryAfter', 'backoff'),
         new RenameProperty('Illuminate\Contracts\Queue\ShouldQueue', 'timeoutAt', 'retryUntil'),
-    ], 'laravel/framework', '>=8.0');
-
+    ], 'laravel/framework', '>=8.0')
     // Laravel 11 brought back PendingMail::sendNow() to send queueable mailables synchronously.
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameMethodRector::class, [
+    ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Illuminate\Mail\PendingMail', 'sendNow', 'send'),
-    ], 'laravel/framework', '>=8.0 <11.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameMethodRector::class, [
+    ], 'laravel/framework', '>=8.0 <11.0')
+    ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Illuminate\Contracts\Queue\ShouldQueue', 'retryAfter', 'backoff'),
         new MethodCallRename('Illuminate\Contracts\Queue\ShouldQueue', 'timeoutAt', 'retryUntil'),
         new MethodCallRename('Illuminate\Testing\TestResponse', 'decodeResponseJson', 'json'),
-    ], 'laravel/framework', '>=8.0');
-
+    ], 'laravel/framework', '>=8.0')
     // ---------------------------------------------------------------------------------------------
     // Laravel 9.0 — see https://laravel.com/docs/9.x/upgrade
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(ArgumentAdderRector::class, [
+    ->withComposerBasedRule(ArgumentAdderRector::class, [
         new ArgumentAdder('Illuminate\Contracts\Foundation\Application', 'storagePath', 0, 'path', '', null, ArgumentAddingScope::SCOPE_CLASS_METHOD),
-    ], 'laravel/framework', '>=9.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(ArgumentAdderRector::class, [
+    ], 'laravel/framework', '>=9.0')
+    ->withComposerBasedRule(ArgumentAdderRector::class, [
         new ArgumentAdder('Illuminate\Foundation\Application', 'langPath', 0, 'path', '', null, ArgumentAddingScope::SCOPE_CLASS_METHOD),
-    ], 'laravel/framework', '>=9.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(ArgumentAdderRector::class, [
+    ], 'laravel/framework', '>=9.0')
+    ->withComposerBasedRule(ArgumentAdderRector::class, [
         new ArgumentAdder('Illuminate\Database\Eloquent\Model', 'touch', 0, 'attribute', null, null, ArgumentAddingScope::SCOPE_CLASS_METHOD),
-    ], 'laravel/framework', '>=9.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(ChangeMethodVisibilityRector::class, [
+    ], 'laravel/framework', '>=9.0')
+    ->withComposerBasedRule(ChangeMethodVisibilityRector::class, [
         new ChangeMethodVisibility('Illuminate\Foundation\Exceptions\Handler', 'ignore', Visibility::PUBLIC),
-    ], 'laravel/framework', '>=9.0');
-
-    $rectorConfig->rule(ReplaceFakerInstanceWithHelperRector::class);
-    $rectorConfig->rule(AddExtendsAnnotationToModelFactoriesRector::class);
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameMethodRector::class, [
+    ], 'laravel/framework', '>=9.0')
+    ->withRules([
+        ReplaceFakerInstanceWithHelperRector::class,
+        AddExtendsAnnotationToModelFactoriesRector::class,
+    ])
+    ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Illuminate\Support\Enumerable', 'reduceWithKeys', 'reduce'),
         new MethodCallRename('Illuminate\Support\Enumerable', 'reduceMany', 'reduceSpread'),
         new MethodCallRename('Illuminate\Mail\Message', 'getSwiftMessage', 'getSymfonyMessage'),
@@ -470,136 +428,122 @@ return static function (RectorConfig $rectorConfig): void {
         new MethodCallRename('Illuminate\Mail\Mailer', 'setSwiftMailer', 'setSymfonyTransport'),
         new MethodCallRename('Illuminate\Mail\MailManager', 'createTransport', 'createSymfonyTransport'),
         new MethodCallRename('Illuminate\Testing\TestResponse', 'assertDeleted', 'assertModelMissing'),
-    ], 'laravel/framework', '>=9.0');
-
-    $rectorConfig->rule(MigrateToSimplifiedAttributeRector::class);
-
-    // ---------------------------------------------------------------------------------------------
-    // Laravel 10.0 — see https://laravel.com/docs/10.x/upgrade
-    // ---------------------------------------------------------------------------------------------
-    $rectorConfig->rule(UnifyModelDatesWithCastsRector::class);
-    $rectorConfig->rule(DatabaseExpressionCastsToMethodCallRector::class);
-    $rectorConfig->rule(DatabaseExpressionToStringToMethodCallRector::class);
-    $rectorConfig->rule(ReplaceExpectsMethodsInTestsRector::class);
-    $rectorConfig->rule(ReplaceAssertTimesSendWithAssertSentTimesRector::class);
-    $rectorConfig->rule(ReplaceWithoutJobsEventsAndNotificationsWithFacadeFakeRector::class);
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenamePropertyRector::class, [
+    ], 'laravel/framework', '>=9.0')
+    ->withRules([
+        MigrateToSimplifiedAttributeRector::class,
+        // ---------------------------------------------------------------------------------------------
+        // Laravel 10.0 — see https://laravel.com/docs/10.x/upgrade
+        // ---------------------------------------------------------------------------------------------
+        UnifyModelDatesWithCastsRector::class,
+        DatabaseExpressionCastsToMethodCallRector::class,
+        DatabaseExpressionToStringToMethodCallRector::class,
+        ReplaceExpectsMethodsInTestsRector::class,
+        ReplaceAssertTimesSendWithAssertSentTimesRector::class,
+        ReplaceWithoutJobsEventsAndNotificationsWithFacadeFakeRector::class,
+    ])
+    ->withComposerBasedRule(RenamePropertyRector::class, [
         new RenameProperty('Illuminate\Foundation\Http\Kernel', 'routeMiddleware', 'middlewareAliases'),
-    ], 'laravel/framework', '>=10.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameMethodRector::class, [
+    ], 'laravel/framework', '>=10.0')
+    ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Illuminate\Support\Facades\Bus', 'dispatchNow', 'dispatchSync'),
         new MethodCallRename('Illuminate\Foundation\Bus\Dispatchable', 'dispatchNow', 'dispatchSync'),
         new MethodCallRename('Illuminate\Foundation\Bus\DispatchesJobs', 'dispatchNow', 'dispatchSync'),
-    ], 'laravel/framework', '>=10.0');
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameFunctionRector::class, [
+    ], 'laravel/framework', '>=10.0')
+    ->withComposerBasedRule(RenameFunctionRector::class, [
         'dispatch_now' => 'dispatch_sync',
-    ], 'laravel/framework', '>=10.0');
-
-    $rectorConfig->rule(DispatchNonShouldQueueToDispatchSyncRector::class);
-
-    // ---------------------------------------------------------------------------------------------
-    // Laravel 11.0 — see https://laravel.com/docs/11.x/upgrade
-    // ---------------------------------------------------------------------------------------------
-    $rectorConfig->rule(ModelCastsPropertyToCastsMethodRector::class);
-    $rectorConfig->rule(RefactorBlueprintGeometryColumnsRector::class);
-    $rectorConfig->rule(AssertSeeToAssertSeeHtmlRector::class);
-    $rectorConfig->rule(ReplaceQueueTraitsWithQueueableRector::class);
-
-    // ---------------------------------------------------------------------------------------------
-    // Laravel 12.0 — see https://laravel.com/docs/12.x/upgrade
-    // ---------------------------------------------------------------------------------------------
-    $rectorConfig->rule(ContainerBindConcreteWithClosureOnlyRector::class);
-    $rectorConfig->rule(ScopeNamedClassMethodToScopeAttributedClassMethodRector::class);
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameMethodRector::class, [
+    ], 'laravel/framework', '>=10.0')
+    ->withRules([
+        DispatchNonShouldQueueToDispatchSyncRector::class,
+        // ---------------------------------------------------------------------------------------------
+        // Laravel 11.0 — see https://laravel.com/docs/11.x/upgrade
+        // ---------------------------------------------------------------------------------------------
+        ModelCastsPropertyToCastsMethodRector::class,
+        RefactorBlueprintGeometryColumnsRector::class,
+        AssertSeeToAssertSeeHtmlRector::class,
+        ReplaceQueueTraitsWithQueueableRector::class,
+        // ---------------------------------------------------------------------------------------------
+        // Laravel 12.0 — see https://laravel.com/docs/12.x/upgrade
+        // ---------------------------------------------------------------------------------------------
+        ContainerBindConcreteWithClosureOnlyRector::class,
+        ScopeNamedClassMethodToScopeAttributedClassMethodRector::class,
+    ])
+    ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Illuminate\Http\Request', 'get', 'input'),
         new MethodCallRename('Illuminate\Support\Facades\Request', 'get', 'input'),
-    ], 'laravel/framework', '>=12.0');
-
+    ], 'laravel/framework', '>=12.0')
     // ---------------------------------------------------------------------------------------------
     // Laravel 13.0 — see https://laravel.com/docs/13.x/upgrade
     // ---------------------------------------------------------------------------------------------
     // https://laravel.com/docs/13.x/upgrade#request-forgery-protection
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameClassRector::class, [
+    ->withComposerBasedRule(RenameClassRector::class, [
         'Illuminate\Foundation\Http\Middleware\VerifyCsrfToken' => 'Illuminate\Foundation\Http\Middleware\PreventRequestForgery',
         'Illuminate\Foundation\Http\Middleware\ValidateCsrfToken' => 'Illuminate\Foundation\Http\Middleware\PreventRequestForgery',
-    ], 'laravel/framework', '>=13.0');
-
-    // Console
-    $rectorConfig->rule(AliasesPropertyToAliasesAttributeRector::class);
-    $rectorConfig->rule(CommandHiddenPropertyToHiddenAttributeRector::class);
-    $rectorConfig->rule(DescriptionPropertyToDescriptionAttributeRector::class);
-    $rectorConfig->rule(HelpPropertyToHelpAttributeRector::class);
-    $rectorConfig->rule(SignaturePropertyToSignatureAttributeRector::class);
-
-    // Eloquent
-    $rectorConfig->rule(AppendsPropertyToAppendsAttributeRector::class);
-    $rectorConfig->rule(CollectedByPropertyToCollectedByAttributeRector::class);
-    $rectorConfig->rule(ConnectionPropertyToConnectionAttributeRector::class);
-    $rectorConfig->rule(DateFormatPropertyToDateFormatAttributeRector::class);
-    $rectorConfig->rule(EmptyGuardedPropertyToUnguardedAttributeRector::class);
-    $rectorConfig->rule(FillablePropertyToFillableAttributeRector::class);
-    $rectorConfig->rule(GuardedPropertyToGuardedAttributeRector::class);
-    $rectorConfig->rule(HiddenPropertyToHiddenAttributeRector::class);
-    $rectorConfig->rule(NewFactoryMethodToUseFactoryAttributeRector::class);
-    $rectorConfig->rule(RouteKeyMethodToRouteKeyAttributeRector::class);
-    $rectorConfig->rule(TablePropertyToTableAttributeRector::class);
-    $rectorConfig->rule(TouchesPropertyToTouchesAttributeRector::class);
-    $rectorConfig->rule(VisiblePropertyToVisibleAttributeRector::class);
-    $rectorConfig->rule(WithoutIncrementingPropertyToWithoutIncrementingAttributeRector::class);
-    $rectorConfig->rule(WithoutTimestampsPropertyToWithoutTimestampsAttributeRector::class);
-
-    // API Resource
-    $rectorConfig->rule(CollectsPropertyToCollectsAttributeRector::class);
-    $rectorConfig->rule(PreserveKeysPropertyToPreserveKeysAttributeRector::class);
-
-    // Form Request
-    $rectorConfig->rule(ErrorBagPropertyToErrorBagAttributeRector::class);
-    $rectorConfig->rule(StopOnFirstFailurePropertyToStopOnFirstFailureAttributeRector::class);
-
-    // Queue
-    $rectorConfig->rule(BackoffPropertyToBackoffAttributeRector::class);
-    $rectorConfig->rule(DelayPropertyToDelayAttributeRector::class);
-    $rectorConfig->rule(DeleteWhenMissingModelsPropertyToDeleteWhenMissingModelsAttributeRector::class);
-    $rectorConfig->rule(FailOnTimeoutPropertyToFailOnTimeoutAttributeRector::class);
-    $rectorConfig->rule(JobConnectionPropertyToJobConnectionAttributeRector::class);
-    $rectorConfig->rule(MaxExceptionsPropertyToMaxExceptionsAttributeRector::class);
-    $rectorConfig->rule(QueuePropertyToQueueAttributeRector::class);
-    $rectorConfig->rule(TimeoutPropertyToTimeoutAttributeRector::class);
-    $rectorConfig->rule(TriesPropertyToTriesAttributeRector::class);
-    $rectorConfig->rule(UniqueForPropertyToUniqueForAttributeRector::class);
-
-    // ---------------------------------------------------------------------------------------------
-    // fakerphp/faker 1.0
-    // ---------------------------------------------------------------------------------------------
-    $rectorConfig->rule(ReplaceFakerPropertyFetchWithMethodCallRector::class);
-
-    // ---------------------------------------------------------------------------------------------
-    // livewire/livewire 3.0
-    // ---------------------------------------------------------------------------------------------
-    $rectorConfig->rule(LivewireComponentQueryStringToUrlAttributeRector::class);
-    $rectorConfig->rule(LivewireComponentComputedMethodToComputedAttributeRector::class);
-
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameAttributeRector::class, [
+    ], 'laravel/framework', '>=13.0')
+    ->withRules([
+        // Console
+        AliasesPropertyToAliasesAttributeRector::class,
+        CommandHiddenPropertyToHiddenAttributeRector::class,
+        DescriptionPropertyToDescriptionAttributeRector::class,
+        HelpPropertyToHelpAttributeRector::class,
+        SignaturePropertyToSignatureAttributeRector::class,
+        // Eloquent
+        AppendsPropertyToAppendsAttributeRector::class,
+        CollectedByPropertyToCollectedByAttributeRector::class,
+        ConnectionPropertyToConnectionAttributeRector::class,
+        DateFormatPropertyToDateFormatAttributeRector::class,
+        EmptyGuardedPropertyToUnguardedAttributeRector::class,
+        FillablePropertyToFillableAttributeRector::class,
+        GuardedPropertyToGuardedAttributeRector::class,
+        HiddenPropertyToHiddenAttributeRector::class,
+        NewFactoryMethodToUseFactoryAttributeRector::class,
+        RouteKeyMethodToRouteKeyAttributeRector::class,
+        TablePropertyToTableAttributeRector::class,
+        TouchesPropertyToTouchesAttributeRector::class,
+        VisiblePropertyToVisibleAttributeRector::class,
+        WithoutIncrementingPropertyToWithoutIncrementingAttributeRector::class,
+        WithoutTimestampsPropertyToWithoutTimestampsAttributeRector::class,
+        // API Resource
+        CollectsPropertyToCollectsAttributeRector::class,
+        PreserveKeysPropertyToPreserveKeysAttributeRector::class,
+        // Form Request
+        ErrorBagPropertyToErrorBagAttributeRector::class,
+        StopOnFirstFailurePropertyToStopOnFirstFailureAttributeRector::class,
+        // Queue
+        BackoffPropertyToBackoffAttributeRector::class,
+        DelayPropertyToDelayAttributeRector::class,
+        DeleteWhenMissingModelsPropertyToDeleteWhenMissingModelsAttributeRector::class,
+        FailOnTimeoutPropertyToFailOnTimeoutAttributeRector::class,
+        JobConnectionPropertyToJobConnectionAttributeRector::class,
+        MaxExceptionsPropertyToMaxExceptionsAttributeRector::class,
+        QueuePropertyToQueueAttributeRector::class,
+        TimeoutPropertyToTimeoutAttributeRector::class,
+        TriesPropertyToTriesAttributeRector::class,
+        UniqueForPropertyToUniqueForAttributeRector::class,
+        // ---------------------------------------------------------------------------------------------
+        // fakerphp/faker 1.0
+        // ---------------------------------------------------------------------------------------------
+        ReplaceFakerPropertyFetchWithMethodCallRector::class,
+        // ---------------------------------------------------------------------------------------------
+        // livewire/livewire 3.0
+        // ---------------------------------------------------------------------------------------------
+        LivewireComponentQueryStringToUrlAttributeRector::class,
+        LivewireComponentComputedMethodToComputedAttributeRector::class,
+    ])
+    ->withComposerBasedRule(RenameAttributeRector::class, [
         new RenameAttribute('Livewire\Attributes\Rule', 'Livewire\Attributes\Validate'),
-    ], 'livewire/livewire', '>=3.0');
-
+    ], 'livewire/livewire', '>=3.0')
     // ---------------------------------------------------------------------------------------------
     // livewire/livewire 4.0
     // @see https://livewire.laravel.com/docs/4.x/upgrading#update-component-imports
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameClassRector::class, [
+    ->withComposerBasedRule(RenameClassRector::class, [
         'Livewire\Volt\Component' => 'Livewire\Component',
-    ], 'livewire/livewire', '>=4.0');
-
+    ], 'livewire/livewire', '>=4.0')
     // ---------------------------------------------------------------------------------------------
     // laravel/cashier 13.0
     // @see https://github.com/laravel/cashier-stripe/blob/master/UPGRADE.md#upgrading-to-130-from-12x
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameMethodRector::class, [
+    ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Laravel\Cashier\Billable', 'subscribedToPlan', 'subscribedToPrice'),
         new MethodCallRename('Laravel\Cashier\Billable', 'onPlan', 'onPrice'),
         new MethodCallRename('Laravel\Cashier\Billable', 'planTaxRates', 'priceTaxRates'),
@@ -611,18 +555,15 @@ return static function (RectorConfig $rectorConfig): void {
         new MethodCallRename('Laravel\Cashier\Subscription', 'addPlan', 'addPrice'),
         new MethodCallRename('Laravel\Cashier\Subscription', 'addPlanAndInvoice', 'addPriceAndInvoice'),
         new MethodCallRename('Laravel\Cashier\Subscription', 'removePlan', 'removePrice'),
-    ], 'laravel/cashier', '>=13.0');
-
-    $rectorConfig->rule(CashierStripeOptionsToStripeRector::class);
-
+    ], 'laravel/cashier', '>=13.0')
+    ->withRules([CashierStripeOptionsToStripeRector::class])
     // ---------------------------------------------------------------------------------------------
     // laravel/cashier 14.0
     // @see https://github.com/laravel/cashier-stripe/blob/master/UPGRADE.md#upgrading-to-140-from-13x
     // ---------------------------------------------------------------------------------------------
-    $rectorConfig->ruleWithConfigurationComposerVersionBound(RenameMethodRector::class, [
+    ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Laravel\Cashier\Billable', 'removePaymentMethod', 'deletePaymentMethod'),
         new MethodCallRename('Laravel\Cashier\Payment', 'isCancelled', 'isCanceled'),
         new MethodCallRename('Laravel\Cashier\Subscription', 'cancelled', 'canceled'),
         new MethodCallRename('Laravel\Cashier\Subscription', 'markAsCancelled', 'markAsCanceled'),
     ], 'laravel/cashier', '>=14.0');
-};
