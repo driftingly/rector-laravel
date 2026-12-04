@@ -8,7 +8,7 @@ class MethodCallFixture
 {
     public function run($user)
     {
-        /** @var \Illuminate\Contracts\Database\Query\Builder $query */
+        /** @var \Illuminate\Database\Eloquent\Builder<User> $query */
         $query = User::query();
 
         $query->where('id', '=', $user->id)->get();
@@ -28,7 +28,7 @@ class MethodCallFixture
 {
     public function run($user)
     {
-        /** @var \Illuminate\Contracts\Database\Query\Builder $query */
+        /** @var \Illuminate\Database\Eloquent\Builder<User> $query */
         $query = User::query();
 
         $query->whereKey($user)->get();

@@ -11,9 +11,12 @@ use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Scalar\String_;
+use PHPStan\Type\ObjectType;
+use PHPStan\Type\Type;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
+use RectorLaravel\NodeAnalyzer\ModelAnalyzer;
 use RectorLaravel\NodeAnalyzer\QueryBuilderAnalyzer;
 use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\EloquentWhereIdToWhereKeyRectorTest;
 
@@ -23,7 +26,8 @@ use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Eloque
 final class EloquentWhereIdToWhereKeyRector extends AbstractRector
 {
     public function __construct(
-        private readonly QueryBuilderAnalyzer $queryBuilderAnalyzer
+        private readonly QueryBuilderAnalyzer $queryBuilderAnalyzer,
+        private readonly ModelAnalyzer $modelAnalyzer,
     ) {}
 
     public function getRuleDefinition(): RuleDefinition
@@ -80,87 +84,84 @@ CODE_SAMPLE
         }
 
         $args = $node->getArgs();
-        $argCount = count($args);
 
-        if ($argCount === 2) {
-            return $this->refactorTwoArgumentWhere($node, $args, $isWhereNot);
-        }
+        if (count($args) === 2) {
+            $operator = $isWhereNot ? '!=' : '=';
+            $valueArg = $args[1];
+        } elseif (count($args) === 3 && $isWhere) {
+            if (! $args[1]->value instanceof String_) {
+                return null;
+            }
 
-        if ($argCount === 3 && $isWhere) {
-            return $this->refactorThreeArgumentWhere($node, $args);
-        }
-
-        return null;
-    }
-
-    /**
-     * @param  Arg[]  $args
-     */
-    private function refactorTwoArgumentWhere(MethodCall|StaticCall $node, array $args, bool $isWhereNot): ?Node
-    {
-        if (! $args[0] instanceof Arg || ! $args[0]->value instanceof String_) {
+            $operator = $args[1]->value->value;
+            $valueArg = $args[2];
+        } else {
             return null;
         }
 
-        $columnName = $args[0]->value->value;
-        if ($columnName !== 'id') {
-            return null;
-        }
-
-        if (! $args[1] instanceof Arg || ! $args[1]->value instanceof PropertyFetch) {
-            return null;
-        }
-
-        $propertyFetch = $args[1]->value;
-        if (! $this->isName($propertyFetch->name, 'id')) {
-            return null;
-        }
-
-        // where() with 2 args uses '=' operator -> whereKey
-        // whereNot() with 2 args uses '!=' operator -> whereKeyNot
-        $newMethodName = $isWhereNot ? 'whereKeyNot' : 'whereKey';
-        $node->name = new Identifier($newMethodName);
-        $node->args = [new Arg($propertyFetch->var)];
-
-        return $node;
-    }
-
-    /**
-     * @param  Arg[]  $args
-     */
-    private function refactorThreeArgumentWhere(MethodCall|StaticCall $node, array $args): ?Node
-    {
-        if (! $args[0] instanceof Arg || ! $args[0]->value instanceof String_) {
-            return null;
-        }
-
-        $columnName = $args[0]->value->value;
-        if ($columnName !== 'id') {
-            return null;
-        }
-
-        if (! $args[1] instanceof Arg || ! $args[1]->value instanceof String_) {
-            return null;
-        }
-
-        $operator = $args[1]->value->value;
         if (! in_array($operator, ['=', '!='], true)) {
             return null;
         }
 
-        if (! $args[2] instanceof Arg || ! $args[2]->value instanceof PropertyFetch) {
+        if (! $args[0]->value instanceof String_ || ! $valueArg->value instanceof PropertyFetch) {
             return null;
         }
 
-        $propertyFetch = $args[2]->value;
-        if (! $this->isName($propertyFetch->name, 'id')) {
+        $primaryKey = $this->resolvePrimaryKey($node);
+        if ($primaryKey === null || $args[0]->value->value !== $primaryKey) {
             return null;
         }
 
-        $newMethodName = $operator === '=' ? 'whereKey' : 'whereKeyNot';
-        $node->name = new Identifier($newMethodName);
+        $propertyFetch = $valueArg->value;
+        if (! $this->isName($propertyFetch->name, $primaryKey)) {
+            return null;
+        }
+
+        $node->name = new Identifier($operator === '=' ? 'whereKey' : 'whereKeyNot');
         $node->args = [new Arg($propertyFetch->var)];
 
         return $node;
+    }
+
+    private function resolvePrimaryKey(MethodCall|StaticCall $node): ?string
+    {
+        if ($node instanceof StaticCall) {
+            return $this->resolveModelPrimaryKey($this->getType($node->class));
+        }
+
+        $primaryKey = $this->resolveModelPrimaryKey(
+            $this->getType($node->var)->getTemplateType('Illuminate\Database\Eloquent\Builder', 'TModel')
+        );
+
+        if ($primaryKey !== null) {
+            return $primaryKey;
+        }
+
+        // generics can be lost on chained calls, so fall back to the model the chain starts from
+        $rootCall = $node->var;
+        while ($rootCall instanceof MethodCall) {
+            $rootCall = $rootCall->var;
+        }
+
+        if (! $rootCall instanceof StaticCall) {
+            return null;
+        }
+
+        return $this->resolveModelPrimaryKey($this->getType($rootCall->class));
+    }
+
+    private function resolveModelPrimaryKey(Type $type): ?string
+    {
+        $classNames = $type->getObjectClassNames();
+        if (count($classNames) !== 1) {
+            return null;
+        }
+
+        $modelType = new ObjectType($classNames[0]);
+        if (! $modelType->isInstanceOf('Illuminate\Database\Eloquent\Model')->yes()) {
+            return null;
+        }
+
+        return $this->modelAnalyzer->getPrimaryKey($modelType);
     }
 }
