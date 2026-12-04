@@ -23,6 +23,11 @@ class User extends Model
         return $query;
     }
 
+    public function scopeA(Builder $query): Builder
+    {
+        return $query;
+    }
+
     #[Scope]
     public function verified(Builder $query): Builder
     {
@@ -60,6 +65,11 @@ class User extends Model
     protected function setFirstNameAttribute() {}
 
     protected function scopeActive(Builder $query): Builder
+    {
+        return $query;
+    }
+
+    protected function scopeA(Builder $query): Builder
     {
         return $query;
     }
