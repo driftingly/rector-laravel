@@ -49,6 +49,24 @@ jobs:
                             sudo prlimit --pid $$ --nofile=:1048576
                             php artisan test --compact --parallel --testsuite=Unit,Golden
 
+                    -
+                        name: monica
+                        repository: monicahq/monica
+                        # pinned to a commit with passing tests
+                        ref: 1ee9cabc506de8192280ed9bd4e738955c49aa8f
+                        extensions: intl, pdo_sqlite
+                        # views need a Vite manifest, a stub is enough
+                        setup: |
+                            cp tests/.env.ci.sqlite .env
+                            touch database/database.sqlite
+                            mkdir -p public/build/assets
+                            touch public/build/assets/app.js public/build/assets/app.css
+                            echo '{"resources/js/app.js": {"file": "assets/app.js", "src": "resources/js/app.js", "isEntry": true}, "resources/css/app.css": {"file": "assets/app.css", "src": "resources/css/app.css", "isEntry": true}}' > public/build/manifest.json
+                            php artisan key:generate --quiet
+                            php artisan passport:keys --no-interaction
+                        # without CI set, tests that need a Meilisearch server are skipped
+                        test: env -u CI php artisan test --compact --parallel
+
         name: ${{ matrix.project.name }}
 
         steps:
