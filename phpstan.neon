@@ -8,6 +8,12 @@ parameters:
         ctor: true
         mocks: true
 
+    type_coverage:
+        return: 99
+        param: 99
+        property: 99
+        constant: 99
+
     paths:
         - config
         - src
