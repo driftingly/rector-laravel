@@ -5,15 +5,11 @@ declare(strict_types=1);
 namespace RectorLaravel\Rector\Class_;
 
 use PhpParser\Node;
-use PhpParser\Node\Expr\ClassConstFetch;
-use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\Stmt\TraitUse;
 use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagNode;
 use PHPStan\PhpDocParser\Ast\PhpDoc\UsesTagValueNode;
 use PHPStan\PhpDocParser\Ast\Type\GenericTypeNode;
-use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\ObjectType;
 use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\BetterPhpDocParser\ValueObject\Type\FullyQualifiedIdentifierTypeNode;
@@ -22,6 +18,7 @@ use Rector\Contract\Rector\ConfigurableRectorInterface;
 use Rector\RuleDoc\CodeSample\ConfiguredCodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
+use RectorLaravel\NodeAnalyzer\ModelFactoryResolver;
 use RectorLaravel\Tests\Rector\Class_\AddUseAnnotationToHasFactoryTraitRector\AddUseAnnotationToHasFactoryTraitRectorTest;
 use Webmozart\Assert\Assert;
 
@@ -44,7 +41,7 @@ final class AddUseAnnotationToHasFactoryTraitRector extends AbstractRector imple
     public function __construct(
         private readonly DocBlockUpdater $docBlockUpdater,
         private readonly PhpDocInfoFactory $phpDocInfoFactory,
-        private readonly ReflectionProvider $reflectionProvider,
+        private readonly ModelFactoryResolver $modelFactoryResolver,
     ) {}
 
     public function getRuleDefinition(): RuleDefinition
@@ -150,7 +147,7 @@ CODE_SAMPLE,
             return false;
         }
 
-        $factoryClassName = $this->resolveFactoryClassName($class);
+        $factoryClassName = $this->modelFactoryResolver->resolveFactoryClassName($class, $this->factoryNamespaces);
         if ($factoryClassName === null) {
             return false;
         }
@@ -171,78 +168,5 @@ CODE_SAMPLE,
         $this->docBlockUpdater->updateRefactoredNodeWithPhpDocInfo($traitUse);
 
         return true;
-    }
-
-    private function resolveFactoryClassName(Class_ $class): ?string
-    {
-        $factoryFromProperty = $this->getFactoryFromProperty($class);
-        if ($factoryFromProperty !== null) {
-            return $factoryFromProperty;
-        }
-
-        $className = $this->getName($class);
-        if ($className === null) {
-            return null;
-        }
-
-        $relativeModelName = $this->resolveRelativeModelName($className);
-
-        foreach ($this->factoryNamespaces as $factoryNamespace) {
-            $factoryClassName = '\\' . trim($factoryNamespace, '\\') . '\\' . $relativeModelName . 'Factory';
-            if ($this->reflectionProvider->hasClass($factoryClassName)) {
-                return $factoryClassName;
-            }
-        }
-
-        return null;
-    }
-
-    private function getFactoryFromProperty(Class_ $class): ?string
-    {
-        foreach ($class->stmts as $stmt) {
-            if (! $stmt instanceof Property) {
-                continue;
-            }
-
-            if (! $this->isName($stmt, 'factory')) {
-                continue;
-            }
-
-            if ($stmt->props[0]->default === null) {
-                continue;
-            }
-
-            $defaultValue = $stmt->props[0]->default;
-
-            if ($defaultValue instanceof ClassConstFetch) {
-                $factoryClassName = $this->getName($defaultValue->class);
-                if ($factoryClassName !== null && $this->reflectionProvider->hasClass($factoryClassName)) {
-                    return $factoryClassName;
-                }
-            }
-
-            if ($defaultValue instanceof String_) {
-                $factoryClassName = $defaultValue->value;
-                if ($this->reflectionProvider->hasClass($factoryClassName)) {
-                    return $factoryClassName;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Mirrors Laravel's Factory::resolveFactoryName(), e.g. App\Models\Tenant\User => Tenant\User
-     */
-    private function resolveRelativeModelName(string $className): string
-    {
-        foreach (['App\\Models\\', 'App\\'] as $appNamespacePrefix) {
-            if (str_starts_with($className, $appNamespacePrefix)) {
-                return substr($className, strlen($appNamespacePrefix));
-            }
-        }
-
-        return $this->nodeNameResolver->getShortName($className);
     }
 }

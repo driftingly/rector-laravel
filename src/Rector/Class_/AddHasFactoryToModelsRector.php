@@ -15,6 +15,7 @@ use Rector\Reflection\ReflectionResolver;
 use Rector\RuleDoc\CodeSample\ConfiguredCodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
+use RectorLaravel\NodeAnalyzer\ModelFactoryResolver;
 use RectorLaravel\Tests\Rector\Class_\AddHasFactoryToModelsRector\AddHasFactoryToModelsRectorConfiguredTest;
 use RectorLaravel\Tests\Rector\Class_\AddHasFactoryToModelsRector\AddHasFactoryToModelsRectorTest;
 use Webmozart\Assert\Assert;
@@ -36,6 +37,7 @@ final class AddHasFactoryToModelsRector extends AbstractRector implements Config
 
     public function __construct(
         private readonly ReflectionResolver $reflectionResolver,
+        private readonly ModelFactoryResolver $modelFactoryResolver,
     ) {}
 
     public function getRuleDefinition(): RuleDefinition
@@ -116,6 +118,15 @@ CODE_SAMPLE, ['App\Models\User']
             return true;
         }
 
-        return $classReflection->hasTraitUse(self::TRAIT_NAME);
+        if ($classReflection->hasTraitUse(self::TRAIT_NAME)) {
+            return true;
+        }
+
+        // explicitly listed models are trusted, others need an existing factory
+        if ($this->allowList !== []) {
+            return false;
+        }
+
+        return $this->modelFactoryResolver->resolveFactoryClassName($class) === null;
     }
 }
