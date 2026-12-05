@@ -2,6 +2,7 @@
 name: E2E Laravel Projects
 
 on:
+    pull_request: null
     schedule:
         # every 6 hours
         -   cron: '0 */6 * * *'
