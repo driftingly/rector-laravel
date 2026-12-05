@@ -7,7 +7,6 @@ namespace RectorLaravel\ValueObject;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Scalar\String_;
-use Webmozart\Assert\Assert;
 
 final readonly class ExpectedClassMethodMethodCalls
 {
@@ -22,12 +21,7 @@ final readonly class ExpectedClassMethodMethodCalls
         private array $expectedItems = [],
         private array $notExpectedMethodCalls = [],
         private array $notExpectedItems = []
-    ) {
-        Assert::allIsInstanceOf($this->expectedMethodCalls, MethodCall::class);
-        Assert::allIsInstanceOf($this->notExpectedMethodCalls, MethodCall::class);
-        Assert::allIsInstanceOfAny($this->expectedItems, [String_::class, ClassConstFetch::class]);
-        Assert::allIsInstanceOfAny($this->expectedItems, [String_::class, ClassConstFetch::class]);
-    }
+    ) {}
 
     public function isActionable(): bool
     {

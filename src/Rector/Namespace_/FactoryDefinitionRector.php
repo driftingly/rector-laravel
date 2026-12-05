@@ -222,7 +222,7 @@ CODE_SAMPLE
         $node->stmts = array_values(array_merge($node->stmts, $factories));
 
         if ($shouldAddNamespace) {
-            $node->stmts = $this->wrapInNamespace($node->stmts, (string) $this->namespace);
+            $node->stmts = $this->wrapInNamespace($node->stmts, $this->namespace);
         }
 
         return $node;

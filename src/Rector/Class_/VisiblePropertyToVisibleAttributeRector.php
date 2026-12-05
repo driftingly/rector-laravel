@@ -126,10 +126,6 @@ CODE_SAMPLE
     private function isArrayOfStrings(Array_ $array): bool
     {
         foreach ($array->items as $item) {
-            if ($item === null) {
-                return false;
-            }
-
             if (! $this->getType($item->value)->isString()->yes()) {
                 return false;
             }

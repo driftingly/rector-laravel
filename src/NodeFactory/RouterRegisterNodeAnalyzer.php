@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace RectorLaravel\NodeFactory;
 
 use PhpParser\Node\Arg;
-use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\MethodCall;
@@ -96,10 +95,6 @@ final readonly class RouterRegisterNodeAnalyzer
         }
 
         foreach ($firstArg->items as $item) {
-            if (! $item instanceof ArrayItem) {
-                continue;
-            }
-
             if ($item->key instanceof String_ && $item->key->value === 'namespace') {
 
                 if ($item->value instanceof String_) {

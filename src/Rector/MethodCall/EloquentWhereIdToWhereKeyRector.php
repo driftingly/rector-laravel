@@ -82,10 +82,6 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        if (! $node instanceof MethodCall && ! $node instanceof StaticCall) {
-            return null;
-        }
-
         if ($this->queryBuilderAnalyzer->isMatchingCall($node, 'whereIn')) {
             return $this->refactorWhereIn($node, 'whereKey');
         }

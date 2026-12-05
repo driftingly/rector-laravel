@@ -64,11 +64,7 @@ CODE_SAMPLE
             return $this->refactorIsset($node);
         }
 
-        if ($node instanceof ArrayDimFetch) {
-            return $this->refactorRead($node);
-        }
-
-        return null;
+        return $this->refactorRead($node);
     }
 
     private function refactorRead(ArrayDimFetch $arrayDimFetch): ?MethodCall

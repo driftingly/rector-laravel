@@ -164,10 +164,6 @@ CODE_SAMPLE
             $current = $current->var;
         }
 
-        if (count($keys) === 0) {
-            return null;
-        }
-
         if (count($keys) === 1) {
             return $keys[0];
         }
@@ -183,10 +179,6 @@ CODE_SAMPLE
         $stringParts = [];
 
         foreach ($keys as $key) {
-            if (! $key instanceof Scalar) {
-                return null;
-            }
-
             $constantValues = $this->getType($key)->getConstantScalarValues();
 
             if ($constantValues === []) {
