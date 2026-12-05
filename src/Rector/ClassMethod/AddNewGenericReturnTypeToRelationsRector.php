@@ -57,10 +57,7 @@ CODE_SAMPLE
         );
     }
 
-    /**
-     * @return ComposerPackageConstraint
-     */
-    public function provideComposerPackageConstraint()
+    public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
         return new ComposerPackageConstraint('laravel/framework', '>=11.15 <12.3');
     }

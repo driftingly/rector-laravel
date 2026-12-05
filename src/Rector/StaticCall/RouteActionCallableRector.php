@@ -158,7 +158,7 @@ CODE_SAMPLE
                 $argument = new String_($argValue['middleware']);
             } else {
                 // if any of the elements in the middleware array is not a string, return node as is
-                if (array_filter($argValue['middleware'], static fn ($value): bool => ! is_string($value)) !== []) {
+                if (array_filter($argValue['middleware'], static fn (mixed $value): bool => ! is_string($value)) !== []) {
                     return $node;
                 }
 

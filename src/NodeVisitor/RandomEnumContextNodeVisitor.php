@@ -21,7 +21,7 @@ final class RandomEnumContextNodeVisitor extends NodeVisitorAbstract implements 
         private readonly NodeNameResolver $nodeNameResolver
     ) {}
 
-    public function enterNode(Node $node)
+    public function enterNode(Node $node): null
     {
         if (! $node instanceof MethodCall) {
             return null;

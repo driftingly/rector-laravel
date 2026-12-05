@@ -24,7 +24,7 @@ final class RouteGroupNamespaceNodeVisitor extends NodeVisitorAbstract implement
         private readonly RouterRegisterNodeAnalyzer $routerRegisterNodeAnalyzer
     ) {}
 
-    public function enterNode(Node $node)
+    public function enterNode(Node $node): null
     {
         if (! $node instanceof MethodCall && ! $node instanceof StaticCall) {
             return null;
