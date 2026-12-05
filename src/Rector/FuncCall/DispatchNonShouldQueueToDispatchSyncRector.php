@@ -8,6 +8,7 @@ use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -21,6 +22,7 @@ use Rector\StaticTypeMapper\ValueObject\Type\AliasedObjectType;
 use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
 use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 use RectorLaravel\AbstractRector;
+use RectorLaravel\NodeVisitor\ChainedCallNodeVisitor;
 use RectorLaravel\Tests\Rector\FuncCall\DispatchNonShouldQueueToDispatchSyncRector\DispatchNonShouldQueueToDispatchSyncRectorTest;
 
 /**
@@ -75,6 +77,11 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): FuncCall|MethodCall|StaticCall|null
     {
+        // dispatch_sync() returns the handler result, not PendingDispatch, so chained calls would break
+        if ($node->getAttribute(ChainedCallNodeVisitor::IS_CHAINED) === true) {
+            return null;
+        }
+
         if (
             $this->isName($node->name, 'dispatch') &&
             count($node->args) === 1
@@ -117,10 +124,16 @@ CODE_SAMPLE
         }
 
         $objectType = new ObjectType(self::SHOULD_QUEUE_INTERFACE);
-        $argumentType = $this->getType($call->args[0]->value);
+        $argument = $call->args[0]->value;
+
+        // `new static()` resolves to a non-existing "static" class, so resolve the class name instead
+        $argumentType = $argument instanceof New_ && $argument->class instanceof Name && $argument->class->isSpecialClassName()
+            ? $this->getType($argument->class)
+            : $this->getType($argument);
 
         if (
             $argumentType->isSuperTypeOf($objectType)->yes() ||
+            $objectType->isSuperTypeOf($argumentType)->yes() ||
             $this->isObjectType($call->args[0]->value, $objectType) ||
             $argumentType instanceof AliasedObjectType && $this->isSubclassOfShouldQueueInterface($argumentType)
         ) {
