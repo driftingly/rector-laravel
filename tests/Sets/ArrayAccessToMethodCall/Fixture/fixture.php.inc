@@ -28,7 +28,7 @@ namespace RectorLaravel\Tests\Sets\ArrayAccessToMethodCall;
 
 $app = new \Illuminate\Foundation\Application();
 $app->make('foo');
-$app->bind('foo', 'Foo');
+$app->bind('foo', fn() => 'Foo');
 $app->bound('foo');
 unset($app['foo']); // skipped
 

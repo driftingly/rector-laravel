@@ -7,7 +7,9 @@ namespace RectorLaravel\Rector\ArrayDimFetch;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
+use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\Isset_;
 use PhpParser\Node\Expr\MethodCall;
 use PHPStan\Type\ObjectType;
@@ -36,7 +38,7 @@ isset($container['foo']);
 CODE_SAMPLE,
                 <<<'CODE_SAMPLE'
 $container->make('foo');
-$container->bind('foo', 'Foo');
+$container->bind('foo', fn() => 'Foo');
 $container->bound('foo');
 CODE_SAMPLE
             )]
@@ -104,10 +106,15 @@ CODE_SAMPLE
             return null;
         }
 
+        // offsetSet() wraps non-closure values, so they're not resolved as class names
+        $concrete = $assign->expr instanceof Closure
+            ? $assign->expr
+            : new ArrowFunction(['expr' => $assign->expr]);
+
         return $this->nodeFactory->createMethodCall(
             $arrayDimFetch->var,
             'bind',
-            [$arrayDimFetch->dim, $assign->expr]
+            [$arrayDimFetch->dim, $concrete]
         );
     }
 

@@ -21,13 +21,13 @@ namespace RectorLaravel\Tests\Rector\ArrayDimFetch\ContainerArrayAccessToMethodC
 
 $container = new \Illuminate\Container\Container();
 $container->make('foo');
-$container->bind('foo', 'Foo');
+$container->bind('foo', fn() => 'Foo');
 $container->bound('foo');
 unset($container['foo']); // skipped, no unset method
 
 $app = new \Illuminate\Foundation\Application();
 $app->make('foo');
-$app->bind('foo', 'Foo');
+$app->bind('foo', fn() => 'Foo');
 $app->bound('foo');
 
 ?>
