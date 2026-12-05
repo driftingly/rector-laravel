@@ -11,6 +11,9 @@ use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\NodeTypeResolver\NodeTypeResolver;
 use ReflectionMethod;
 
+/**
+ * @see \RectorLaravel\Tests\NodeAnalyzer\LaravelServiceAnalyzerTest
+ */
 final class LaravelServiceAnalyzer
 {
     /**

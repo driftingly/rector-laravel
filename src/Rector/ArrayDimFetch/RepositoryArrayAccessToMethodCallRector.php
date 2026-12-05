@@ -64,6 +64,9 @@ CODE_SAMPLE
         return [Assign::class, Isset_::class, Unset_::class, ArrayDimFetch::class];
     }
 
+    /**
+     * @param ArrayDimFetch|Assign|Isset_|Unset_ $node
+     */
     public function refactor(Node $node): ?Node
     {
         if ($node instanceof Assign) {

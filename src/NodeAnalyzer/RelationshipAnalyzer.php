@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
 
+/**
+ * @see \RectorLaravel\Tests\NodeAnalyzer\RelationshipAnalyzerTest
+ */
 final class RelationshipAnalyzer
 {
     protected static function relationType(): ObjectType

@@ -12,6 +12,9 @@ use PHPStan\Type\ObjectType;
 use ReflectionException;
 use Throwable;
 
+/**
+ * @see \RectorLaravel\Tests\NodeAnalyzer\ModelAnalyzerTest
+ */
 final readonly class ModelAnalyzer
 {
     public function __construct(

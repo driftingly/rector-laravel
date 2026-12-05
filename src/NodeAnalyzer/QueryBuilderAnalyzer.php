@@ -14,6 +14,9 @@ use Rector\Exception\ShouldNotHappenException;
 use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\NodeTypeResolver\NodeTypeResolver;
 
+/**
+ * @see \RectorLaravel\Tests\NodeAnalyzer\QueryBuilderAnalyzerTest
+ */
 final readonly class QueryBuilderAnalyzer
 {
     public function __construct(

@@ -11,6 +11,9 @@ use PhpParser\Node\Stmt\Property;
 use PHPStan\Reflection\ReflectionProvider;
 use Rector\NodeNameResolver\NodeNameResolver;
 
+/**
+ * @see \RectorLaravel\Tests\NodeAnalyzer\ModelFactoryResolverTest
+ */
 final readonly class ModelFactoryResolver
 {
     public const string DEFAULT_FACTORY_NAMESPACE = 'Database\\Factories';

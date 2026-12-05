@@ -32,12 +32,11 @@ final class RemoveRedundantValueCallsRector extends AbstractRector
         return [FuncCall::class];
     }
 
+    /**
+     * @param FuncCall $node
+     */
     public function refactor(Node $node): ?Node
     {
-        if (! $node instanceof FuncCall) {
-            return null;
-        }
-
         if (! $node->name instanceof Name) {
             return null;
         }

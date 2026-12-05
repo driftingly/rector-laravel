@@ -67,12 +67,11 @@ CODE_SAMPLE
         return [StaticCall::class];
     }
 
+    /**
+     * @param StaticCall $node
+     */
     public function refactor(Node $node): ?StaticCall
     {
-        if (! $node instanceof StaticCall) {
-            return null;
-        }
-
         if (! $this->isCarbon($node->class)) {
             return null;
         }

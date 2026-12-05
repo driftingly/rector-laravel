@@ -72,12 +72,11 @@ CODE_SAMPLE
         return [StaticCall::class];
     }
 
+    /**
+     * @param StaticCall $node
+     */
     public function refactor(Node $node): ?MethodCall
     {
-        if (! $node instanceof StaticCall) {
-            return null;
-        }
-
         $scope = ScopeFetcher::fetch($node);
 
         if (! $this->isInLaravelTestCaseScope($scope)) {
