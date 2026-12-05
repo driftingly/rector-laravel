@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace RectorLaravel\Rector\ClassMethod;
 
-use PhpParser\Modifiers;
 use PhpParser\Node;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\AttributeGroup;
@@ -14,6 +13,7 @@ use PhpParser\Node\Stmt\Class_;
 use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\ObjectType;
 use Rector\Php80\NodeAnalyzer\PhpAttributeAnalyzer;
+use Rector\Privatization\NodeManipulator\VisibilityManipulator;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use Rector\VendorLocker\ParentClassMethodTypeOverrideGuard;
@@ -35,6 +35,7 @@ final class ScopeNamedClassMethodToScopeAttributedClassMethodRector extends Abst
         private readonly ReflectionProvider $reflectionProvider,
         private readonly ScopeAnalyzer $scopeAnalyzer,
         private readonly ParentClassMethodTypeOverrideGuard $parentClassMethodTypeOverrideGuard,
+        private readonly VisibilityManipulator $visibilityManipulator,
     ) {}
 
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
@@ -118,7 +119,7 @@ CODE_SAMPLE
                 continue;
             }
 
-            $classMethod->flags = Modifiers::PROTECTED;
+            $this->visibilityManipulator->makeProtected($classMethod);
             $classMethod->name = new Identifier($newName);
             $classMethod->attrGroups[] = new AttributeGroup([new Attribute(new FullyQualified(self::SCOPE_ATTRIBUTE))]);
             $changes = true;
