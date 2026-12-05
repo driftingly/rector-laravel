@@ -79,7 +79,7 @@ jobs:
                 working-directory: project
                 run: |
                     composer config repositories.rector-laravel '{"type": "path", "url": "../rector-laravel", "options": {"symlink": true, "versions": {"driftingly/rector-laravel": "dev-main"}}}'
-                    composer require --dev --with-all-dependencies --no-interaction --no-progress --no-scripts driftingly/rector-laravel:dev-main
+                    composer require --dev --with-all-dependencies --no-interaction --no-progress --no-scripts --no-cooldown driftingly/rector-laravel:dev-main
 
             -   name: Set up project
                 working-directory: project
