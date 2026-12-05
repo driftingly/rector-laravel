@@ -22,6 +22,7 @@ use RectorLaravel\AbstractRector;
 use RectorLaravel\Tests\Rector\Class_\ModelCastsPropertyToCastsMethodRector\ModelCastsPropertyToCastsMethodRectorTest;
 
 /**
+ * @see https://github.com/laravel/framework/pull/47237
  * @see ModelCastsPropertyToCastsMethodRectorTest
  */
 final class ModelCastsPropertyToCastsMethodRector extends AbstractRector implements ComposerPackageConstraintInterface
@@ -39,7 +40,7 @@ final class ModelCastsPropertyToCastsMethodRector extends AbstractRector impleme
 
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Refactor Model $casts property with casts() method', [
+        return new RuleDefinition('Refactor Model $casts property with casts() method. Note: casts() is merged in the model constructor, so partial mocks that skip it, e.g. Mockery::mock(Model::class)->makePartial(), lose these casts and need to be updated manually', [
             new CodeSample(
                 <<<'CODE_SAMPLE'
 use Illuminate\Database\Eloquent\Model;
