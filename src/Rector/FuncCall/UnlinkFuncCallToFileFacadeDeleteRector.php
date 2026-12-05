@@ -9,8 +9,12 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\ErrorSuppress;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Name\FullyQualified;
+use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\VariadicPlaceholder;
+use PhpParser\NodeVisitor;
+use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
@@ -23,6 +27,12 @@ use RectorLaravel\Tests\Rector\FuncCall\UnlinkFuncCallToFileFacadeDeleteRector\U
  */
 final class UnlinkFuncCallToFileFacadeDeleteRector extends AbstractRector
 {
+    private const array PEST_FUNCTIONS = ['it', 'test', 'describe', 'beforeEach', 'afterEach', 'beforeAll', 'afterAll', 'uses', 'pest', 'dataset'];
+
+    public function __construct(
+        private readonly TestsNodeAnalyzer $testsNodeAnalyzer,
+    ) {}
+
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
@@ -66,6 +76,11 @@ CODE_SAMPLE
             return null;
         }
 
+        // tests often run without a booted app, so the facade root is missing there
+        if ($this->testsNodeAnalyzer->isInTestClass($node) || $this->isPestFile()) {
+            return null;
+        }
+
         if ($funcCall->isFirstClassCallable()) {
             return $this->createFileDeleteCall([new VariadicPlaceholder]);
         }
@@ -83,6 +98,28 @@ CODE_SAMPLE
 
         // the facade parameter is named $paths, so a filename: argument is passed positionally
         return $this->createFileDeleteCall([new Arg($arg->value)]);
+    }
+
+    private function isPestFile(): bool
+    {
+        $found = false;
+
+        $this->traverseNodesWithCallable($this->getFile()->getNewStmts(), function (Node $node) use (&$found): ?int {
+            // Pest calls live at file scope, not inside functions, closures or classes
+            if ($node instanceof FunctionLike || $node instanceof ClassLike) {
+                return NodeVisitor::DONT_TRAVERSE_CHILDREN;
+            }
+
+            if ($node instanceof FuncCall && $this->isNames($node->name, self::PEST_FUNCTIONS)) {
+                $found = true;
+
+                return NodeVisitor::STOP_TRAVERSAL;
+            }
+
+            return null;
+        });
+
+        return $found;
     }
 
     /**
