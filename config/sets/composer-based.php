@@ -366,6 +366,7 @@ return RectorConfig::configure()
         new ArgumentAdder('Illuminate\Contracts\Routing\UrlRoutable', 'resolveRouteBinding', 1, 'field'),
     ], 'laravel/framework', '>=7.0')
     // Blade::component() to aliasComponent() stays in the Laravel 7.0 set only, both methods exist with different meaning since then
+    // @see https://github.com/laravel/framework/commit/9223355b4130c8cf2a2bce09b78dc541a1061dcb
     ->withComposerBasedRule(RenameMethodRector::class, [
         new MethodCallRename('Illuminate\Database\Eloquent\Concerns\HidesAttributes', 'addHidden', 'makeHidden'),
         new MethodCallRename('Illuminate\Database\Eloquent\Concerns\HidesAttributes', 'addVisible', 'makeVisible'),
