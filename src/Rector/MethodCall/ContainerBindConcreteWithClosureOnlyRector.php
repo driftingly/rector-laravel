@@ -9,6 +9,7 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PHPStan\Type\ObjectType;
+use PHPStan\Type\TypeCombinator;
 use Rector\PHPStanStaticTypeMapper\Enum\TypeKind;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -111,6 +112,11 @@ CODE_SAMPLE
             return null;
         }
         $abstractFromConcrete = $this->returnTypeInferer->inferFunctionLike($concreteNode);
+
+        // a non-nullable return type would throw a TypeError once the closure returns null
+        if (TypeCombinator::containsNull($abstractFromConcrete)) {
+            return null;
+        }
 
         $abstractObjectType = $type->getClassStringObjectType();
 
