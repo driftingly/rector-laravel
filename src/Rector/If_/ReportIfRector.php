@@ -53,12 +53,11 @@ CODE_SAMPLE
         return [If_::class];
     }
 
+    /**
+     * @param  If_  $node
+     */
     public function refactor(Node $node): ?Node
     {
-        if (! $node instanceof If_) {
-            return null;
-        }
-
         if ($node->else instanceof Else_ || $node->elseifs !== []) {
             return null;
         }

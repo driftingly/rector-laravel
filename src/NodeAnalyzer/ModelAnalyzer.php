@@ -9,9 +9,13 @@ use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\ExtendedMethodReflection;
 use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\ObjectType;
+use RectorLaravel\Tests\NodeAnalyzer\ModelAnalyzerTest;
 use ReflectionException;
 use Throwable;
 
+/**
+ * @see ModelAnalyzerTest
+ */
 final readonly class ModelAnalyzer
 {
     public function __construct(

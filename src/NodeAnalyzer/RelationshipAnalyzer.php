@@ -7,7 +7,11 @@ namespace RectorLaravel\NodeAnalyzer;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
+use RectorLaravel\Tests\NodeAnalyzer\RelationshipAnalyzerTest;
 
+/**
+ * @see RelationshipAnalyzerTest
+ */
 final class RelationshipAnalyzer
 {
     protected static function relationType(): ObjectType

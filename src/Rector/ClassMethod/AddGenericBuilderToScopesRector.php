@@ -94,12 +94,11 @@ CODE_SAMPLE
         return [ClassMethod::class];
     }
 
+    /**
+     * @param  ClassMethod  $node
+     */
     public function refactor(Node $node): ?Node
     {
-        if (! $node instanceof ClassMethod) {
-            return null;
-        }
-
         $scope = ScopeFetcher::fetch($node);
 
         if ($this->shouldSkipNode($node, $scope)) {

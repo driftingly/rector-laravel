@@ -9,8 +9,12 @@ use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
 use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\NodeTypeResolver\NodeTypeResolver;
+use RectorLaravel\Tests\NodeAnalyzer\LaravelServiceAnalyzerTest;
 use ReflectionMethod;
 
+/**
+ * @see LaravelServiceAnalyzerTest
+ */
 final class LaravelServiceAnalyzer
 {
     /**

@@ -78,6 +78,9 @@ CODE_SAMPLE
         return new ComposerPackageConstraint('laravel/cashier', '>=13.0');
     }
 
+    /**
+     * @param  Class_  $node
+     */
     public function refactor(Node $node): ?Node
     {
         if (! $this->isObjectType($node, new ObjectType('Illuminate\Database\Eloquent\Model'))) {

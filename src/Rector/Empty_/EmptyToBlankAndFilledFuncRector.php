@@ -43,6 +43,9 @@ CODE_SAMPLE
         return [Empty_::class, BooleanNot::class];
     }
 
+    /**
+     * @param  BooleanNot|Empty_  $node
+     */
     public function refactor(Node $node): ?Node
     {
         if ($node instanceof BooleanNot) {
