@@ -40,7 +40,7 @@ final class ModelCastsPropertyToCastsMethodRector extends AbstractRector impleme
 
     public function getRuleDefinition(): RuleDefinition
     {
-        return new RuleDefinition('Refactor Model $casts property with casts() method. Note: casts() is merged in the model constructor, so instances created without it (e.g. Mockery partial mocks) lose these casts', [
+        return new RuleDefinition('Refactor Model $casts property with casts() method. Note: casts() is merged in the model constructor, so partial mocks that skip it, e.g. Mockery::mock(Model::class)->makePartial(), lose these casts and need to be updated manually', [
             new CodeSample(
                 <<<'CODE_SAMPLE'
 use Illuminate\Database\Eloquent\Model;
