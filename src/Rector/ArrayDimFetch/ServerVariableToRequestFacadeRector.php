@@ -25,7 +25,7 @@ final class ServerVariableToRequestFacadeRector extends AbstractRector
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
-            'Change server variable to Request facade\'s server method, except in files returning a value like config files, which are loaded before facades are available',
+            'Change server variable to Request facade\'s server method, except in files returning a value like config files, which are loaded before facades are available, and in test files',
             [new CodeSample(
                 <<<'CODE_SAMPLE'
 $_SERVER['VARIABLE'];
@@ -65,6 +65,11 @@ CODE_SAMPLE
         }
 
         if ($this->isFileReturningValue()) {
+            return null;
+        }
+
+        // tests may run without a booted app, e.g. Pest unit tests, and read the live $_SERVER
+        if (str_ends_with($this->getFile()->getFilePath(), 'Test.php')) {
             return null;
         }
 
