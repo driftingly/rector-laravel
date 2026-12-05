@@ -50,7 +50,7 @@ final class ApplyDefaultInsteadOfNullCoalesceRector extends AbstractRector imple
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
-            'Apply default instead of null coalesce. Note: the default is only used when the key is missing, so a key that exists with a null value, e.g. config('services.x') => null, now returns null instead of the default',
+            'Apply default instead of null coalesce. Note: the default is only used when the key is missing, so a key that exists with a null value, e.g. config(\'services.x\') => null, now returns null instead of the default',
             [
                 new ConfiguredCodeSample(
                     <<<'CODE_SAMPLE'
