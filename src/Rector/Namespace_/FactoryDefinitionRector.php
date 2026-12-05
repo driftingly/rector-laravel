@@ -11,13 +11,20 @@ use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\ConstFetch;
+use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Name;
+use PhpParser\Node\Name\FullyQualified;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Declare_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Namespace_;
+use PhpParser\Node\Stmt\Nop;
 use Rector\Contract\Rector\ConfigurableRectorInterface;
+use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\PhpParser\Node\FileNode;
 use Rector\RuleDoc\CodeSample\ConfiguredCodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -34,10 +41,18 @@ use Webmozart\Assert\Assert;
  */
 final class FactoryDefinitionRector extends AbstractRector implements ConfigurableRectorInterface
 {
+    public const string NAMESPACE = 'namespace';
+
+    public const string MODELS = 'models';
+
+    private const string SKIP_QUALIFY = 'skip_qualify';
+
     /**
      * @var string[]
      */
     private array $allowList = [];
+
+    private ?string $namespace = null;
 
     public function __construct(
         private readonly ModelFactoryNodeFactory $modelFactoryNodeFactory
@@ -76,13 +91,59 @@ class UserFactory extends \Illuminate\Database\Eloquent\Factories\Factory
 CODE_SAMPLE
                 ,
                 ['App\User']),
+            new ConfiguredCodeSample(
+                <<<'CODE_SAMPLE'
+use Faker\Generator as Faker;
+
+$factory->define(App\User::class, function (Faker $faker) {
+    return [
+        'name' => $faker->name,
+    ];
+});
+CODE_SAMPLE
+
+                ,
+                <<<'CODE_SAMPLE'
+namespace Database\Factories;
+
+use Faker\Generator as Faker;
+
+class UserFactory extends \Illuminate\Database\Eloquent\Factories\Factory
+{
+    protected $model = \App\User::class;
+    public function definition()
+    {
+        return [
+            'name' => $this->faker->name,
+        ];
+    }
+}
+CODE_SAMPLE
+                ,
+                [
+                    self::NAMESPACE => 'Database\Factories',
+                    self::MODELS => ['App\User'],
+                ]),
         ]);
     }
 
     public function configure(array $configuration): void
     {
-        Assert::allString($configuration);
-        $this->allowList = $configuration;
+        if (! array_key_exists(self::NAMESPACE, $configuration) && ! array_key_exists(self::MODELS, $configuration)) {
+            Assert::allString($configuration);
+            $this->allowList = $configuration;
+
+            return;
+        }
+
+        $namespace = $configuration[self::NAMESPACE] ?? null;
+        Assert::nullOrStringNotEmpty($namespace);
+        $this->namespace = $namespace;
+
+        $models = $configuration[self::MODELS] ?? [];
+        Assert::isArray($models);
+        Assert::allString($models);
+        $this->allowList = $models;
     }
 
     /**
@@ -103,7 +164,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $factories = [];
+        $factoryCalls = [];
         foreach ($node->stmts as $key => $stmt) {
             if (! $stmt instanceof Expression) {
                 continue;
@@ -133,21 +194,92 @@ CODE_SAMPLE
                 return null;
             }
 
+            $factoryCalls[$key] = $stmt->expr;
+        }
+
+        if ($factoryCalls === []) {
+            return null;
+        }
+
+        $shouldAddNamespace = $node instanceof FileNode && $this->namespace !== null;
+        if ($shouldAddNamespace) {
+            // names would resolve against the new namespace otherwise
+            $this->fullyQualifyClassNames($node->stmts);
+        }
+
+        $factories = [];
+        foreach ($factoryCalls as $key => $factoryCall) {
+            /** @var Arg $firstArg */
+            $firstArg = $factoryCall->args[0];
+            /** @var Name $name */
+            $name = $this->getNameFromClassConstFetch($firstArg->value);
+
             $factories[$name->toString()] ??= $this->createFactory($name->getLast(), $firstArg->value);
 
-            $this->processFactoryConfiguration($factories[$name->toString()], $stmt->expr);
+            $this->processFactoryConfiguration($factories[$name->toString()], $factoryCall);
 
             unset($node->stmts[$key]);
         }
 
-        if ($factories === []) {
-            return null;
+        $node->stmts = array_values(array_merge($node->stmts, $factories));
+
+        if ($shouldAddNamespace) {
+            $node->stmts = $this->wrapInNamespace($node->stmts, (string) $this->namespace);
         }
 
-        $node->stmts = array_merge($node->stmts, $factories);
-        $node->stmts = array_values($node->stmts);
-
         return $node;
+    }
+
+    /**
+     * @param  Stmt[]  $stmts
+     */
+    private function fullyQualifyClassNames(array $stmts): void
+    {
+        $this->traverseNodesWithCallable($stmts, static function (Node $node): ?FullyQualified {
+            // unqualified functions and constants fall back to global namespace
+            if (($node instanceof FuncCall || $node instanceof ConstFetch) && $node->name instanceof Name) {
+                $node->name->setAttribute(self::SKIP_QUALIFY, true);
+
+                return null;
+            }
+
+            if (! $node instanceof FullyQualified || $node->getAttribute(self::SKIP_QUALIFY) === true) {
+                return null;
+            }
+
+            // already written fully qualified
+            $originalName = $node->getAttribute(AttributeKey::ORIGINAL_NAME);
+            if (! $originalName instanceof Name || $originalName instanceof FullyQualified) {
+                return null;
+            }
+
+            return new FullyQualified($node->toString());
+        });
+    }
+
+    /**
+     * @param  Stmt[]  $stmts
+     * @return Stmt[]
+     */
+    private function wrapInNamespace(array $stmts, string $namespace): array
+    {
+        $declares = [];
+        $namespaceStmts = [];
+        foreach ($stmts as $stmt) {
+            if ($stmt instanceof Declare_) {
+                $declares[] = $stmt;
+
+                continue;
+            }
+
+            $namespaceStmts[] = $stmt;
+        }
+
+        if ($declares !== []) {
+            $declares[] = new Nop;
+        }
+
+        return [...$declares, new Namespace_(new Name($namespace), $namespaceStmts)];
     }
 
     private function isReAssignFactoryVariable(Expr $expr): bool
