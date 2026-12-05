@@ -116,7 +116,7 @@ CODE_SAMPLE
         return null;
     }
 
-    private function addExtendsPhpDocTag(Node $node, Property $property): bool
+    private function addExtendsPhpDocTag(Class_ $class, Property $property): bool
     {
         if ($property->props === []) {
             return false;
@@ -128,7 +128,7 @@ CODE_SAMPLE
             return false;
         }
 
-        $phpDocInfo = $this->phpDocInfoFactory->createFromNodeOrEmpty($node);
+        $phpDocInfo = $this->phpDocInfoFactory->createFromNodeOrEmpty($class);
 
         if ($phpDocInfo->hasByName(self::EXTENDS_TAG_NAME)) {
             return false;

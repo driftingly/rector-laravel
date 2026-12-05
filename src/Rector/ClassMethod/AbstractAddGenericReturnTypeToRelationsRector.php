@@ -291,7 +291,7 @@ abstract class AbstractAddGenericReturnTypeToRelationsRector extends AbstractRec
     }
 
     private function areGenericTypesEqual(
-        Node $node,
+        ClassMethod $classMethod,
         ReturnTagValueNode $returnTagValueNode,
         string $relatedClass,
         ?string $classForChildGeneric,
@@ -299,7 +299,7 @@ abstract class AbstractAddGenericReturnTypeToRelationsRector extends AbstractRec
     ): bool {
         $phpDocPHPStanType = $this->staticTypeMapper->mapPHPStanPhpDocTypeNodeToPHPStanType(
             $returnTagValueNode->type,
-            $node
+            $classMethod
         );
         $relationUsesPivots = $this->typeComparator->isSubtype($phpDocPHPStanType, new ObjectType('Illuminate\Database\Eloquent\Relations\BelongsToMany'))
             || $this->typeComparator->isSubtype($phpDocPHPStanType, new ObjectType('Illuminate\Database\Eloquent\Relations\MorphToMany'));
