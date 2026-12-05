@@ -29,16 +29,24 @@ parameters:
     treatPhpDocTypesAsCertain: false
 
     ignoreErrors:
-        # false positive
-        - '#Parameter \#1 \$value of static method PhpParser\\BuilderHelpers\:\:normalizeValue\(\) expects array\|bool\|float\|int\|PhpParser\\Node\\Expr\|string\|UnitEnum\|null, mixed given#'
+        # configured default value is mixed on purpose
+        -
+            message: '#Parameter \#1 \$value of static method PhpParser\\BuilderHelpers\:\:normalizeValue\(\) expects .*?, mixed given#'
+            identifier: argument.type
+            path: src/Rector/ClassMethod/AddArgumentDefaultValueRector.php
 
         # rector co-variant
-        - '#Parameter \#1 \$node (.*?) of method RectorLaravel\\(.*?)\:\:(refactor|refactorWithScope)\(\) should be contravariant with parameter \$node \(PhpParser\\Node\) of method Rector\\Contract\\Rector\\RectorInterface\:\:refactor\(\)#'
+        -
+            message: '#should be contravariant with parameter \$node \(PhpParser\\Node\) of method Rector\\Contract\\Rector\\RectorInterface\:\:refactor\(\)#'
+            identifier: method.childParameterType
+            path: src/Rector/*
 
-        - '#Parameter \#1 \$className of method Rector\\Reflection\\ReflectionResolver\:\:resolveMethodReflection\(\) expects class\-string, string given#'
-
-        # No easy replacement for this check, it's also ignored in core Rector
-        - '#Doing instanceof PHPStan\\Type\\Generic\\GenericObjectType is error\-prone and deprecated#'
+        # no easy replacement for this check, it's also ignored in core Rector
+        -
+            identifier: phpstanApi.instanceofType
+            paths:
+                - src/Rector/ClassMethod/AbstractAddGenericReturnTypeToRelationsRector.php
+                - src/Rector/ClassMethod/AddGenericBuilderToScopesRector.php
 
         # internal set configs still reference deprecated set list constants on purpose
         -

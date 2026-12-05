@@ -15,6 +15,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Scalar\String_;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\MethodReflection;
+use PHPStan\Reflection\ReflectionProvider;
 use Rector\Contract\Rector\ConfigurableRectorInterface;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\PhpParser\Node\Value\ValueResolver;
@@ -51,6 +52,7 @@ final class RouteActionCallableRector extends AbstractRector implements Configur
         private readonly ReflectionResolver $reflectionResolver,
         private readonly RouterRegisterNodeAnalyzer $routerRegisterNodeAnalyzer,
         private readonly ValueResolver $valueResolver,
+        private readonly ReflectionProvider $reflectionProvider,
     ) {}
 
     public function getRuleDefinition(): RuleDefinition
@@ -125,6 +127,10 @@ CODE_SAMPLE
 
         $scope = $node->getAttribute(AttributeKey::SCOPE);
         if (! $scope instanceof Scope) {
+            return null;
+        }
+
+        if (! $this->reflectionProvider->hasClass($segments[0])) {
             return null;
         }
 
