@@ -22,6 +22,7 @@ use RectorLaravel\AbstractRector;
 use RectorLaravel\Tests\Rector\Class_\ModelCastsPropertyToCastsMethodRector\ModelCastsPropertyToCastsMethodRectorTest;
 
 /**
+ * @see https://github.com/laravel/framework/pull/47237
  * @see ModelCastsPropertyToCastsMethodRectorTest
  */
 final class ModelCastsPropertyToCastsMethodRector extends AbstractRector implements ComposerPackageConstraintInterface
