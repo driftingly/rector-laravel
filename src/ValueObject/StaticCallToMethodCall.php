@@ -7,7 +7,6 @@ namespace RectorLaravel\ValueObject;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
-use PHPStan\Type\ObjectType;
 use Rector\Validation\RectorAssert;
 
 final readonly class StaticCallToMethodCall
@@ -28,11 +27,6 @@ final readonly class StaticCallToMethodCall
         if ($methodName !== '*') {
             RectorAssert::methodName($methodName);
         }
-    }
-
-    public function getClassObjectType(): ObjectType
-    {
-        return new ObjectType($this->classType);
     }
 
     public function getClassType(): string

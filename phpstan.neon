@@ -53,3 +53,9 @@ parameters:
             paths:
                 - config/sets/level/*
                 - config/sets/packages/*/level/*
+
+services:
+    -
+        class: RectorLaravel\Tests\PHPStan\RectorUsageProvider
+        tags:
+            - shipmonk.deadCode.memberUsageProvider

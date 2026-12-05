@@ -4,9 +4,7 @@ namespace RectorLaravel\NodeAnalyzer;
 
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
-use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ClassReflection;
-use PHPStan\Reflection\ExtendedMethodReflection;
 use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\ObjectType;
 use RectorLaravel\Tests\NodeAnalyzer\ModelAnalyzerTest;
@@ -21,11 +19,6 @@ final readonly class ModelAnalyzer
     public function __construct(
         private ReflectionProvider $reflectionProvider,
     ) {}
-
-    protected static function relationType(): ObjectType
-    {
-        return new ObjectType('Illuminate\Database\Eloquent\Relations\Relation');
-    }
 
     /**
      * Returns the table name of a model
@@ -91,31 +84,6 @@ final readonly class ModelAnalyzer
     }
 
     /**
-     * @param  class-string<Model>|ObjectType  $model
-     */
-    public function isQueryScopeOnModel(string|ObjectType $model, string $scopeName, Scope $scope): bool
-    {
-        if (! is_string($model)) {
-            /** @var class-string<Model> $model */
-            $model = $model->getClassName();
-        }
-
-        $classReflection = $this->getClass($model);
-
-        if ($classReflection->hasMethod('scope' . ucfirst($scopeName))) {
-            return true;
-        }
-
-        if (! $classReflection->hasMethod($scopeName)) {
-            return false;
-        }
-
-        $extendedMethodReflection = $classReflection->getMethod($scopeName, $scope);
-
-        return $this->usesScopeAttribute($extendedMethodReflection);
-    }
-
-    /**
      * Whether removing the model's own declaration of the given method would make
      * Illuminate\Database\Eloquent\Model's implementation run, rather than an
      * override from a trait used by the model or from a parent class.
@@ -140,50 +108,6 @@ final readonly class ModelAnalyzer
         return $parentClassReflection->getNativeMethod($methodName)
             ->getDeclaringClass()
             ->getName() === 'Illuminate\Database\Eloquent\Model';
-    }
-
-    /**
-     * @param  class-string<Model>|ObjectType  $model
-     */
-    public function isRelationshipOnModel(string|ObjectType $model, string $relationName, Scope $scope): bool
-    {
-        if (! is_string($model)) {
-            /** @var class-string<Model> $model */
-            $model = $model->getClassName();
-        }
-
-        $classReflection = $this->getClass($model);
-
-        if (! $classReflection->hasMethod($relationName)) {
-            return false;
-        }
-
-        $extendedMethodReflection = $classReflection->getMethod($relationName, $scope);
-
-        foreach ($extendedMethodReflection->getVariants() as $extendedParametersAcceptor) {
-            $returnType = $extendedParametersAcceptor->getReturnType();
-
-            if ($returnType->isObject()->maybe()) {
-                continue;
-            }
-
-            if (self::relationType()->isSuperTypeOf($returnType)->yes()) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private function usesScopeAttribute(ExtendedMethodReflection $extendedMethodReflection): bool
-    {
-        foreach ($extendedMethodReflection->getAttributes() as $attributeReflection) {
-            if ($attributeReflection->getName() === 'Illuminate\Database\Eloquent\Attributes\Scope') {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**

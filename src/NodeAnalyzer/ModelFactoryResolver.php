@@ -17,7 +17,7 @@ use RectorLaravel\Tests\NodeAnalyzer\ModelFactoryResolverTest;
  */
 final readonly class ModelFactoryResolver
 {
-    public const string DEFAULT_FACTORY_NAMESPACE = 'Database\\Factories';
+    private const string DEFAULT_FACTORY_NAMESPACE = 'Database\\Factories';
 
     public function __construct(
         private NodeNameResolver $nodeNameResolver,

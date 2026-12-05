@@ -24,8 +24,6 @@ use RectorLaravel\Tests\Rector\ArrayDimFetch\SessionVariableToSessionFacadeRecto
  */
 final class SessionVariableToSessionFacadeRector extends AbstractRector
 {
-    private const string IS_INSIDE_ARRAY_DIM_FETCH_WITH_DIM_NOT_EXPR = 'is_inside_array_dim_fetch_with_dim_not_expr';
-
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
@@ -224,7 +222,7 @@ CODE_SAMPLE
 
     private function processVariable(Variable $variable): ?StaticCall
     {
-        if ($variable->getAttribute(self::IS_INSIDE_ARRAY_DIM_FETCH_WITH_DIM_NOT_EXPR) === true) {
+        if ($variable->getAttribute(ArrayDimFetchContextNodeVisitor::IS_INSIDE_ARRAY_DIM_FETCH_WITH_DIM_NOT_EXPR) === true) {
             return null;
         }
 

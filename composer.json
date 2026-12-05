@@ -28,7 +28,9 @@
         "tracy/tracy": "^2.10",
         "boundwize/structarmed": "^0.22",
         "illuminate/support": "^13.0",
-        "symplify/phpstan-rules": "^14.19"
+        "symplify/phpstan-rules": "^14.19",
+        "tomasvotruba/class-leak": "^2.3",
+        "shipmonk/dead-code-detector": "^1.5"
     },
     "suggest": {
         "illuminate/support": "Required by RelationTableStringToPivotClassRector, which uses Illuminate\\Support\\Str at runtime to resolve pivot models from table names (^8.0 || ^9.0 || ^10.0 || ^11.0 || ^12.0 || ^13.0)."
@@ -49,6 +51,7 @@
     "scripts": {
         "phpstan": "vendor/bin/phpstan analyse --ansi",
         "structarmed": "vendor/bin/structarmed analyze",
+        "class-leak": "vendor/bin/class-leak check config src --skip-type=\"Rector\\\\Contract\\\\Rector\\\\RectorInterface\" --skip-suffix=SetList",
         "test": "vendor/bin/phpunit tests",
         "lint": "vendor/bin/duster lint",
         "fix": "vendor/bin/duster fix",

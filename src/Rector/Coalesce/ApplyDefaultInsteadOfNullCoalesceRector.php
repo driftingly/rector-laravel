@@ -34,6 +34,8 @@ final class ApplyDefaultInsteadOfNullCoalesceRector extends AbstractRector imple
     }
 
     /**
+     * @api used in user configuration to extend the default methods
+     *
      * @return array{ApplyDefaultInsteadOfNullCoalesce, ApplyDefaultInsteadOfNullCoalesce, ApplyDefaultInsteadOfNullCoalesce}
      */
     public static function defaultLaravelMethods(): array
