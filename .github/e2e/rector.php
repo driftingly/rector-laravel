@@ -3,8 +3,6 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use RectorLaravel\Rector\Class_\ModelCastsPropertyToCastsMethodRector;
-use RectorLaravel\Rector\ClassMethod\ScopeNamedClassMethodToScopeAttributedClassMethodRector;
 use RectorLaravel\Set\LaravelLevelSetList;
 use RectorLaravel\Set\LaravelSetList;
 
@@ -18,13 +16,7 @@ $paths = array_map(
 
 return RectorConfig::configure()
     ->withPaths(array_values(array_filter($paths, 'is_dir')))
-    ->withSkip([
-        '*.blade.php',
-        // coolify tests use partial mocks of this model, they skip the constructor that merges casts()
-        ModelCastsPropertyToCastsMethodRector::class => [$projectDirectory . '/app/Models/S3Storage.php'],
-        // coolify tests call scopeWhereProxyType() directly on this model
-        ScopeNamedClassMethodToScopeAttributedClassMethodRector::class => [$projectDirectory . '/app/Models/Server.php'],
-    ])
+    ->withSkip(['*.blade.php'])
     ->withSets([
         LaravelLevelSetList::UP_TO_LARAVEL_130,
         LaravelSetList::LARAVEL_ARRAYACCESS_TO_METHOD_CALL,
