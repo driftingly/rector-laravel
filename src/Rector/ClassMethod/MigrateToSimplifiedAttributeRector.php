@@ -167,6 +167,10 @@ CODE_SAMPLE
             $mutator = $classMethod;
         }
 
+        if ($mutator instanceof ClassMethod && ! $this->canMigrateMutator($mutator)) {
+            return null;
+        }
+
         // This means we have both an accessor and a mutator
         // So we generate the new method where the accessor
         // is placed on the model and remove the mutator,
@@ -321,6 +325,35 @@ CODE_SAMPLE
         }
 
         return null;
+    }
+
+    /**
+     * Only top-level attribute assignments can be turned into returned array items
+     */
+    private function canMigrateMutator(ClassMethod $classMethod): bool
+    {
+        $stmts = $classMethod->stmts ?? [];
+
+        if ($this->betterNodeFinder->hasInstancesOfInFunctionLikeScoped($classMethod, Return_::class)) {
+            return false;
+        }
+
+        $topLevelAssigns = [];
+        foreach ($stmts as $stmt) {
+            if ($stmt instanceof Expression && $stmt->expr instanceof Assign) {
+                $topLevelAssigns[] = $stmt->expr;
+            }
+        }
+
+        /** @var Assign[] $assigns */
+        $assigns = $this->betterNodeFinder->findInstancesOf($stmts, [Assign::class]);
+        foreach ($assigns as $assign) {
+            if ($this->isAttributesAssignment($assign) && ! in_array($assign, $topLevelAssigns, true)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
