@@ -241,18 +241,14 @@ final class ArrayDimFetchContextNodeVisitor extends NodeVisitorAbstract implemen
         return null;
     }
 
-    private function isSuperglobalAssign(Node $node): bool
+    private function isSuperglobalAssign(Assign $assign): bool
     {
-        if (! $node instanceof Assign) {
-            return false;
+        if ($assign->var instanceof ArrayDimFetch && $assign->var->var instanceof Variable) {
+            return $this->nodeNameResolver->isNames($assign->var->var, self::SUPERGLOBAL_NAMES);
         }
 
-        if ($node->var instanceof ArrayDimFetch && $node->var->var instanceof Variable) {
-            return $this->nodeNameResolver->isNames($node->var->var, self::SUPERGLOBAL_NAMES);
-        }
-
-        if ($node->var instanceof Variable) {
-            return $this->nodeNameResolver->isNames($node->var, self::SUPERGLOBAL_NAMES);
+        if ($assign->var instanceof Variable) {
+            return $this->nodeNameResolver->isNames($assign->var, self::SUPERGLOBAL_NAMES);
         }
 
         return false;

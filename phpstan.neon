@@ -8,6 +8,17 @@ parameters:
         ctor: true
         mocks: true
 
+    type_coverage:
+        return: 99
+        param: 99
+        property: 99
+        constant: 99
+
+    type_perfect:
+        no_mixed: true
+        null_over_false: true
+        narrow_param: true
+
     paths:
         - config
         - src

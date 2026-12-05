@@ -257,7 +257,7 @@ CODE_SAMPLE
 
     private function areNativeTypeAndPhpDocReturnTypeDifferent(
         ClassMethod $classMethod,
-        Node $methodReturnType,
+        Name $methodReturnType,
         PhpDocInfo $phpDocInfo
     ): bool {
         $returnTagValue = $phpDocInfo->getReturnTagValue();
