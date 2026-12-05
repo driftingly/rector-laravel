@@ -4,6 +4,10 @@ includes:
 parameters:
     level: max
 
+    symplify:
+        ctor: true
+        mocks: true
+
     paths:
         - config
         - src
