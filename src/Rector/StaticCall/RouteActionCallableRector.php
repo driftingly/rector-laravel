@@ -23,6 +23,7 @@ use Rector\RuleDoc\CodeSample\ConfiguredCodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
 use RectorLaravel\NodeFactory\RouterRegisterNodeAnalyzer;
+use RectorLaravel\NodeVisitor\RouteGroupNamespaceNodeVisitor;
 use RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\RouteActionCallableRectorTest;
 use Webmozart\Assert\Assert;
 
@@ -36,8 +37,6 @@ final class RouteActionCallableRector extends AbstractRector implements Configur
     public const string ROUTES = 'routes';
 
     public const string CONTROLLER_NAMESPACE = 'namespace';
-
-    public const string NAMESPACE_ATTRIBUTE = 'laravel_route_group_namespace';
 
     private const string DEFAULT_NAMESPACE = 'App\Http\Controllers';
 
@@ -95,47 +94,11 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): MethodCall|StaticCall|null
     {
-        if ($this->routerRegisterNodeAnalyzer->isGroup($node->name)) {
-            if (! isset($node->args[1]) || ! $node->args[1] instanceof Arg) {
-                return null;
-            }
-
-            $namespace = $this->routerRegisterNodeAnalyzer->getGroupNamespace($node);
-
-            $groupNamespace = $node->getAttribute(self::NAMESPACE_ATTRIBUTE);
-
-            // if the route is in a namespace but can't be resolved to a value, don't continue
-            if (! is_string($groupNamespace) && ! is_null($groupNamespace)) {
-                return null;
-            }
-
-            if (is_string($groupNamespace)) {
-                $namespace = $groupNamespace . '\\' . $namespace;
-            }
-
-            $this->traverseNodesWithCallable($node->args[1]->value, function (Node $node) use ($namespace): Node|int|null {
-                if (! $node instanceof MethodCall && ! $node instanceof StaticCall) {
-                    return null;
-                }
-
-                if (
-                    $this->routerRegisterNodeAnalyzer->isRegisterMethodStaticCall($node) ||
-                    $this->routerRegisterNodeAnalyzer->isGroup($node->name)
-                ) {
-                    $node->setAttribute(self::NAMESPACE_ATTRIBUTE, $namespace);
-                }
-
-                return null;
-            });
-
-            return null;
-        }
-
         if (! $this->routerRegisterNodeAnalyzer->isRegisterMethodStaticCall($node)) {
             return null;
         }
 
-        $groupNamespace = $node->getAttribute(self::NAMESPACE_ATTRIBUTE);
+        $groupNamespace = $node->getAttribute(RouteGroupNamespaceNodeVisitor::GROUP_NAMESPACE);
 
         // if the route is in a namespace but can't be resolved to a value, don't continue
         if (! is_string($groupNamespace) && ! is_null($groupNamespace)) {
