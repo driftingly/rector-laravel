@@ -13,9 +13,10 @@ use PHPStan\Type\Type;
 use Rector\Exception\ShouldNotHappenException;
 use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\NodeTypeResolver\NodeTypeResolver;
+use RectorLaravel\Tests\NodeAnalyzer\QueryBuilderAnalyzerTest;
 
 /**
- * @see \RectorLaravel\Tests\NodeAnalyzer\QueryBuilderAnalyzerTest
+ * @see QueryBuilderAnalyzerTest
  */
 final readonly class QueryBuilderAnalyzer
 {

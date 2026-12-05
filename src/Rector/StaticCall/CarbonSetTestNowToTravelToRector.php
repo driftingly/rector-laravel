@@ -73,7 +73,7 @@ CODE_SAMPLE
     }
 
     /**
-     * @param StaticCall $node
+     * @param  StaticCall  $node
      */
     public function refactor(Node $node): ?MethodCall
     {

@@ -62,7 +62,7 @@ abstract class AbstractAddGenericReturnTypeToRelationsRector extends AbstractRec
     }
 
     /**
-     * @param ClassMethod $node
+     * @param  ClassMethod  $node
      */
     public function refactor(Node $node): ?Node
     {

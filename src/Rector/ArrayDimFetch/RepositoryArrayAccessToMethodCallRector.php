@@ -65,7 +65,7 @@ CODE_SAMPLE
     }
 
     /**
-     * @param ArrayDimFetch|Assign|Isset_|Unset_ $node
+     * @param  ArrayDimFetch|Assign|Isset_|Unset_  $node
      */
     public function refactor(Node $node): ?Node
     {

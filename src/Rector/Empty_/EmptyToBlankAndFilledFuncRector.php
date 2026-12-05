@@ -44,7 +44,7 @@ CODE_SAMPLE
     }
 
     /**
-     * @param BooleanNot|Empty_ $node
+     * @param  BooleanNot|Empty_  $node
      */
     public function refactor(Node $node): ?Node
     {

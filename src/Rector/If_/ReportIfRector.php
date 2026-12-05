@@ -54,7 +54,7 @@ CODE_SAMPLE
     }
 
     /**
-     * @param If_ $node
+     * @param  If_  $node
      */
     public function refactor(Node $node): ?Node
     {

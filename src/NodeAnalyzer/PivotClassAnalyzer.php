@@ -19,9 +19,10 @@ use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\NodeTypeResolver\NodeTypeResolver;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPStan\ScopeFetcher;
+use RectorLaravel\Tests\NodeAnalyzer\PivotClassAnalyzerTest;
 
 /**
- * @see \RectorLaravel\Tests\NodeAnalyzer\PivotClassAnalyzerTest
+ * @see PivotClassAnalyzerTest
  */
 final readonly class PivotClassAnalyzer
 {
