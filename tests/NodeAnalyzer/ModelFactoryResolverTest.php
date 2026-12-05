@@ -12,6 +12,23 @@ use RectorLaravel\NodeAnalyzer\ModelFactoryResolver;
 
 final class ModelFactoryResolverTest extends AbstractLazyTestCase
 {
+    private const string MODELS_CODE = <<<'CODE'
+        <?php
+
+        namespace App\Models;
+
+        use Illuminate\Database\Eloquent\Model;
+
+        class User extends Model {}
+
+        class Invoice extends Model
+        {
+            protected static $factory = \Database\Factories\UserFactory::class;
+        }
+
+        class Order extends Model {}
+        CODE;
+
     /**
      * @test
      */
@@ -62,10 +79,11 @@ final class ModelFactoryResolverTest extends AbstractLazyTestCase
 
     private function getClass(int $position): Class_
     {
-        $filePath = __DIR__ . '/fixtures/model-factories.php.inc';
-
         $rectorParser = $this->make(RectorParser::class);
         $nodeScopeAndMetadataDecorator = $this->make(NodeScopeAndMetadataDecorator::class);
+
+        $filePath = sys_get_temp_dir() . '/rector_laravel_model_factories.php';
+        file_put_contents($filePath, self::MODELS_CODE);
 
         /** @var Namespace_[] $statements */
         $statements = $nodeScopeAndMetadataDecorator->decorateNodesFromFile($filePath, $rectorParser->parseFile($filePath));
