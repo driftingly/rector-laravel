@@ -143,10 +143,6 @@ CODE_SAMPLE
 
     private function matchWhereDateThirdArgValue(MethodCall $methodCall): ?Expr
     {
-        if (! $this->isObjectType($methodCall->var, new ObjectType('Illuminate\Database\Query\Builder'))) {
-            return null;
-        }
-
         if (! $this->isName($methodCall->name, 'whereDate')) {
             return null;
         }
@@ -159,6 +155,14 @@ CODE_SAMPLE
             return null;
         }
 
+        if (! $methodCall->args[1] instanceof Arg) {
+            return null;
+        }
+
+        if (! $this->isObjectType($methodCall->var, new ObjectType('Illuminate\Database\Query\Builder'))) {
+            return null;
+        }
+
         $argValue = $methodCall->args[2]->value;
         if (! $this->isObjectType($argValue, new ObjectType('DateTimeInterface'))) {
             return null;
@@ -166,10 +170,6 @@ CODE_SAMPLE
 
         // nothing to change
         if ($this->isCarbonTodayStaticCall($argValue)) {
-            return null;
-        }
-
-        if (! $methodCall->args[1] instanceof Arg) {
             return null;
         }
 

@@ -90,15 +90,15 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! $this->nodeTypeResolver->isObjectTypes($node->class, $this->routerObjectTypes)) {
-            return null;
-        }
-
         if (! isset($node->args[2])) {
             return null;
         }
 
         if (! $node->args[2] instanceof Arg) {
+            return null;
+        }
+
+        if (! $this->nodeTypeResolver->isObjectTypes($node->class, $this->routerObjectTypes)) {
             return null;
         }
 

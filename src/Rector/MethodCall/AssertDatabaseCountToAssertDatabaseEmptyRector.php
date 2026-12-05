@@ -77,12 +77,12 @@ CODE_SAMPLE
             return null;
         }
 
-        // the concern, not the TestCase, so tests that only pull the trait in are covered too
-        if (! $this->isObjectType($node->var, new ObjectType('Illuminate\Foundation\Testing\Concerns\InteractsWithDatabase'))) {
+        if ($node->isFirstClassCallable()) {
             return null;
         }
 
-        if ($node->isFirstClassCallable()) {
+        // the concern, not the TestCase, so tests that only pull the trait in are covered too
+        if (! $this->isObjectType($node->var, new ObjectType('Illuminate\Foundation\Testing\Concerns\InteractsWithDatabase'))) {
             return null;
         }
 

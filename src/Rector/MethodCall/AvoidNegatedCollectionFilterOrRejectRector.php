@@ -67,11 +67,11 @@ CODE_SAMPLE
 
     private function updateFilterOrRejectCall(MethodCall $methodCall): ?MethodCall
     {
-        if (! $this->isObjectType($methodCall->var, new ObjectType('Illuminate\Support\Enumerable'))) {
+        if (! $this->isNames($methodCall->name, ['filter', 'reject'])) {
             return null;
         }
 
-        if (! $this->isNames($methodCall->name, ['filter', 'reject'])) {
+        if (! $this->isObjectType($methodCall->var, new ObjectType('Illuminate\Support\Enumerable'))) {
             return null;
         }
 

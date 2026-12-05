@@ -126,6 +126,12 @@ CODE_SAMPLE
         return $node;
     }
 
+    /**
+     * @template TCall of StaticCall|MethodCall
+     *
+     * @param  TCall  $node
+     * @return TCall|null
+     */
     private function processArgumentOnPosition(
         StaticCall|MethodCall $node,
         Expr $argExpr,

@@ -104,6 +104,12 @@ CODE_SAMPLE
         return null;
     }
 
+    /**
+     * @template TCall of FuncCall|MethodCall|StaticCall
+     *
+     * @param  TCall  $call
+     * @return TCall|null
+     */
     private function processCall(FuncCall|MethodCall|StaticCall $call): FuncCall|MethodCall|StaticCall|null
     {
         if (! $call->args[0] instanceof Arg) {

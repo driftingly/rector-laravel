@@ -59,11 +59,11 @@ CODE_SAMPLE,
             return null;
         }
 
-        if (! $this->isObjectType($node->var, new ObjectType('Illuminate\Foundation\Testing\TestCase'))) {
+        if (! $node->name instanceof Identifier) {
             return null;
         }
 
-        if (! $node->name instanceof Identifier) {
+        if (! $this->isObjectType($node->var, new ObjectType('Illuminate\Foundation\Testing\TestCase'))) {
             return null;
         }
 

@@ -57,14 +57,14 @@ final class JsonCallToExplicitJsonCallRector extends AbstractRector
             return null;
         }
 
+        if ($methodCallName !== 'json') {
+            return null;
+        }
+
         if (! $this->isObjectType(
             $methodCall->var,
             new ObjectType('Illuminate\Foundation\Testing\Concerns\MakesHttpRequests')
         )) {
-            return null;
-        }
-
-        if ($methodCallName !== 'json') {
             return null;
         }
 

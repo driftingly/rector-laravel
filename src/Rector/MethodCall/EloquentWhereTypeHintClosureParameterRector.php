@@ -91,7 +91,13 @@ CODE_SAMPLE
         return ($node->getArgs()[0]->value ?? null) instanceof Closure || ($node->getArgs()[0]->value ?? null) instanceof ArrowFunction;
     }
 
-    private function changeClosureParamType(MethodCall|StaticCall $node): ?Node
+    /**
+     * @template TCall of MethodCall|StaticCall
+     *
+     * @param  TCall  $node
+     * @return TCall|null
+     */
+    private function changeClosureParamType(MethodCall|StaticCall $node): MethodCall|StaticCall|null
     {
         /** @var ArrowFunction|Closure $closure */
         $closure = $node->getArgs()[0]

@@ -196,7 +196,13 @@ CODE_SAMPLE
         return $arg->value->value;
     }
 
-    private function renameAndKeepFirstArgument(MethodCall|StaticCall $node, string $methodName): Node
+    /**
+     * @template TCall of MethodCall|StaticCall
+     *
+     * @param  TCall  $node
+     * @return TCall
+     */
+    private function renameAndKeepFirstArgument(MethodCall|StaticCall $node, string $methodName): MethodCall|StaticCall
     {
         if (! isset($node->args[0])) {
             return $node;
