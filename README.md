@@ -62,7 +62,23 @@ For example, the rules in `LaravelSetList::LARAVEL_130` apply when upgrading fro
 
 ## Additional Sets
 
-To improve different aspects of your code, use the sets in `RectorLaravel\Set\LaravelSetList`.
+To improve different aspects of your code, enable the prepared sets:
+
+```php
+<?php declare(strict_types=1);
+
+use Rector\Config\RectorConfig;
+
+return RectorConfig::configure()
+    ->withPreparedSets(
+        laravelCodeQuality: true,
+        laravelCollection: true,
+        laravelTypeDeclarations: true,
+        laravelTesting: true,
+    );
+```
+
+Other sets in `RectorLaravel\Set\LaravelSetList` can be added with `withSets()`:
 
 ```php
 <?php declare(strict_types=1);
@@ -72,8 +88,8 @@ use RectorLaravel\Set\LaravelSetList;
 
 return RectorConfig::configure()
     ->withSets([
-        LaravelSetList::LARAVEL_CODE_QUALITY,
-        LaravelSetList::LARAVEL_COLLECTION,
+        LaravelSetList::LARAVEL_FACTORIES,
+        LaravelSetList::LARAVEL_IF_HELPERS,
         ...
     ]);
 ```
