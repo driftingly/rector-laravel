@@ -133,6 +133,11 @@ CODE_SAMPLE
             return true;
         }
 
+        // test methods cannot receive injected parameters
+        if ($classReflection->is('PHPUnit\Framework\TestCase')) {
+            return true;
+        }
+
         if ($node instanceof StaticCall) {
             return ! $this->nodeTypeResolver->isObjectTypes($node->class, $this->requestObjectTypes)
                 || ! $this->isName($node->name, 'validate');
