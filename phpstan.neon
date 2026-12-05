@@ -53,10 +53,3 @@ parameters:
             paths:
                 - config/sets/level/*
                 - config/sets/packages/*/level/*
-
-        # postponed: switch ModelAnalyzer to static reflection
-        -
-            identifiers:
-                - rector.noInstanceOfStaticReflection
-                - symplify.forbiddenFuncCall
-            path: src/NodeAnalyzer/ModelAnalyzer.php

@@ -41,13 +41,7 @@ final readonly class ModelAnalyzer
             $model = $model->getClassName();
         }
 
-        $model = $this->resolveModelClassToInstance($model);
-
-        if (! $model instanceof Model) {
-            return null;
-        }
-
-        $table = $model->getTable();
+        $table = $this->resolveModelClassToInstance($model)?->getTable();
 
         if (! is_string($table)) {
             return null;
@@ -68,11 +62,8 @@ final readonly class ModelAnalyzer
         $modelInstance = $this->tryResolveModelClassToInstance($model);
         $relatedInstance = $this->tryResolveModelClassToInstance($related);
 
-        $table = match (true) {
-            $modelInstance instanceof Model => $modelInstance->joiningTable($this->resolveClassName($related), $relatedInstance),
-            $relatedInstance instanceof Model => $relatedInstance->joiningTable($this->resolveClassName($model), $modelInstance),
-            default => null,
-        };
+        $table = $modelInstance?->joiningTable($this->resolveClassName($related), $relatedInstance)
+            ?? $relatedInstance?->joiningTable($this->resolveClassName($model), $modelInstance);
 
         if (! is_string($table)) {
             return null;
@@ -90,13 +81,7 @@ final readonly class ModelAnalyzer
      */
     public function getPrimaryKey(string|ObjectType $model): ?string
     {
-        $model = $this->resolveModelClassToInstance($model);
-
-        if (! $model instanceof Model) {
-            return null;
-        }
-
-        $keyName = $model->getKeyName();
+        $keyName = $this->resolveModelClassToInstance($model)?->getKeyName();
 
         if (! is_string($keyName)) {
             return null;
@@ -274,6 +259,10 @@ final readonly class ModelAnalyzer
             return null;
         }
 
+        if (! $classReflection->is(Model::class)) {
+            return null;
+        }
+
         try {
             /** @var Model $instance */
             $instance = $classReflection->getNativeReflection()->newInstance();
@@ -291,7 +280,7 @@ final readonly class ModelAnalyzer
         }
 
         // the class attributes are applied by the constructor, so they are applied manually when it cannot run
-        if (method_exists($instance, 'initializeModelAttributes')) {
+        if ($classReflection->hasNativeMethod('initializeModelAttributes')) {
             try {
                 $instance->initializeModelAttributes();
             } catch (Throwable) {
