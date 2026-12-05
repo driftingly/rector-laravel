@@ -229,7 +229,7 @@ CODE_SAMPLE
         $array = $property->props[0]->default;
 
         if ($array instanceof Array_ && $array->items === []) {
-            $class->stmts = array_filter($class->stmts, static fn (Node $node) => $node !== $property);
+            $class->stmts = array_filter($class->stmts, static fn (Node $node): bool => $node !== $property);
         }
     }
 }

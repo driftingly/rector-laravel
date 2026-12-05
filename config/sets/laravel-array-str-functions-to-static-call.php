@@ -60,6 +60,6 @@ return RectorConfig::configure()
                 new FuncCallToStaticCall('studly_case', 'Illuminate\Support\Str', 'studly'),
                 new FuncCallToStaticCall('title_case', 'Illuminate\Support\Str', 'title'),
             ],
-            fn ($function) => ! in_array($function->getOldFuncName(), $internalFunctions, true)
+            fn (FuncCallToStaticCall $function): bool => ! in_array($function->getOldFuncName(), $internalFunctions, true)
         )
     );

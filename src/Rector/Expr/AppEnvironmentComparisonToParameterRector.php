@@ -119,7 +119,7 @@ CODE_SAMPLE
         )[0] ?? null;
 
         $otherNode = array_values(
-            array_filter([$binaryOp->left, $binaryOp->right], static fn ($node) => $node !== $methodCall)
+            array_filter([$binaryOp->left, $binaryOp->right], static fn (Expr $node): bool => $node !== $methodCall)
         )[0] ?? null;
 
         return [$methodCall, $otherNode];

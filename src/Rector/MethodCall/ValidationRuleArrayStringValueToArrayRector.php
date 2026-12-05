@@ -95,7 +95,7 @@ CODE_SAMPLE
         $stringRules = $string->value;
         $newRules = explode('|', $stringRules);
 
-        return new Array_(array_map(static fn (string $rule) => new ArrayItem(new String_($rule)), $newRules));
+        return new Array_(array_map(static fn (string $rule): ArrayItem => new ArrayItem(new String_($rule)), $newRules));
     }
 
     private function processInterpolatedStringRule(InterpolatedString $interpolatedString): Array_
@@ -127,7 +127,7 @@ CODE_SAMPLE
             $allRuleParts[] = $currentParts;
         }
 
-        return new Array_(array_map(static fn ($parts) => new ArrayItem(new InterpolatedString($parts)), $allRuleParts));
+        return new Array_(array_map(static fn (array $parts): ArrayItem => new ArrayItem(new InterpolatedString($parts)), $allRuleParts));
     }
 
     /**
