@@ -1,0 +1,110 @@
+# Applies all Laravel sets to real-world Laravel projects, then runs their own tests
+name: E2E Laravel Projects
+
+on:
+    schedule:
+        # every 6 hours
+        -   cron: '0 */6 * * *'
+    workflow_dispatch: null
+
+permissions:
+    contents: read
+
+concurrency:
+    group: e2e-laravel-projects
+    cancel-in-progress: true
+
+jobs:
+    e2e:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+
+        strategy:
+            fail-fast: false
+            matrix:
+                project:
+                    -
+                        name: koel
+                        repository: koel/koel
+                        # pinned to a commit with passing tests
+                        ref: b5a0069bcc20c67ba6aff429e7c59b4db7f8c73e
+                        extensions: pdo_sqlite, zip, gd
+                        setup: |
+                            [ -f .env ] || cp .env.example .env
+                            php artisan key:generate --quiet
+                        test: php artisan test --parallel
+
+                    -
+                        name: coolify
+                        repository: coollabsio/coolify
+                        # pinned to a commit with passing tests
+                        ref: 2e7e6a3bf0638512f3b014b3a18c54d420234b95
+                        extensions: bcmath, pcntl, pdo_pgsql, pdo_sqlite, redis, sockets, sodium, sqlite3, zip
+                        setup: |
+                            npm ci --no-audit --no-fund
+                            npm run build
+                        # Feature suite takes ~10 minutes, so only Unit and Golden run here
+                        test: |
+                            sudo prlimit --pid $$ --nofile=:1048576
+                            php artisan test --compact --parallel --testsuite=Unit,Golden
+
+        name: ${{ matrix.project.name }}
+
+        steps:
+            -   uses: actions/checkout@v7
+                with:
+                    path: rector-laravel
+                    persist-credentials: false
+
+            -   uses: actions/checkout@v7
+                with:
+                    repository: ${{ matrix.project.repository }}
+                    ref: ${{ matrix.project.ref }}
+                    path: project
+                    persist-credentials: false
+
+            -   uses: shivammathur/setup-php@v2
+                with:
+                    php-version: 8.4
+                    extensions: ${{ matrix.project.extensions }}
+                    ini-values: memory_limit=-1
+                    coverage: none
+
+            -   uses: ramsey/composer-install@v4
+                with:
+                    working-directory: project
+
+            -   name: Require local rector-laravel
+                working-directory: project
+                run: |
+                    composer config repositories.rector-laravel '{"type": "path", "url": "../rector-laravel", "options": {"symlink": true, "versions": {"driftingly/rector-laravel": "dev-main"}}}'
+                    composer require --dev --with-all-dependencies --no-interaction --no-progress --no-scripts driftingly/rector-laravel:dev-main
+
+            -   name: Set up project
+                working-directory: project
+                run: ${{ matrix.project.setup }}
+
+            -   name: Apply Rector
+                working-directory: project
+                run: |
+                    vendor/bin/rector process --config ../rector-laravel/.github/e2e/rector.php --no-progress-bar
+                    git diff --stat -- '*.php' | tail -n 1
+
+            -   name: Lint changed files
+                working-directory: project
+                run: git diff --name-only -z -- '*.php' | xargs -0 -r -n 1 -P 4 php -l > /dev/null
+
+            -   name: Store Rector diff
+                if: always()
+                working-directory: project
+                run: git diff -- '*.php' > ../rector.diff
+
+            -   uses: actions/upload-artifact@v7
+                if: always()
+                with:
+                    name: rector-diff-${{ matrix.project.name }}
+                    path: rector.diff
+
+            -   name: Run project tests
+                working-directory: project
+                run: ${{ matrix.project.test }}
