@@ -45,8 +45,6 @@ final class FactoryDefinitionRector extends AbstractRector implements Configurab
 
     public const string MODELS = 'models';
 
-    private const string SKIP_QUALIFY = 'skip_qualify';
-
     /**
      * @var string[]
      */
@@ -235,15 +233,17 @@ CODE_SAMPLE
      */
     private function fullyQualifyClassNames(array $stmts): void
     {
-        $this->traverseNodesWithCallable($stmts, static function (Node $node): ?FullyQualified {
+        $skippedNameIds = [];
+
+        $this->traverseNodesWithCallable($stmts, static function (Node $node) use (&$skippedNameIds): ?FullyQualified {
             // unqualified functions and constants fall back to global namespace
             if (($node instanceof FuncCall || $node instanceof ConstFetch) && $node->name instanceof Name) {
-                $node->name->setAttribute(self::SKIP_QUALIFY, true);
+                $skippedNameIds[spl_object_id($node->name)] = true;
 
                 return null;
             }
 
-            if (! $node instanceof FullyQualified || $node->getAttribute(self::SKIP_QUALIFY) === true) {
+            if (! $node instanceof FullyQualified || isset($skippedNameIds[spl_object_id($node)])) {
                 return null;
             }
 

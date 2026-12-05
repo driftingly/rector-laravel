@@ -54,9 +54,6 @@ parameters:
                 - config/sets/level/*
                 - config/sets/packages/*/level/*
 
-        # postponed: move attribute decoration to DecoratingNodeVisitorInterface services
-        - identifier: rector.avoidFeatureSetAttributeInRector
-
         # postponed: switch ModelAnalyzer to static reflection
         -
             identifiers:
