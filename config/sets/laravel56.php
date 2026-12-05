@@ -3,27 +3,16 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use Rector\Renaming\Rector\MethodCall\RenameMethodRector;
-use Rector\Renaming\ValueObject\MethodCallRename;
 use Rector\ValueObject\Visibility;
 use Rector\Visibility\Rector\Class_\ChangeMethodVisibilityRector;
 use Rector\Visibility\ValueObject\ChangeMethodVisibility;
+use RectorLaravel\Rector\MethodCall\ValidateToValidateResolvedRector;
 
 // see: https://laravel.com/docs/5.6/upgrade
 
 return RectorConfig::configure()
     ->withSets([__DIR__ . '/../config.php'])
-    ->withConfiguredRule(RenameMethodRector::class, [new MethodCallRename(
-        'Illuminate\Validation\ValidatesWhenResolvedTrait',
-        'validate',
-        'validateResolved'
-    ),
-        new MethodCallRename(
-            'Illuminate\Contracts\Validation\ValidatesWhenResolved',
-            'validate',
-            'validateResolved'
-        ),
-    ])
+    ->withRules([ValidateToValidateResolvedRector::class])
     ->withConfiguredRule(
         ChangeMethodVisibilityRector::class,
         [new ChangeMethodVisibility('Illuminate\Routing\Router', 'addRoute', Visibility::PUBLIC),

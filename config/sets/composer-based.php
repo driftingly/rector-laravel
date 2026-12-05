@@ -91,6 +91,7 @@ use RectorLaravel\Rector\MethodCall\ContainerBindConcreteWithClosureOnlyRector;
 use RectorLaravel\Rector\MethodCall\DatabaseExpressionToStringToMethodCallRector;
 use RectorLaravel\Rector\MethodCall\RefactorBlueprintGeometryColumnsRector;
 use RectorLaravel\Rector\MethodCall\ReplaceWithoutJobsEventsAndNotificationsWithFacadeFakeRector;
+use RectorLaravel\Rector\MethodCall\ValidateToValidateResolvedRector;
 use RectorLaravel\Rector\New_\AddGuardToLoginEventRector;
 use RectorLaravel\Rector\PropertyFetch\ReplaceFakerInstanceWithHelperRector;
 use RectorLaravel\Rector\PropertyFetch\ReplaceFakerPropertyFetchWithMethodCallRector;
@@ -238,10 +239,7 @@ return RectorConfig::configure()
     // ---------------------------------------------------------------------------------------------
     // Laravel 5.6 — see https://laravel.com/docs/5.6/upgrade
     // ---------------------------------------------------------------------------------------------
-    ->withComposerBasedRule(RenameMethodRector::class, [
-        new MethodCallRename('Illuminate\Validation\ValidatesWhenResolvedTrait', 'validate', 'validateResolved'),
-        new MethodCallRename('Illuminate\Contracts\Validation\ValidatesWhenResolved', 'validate', 'validateResolved'),
-    ], 'laravel/framework', '>=5.6 <6.0')
+    ->withRules([ValidateToValidateResolvedRector::class])
     ->withComposerBasedRule(ChangeMethodVisibilityRector::class, [
         new ChangeMethodVisibility('Illuminate\Routing\Router', 'addRoute', Visibility::PUBLIC),
         new ChangeMethodVisibility('Illuminate\Contracts\Auth\Access\Gate', 'raw', Visibility::PUBLIC),
