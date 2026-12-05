@@ -46,11 +46,7 @@ final class JsonCallToExplicitJsonCallRector extends AbstractRector
      */
     public function refactor(Node $node): ?Node
     {
-        if ($node instanceof MethodCall) {
-            return $this->updateCall($node);
-        }
-
-        return null;
+        return $this->updateCall($node);
     }
 
     private function updateCall(MethodCall $methodCall): ?MethodCall

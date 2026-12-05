@@ -110,15 +110,8 @@ CODE_SAMPLE)]
 
     private function findItemInArrayByKey(Array_ $array, string $keyName): ?ArrayItem
     {
-        foreach ($array->items as $i => $item) {
-            if (! $item instanceof ArrayItem) {
-                continue;
-            }
+        foreach ($array->items as $item) {
             if (! $this->hasKeyName($item, $keyName)) {
-                continue;
-            }
-            $foundArrayItem = $array->items[$i];
-            if (! $foundArrayItem instanceof ArrayItem) {
                 continue;
             }
 
@@ -131,9 +124,6 @@ CODE_SAMPLE)]
     private function replaceItemInArrayByKey(Array_ $array, ArrayItem $arrayItem, string $keyName): void
     {
         foreach ($array->items as $i => $item) {
-            if (! $item instanceof ArrayItem) {
-                continue;
-            }
             if (! $this->hasKeyName($item, $keyName)) {
                 continue;
             }

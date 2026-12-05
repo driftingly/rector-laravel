@@ -28,7 +28,7 @@ final readonly class ScopeAnalyzer
      */
     public function isNamedScope(ClassMethod $classMethod): bool
     {
-        $name = (string) $this->nodeNameResolver->getName($classMethod);
+        $name = $this->nodeNameResolver->getName($classMethod);
 
         if (! (bool) preg_match('/^scope[A-Z].+$/', $name)) {
             return false;

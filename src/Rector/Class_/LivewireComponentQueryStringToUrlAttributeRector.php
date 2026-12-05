@@ -149,10 +149,6 @@ CODE_SAMPLE
         $toFilter = [];
 
         foreach ($array->items as $item) {
-            if ($item === null) {
-                continue;
-            }
-
             if ($item->key instanceof String_ && $item->value instanceof Array_) {
                 $args = $this->processArrayOptionsIntoArgs($item->value);
 
@@ -209,9 +205,6 @@ CODE_SAMPLE
         $args = [];
 
         foreach ($array->items as $item) {
-            if ($item === null) {
-                continue;
-            }
             if ($item->key instanceof String_ && $item->value instanceof Scalar && in_array($item->key->value, ['except', 'as'], true)) {
                 $args[] = new Arg($item->value, name: new Identifier($item->key->value));
             }

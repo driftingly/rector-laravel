@@ -54,11 +54,9 @@ CODE_SAMPLE
             }
             $method = 'filled';
             $args = [$node->expr->expr];
-        } elseif ($node instanceof Empty_) {
+        } else {
             $method = 'blank';
             $args = [$node->expr];
-        } else {
-            return null;
         }
 
         return $this->nodeFactory->createFuncCall($method, $args);

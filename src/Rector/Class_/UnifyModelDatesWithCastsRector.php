@@ -102,7 +102,6 @@ CODE_SAMPLE
             return null;
         }
 
-        /** @var mixed[] $dates */
         $dates = $this->valueResolver->getValue($datesPropertyProperty->default);
         if (! is_array($dates)) {
             return null;
@@ -131,7 +130,6 @@ CODE_SAMPLE
             return null;
         }
 
-        /** @var array<string, mixed> $casts */
         $casts = $this->valueResolver->getValue($castsPropertyProperty->default);
         if (! is_array($casts)) {
             return null;
@@ -139,11 +137,6 @@ CODE_SAMPLE
 
         // exclude attributes added in $casts
         $missingDates = array_diff($dates, array_keys($casts));
-        try {
-            Assert::allString($missingDates);
-        } catch (InvalidArgumentException) {
-            return null;
-        }
 
         foreach ($missingDates as $missingDate) {
             $castsPropertyProperty->default->items[] = new ArrayItem(

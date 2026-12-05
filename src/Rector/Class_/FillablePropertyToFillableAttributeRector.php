@@ -129,10 +129,6 @@ CODE_SAMPLE
     private function isArrayOfStrings(Array_ $array): bool
     {
         foreach ($array->items as $item) {
-            if ($item === null) {
-                return false;
-            }
-
             if (! $item->value instanceof String_) {
                 return false;
             }
