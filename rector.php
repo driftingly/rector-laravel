@@ -23,4 +23,4 @@ return RectorConfig::configure()
         StringClassNameToClassConstantRector::class,
     ])
     ->withPhpSets()
-    ->withPreparedSets(deadCode: true, codeQuality: true, naming: true, rectorPreset: true);
+    ->withPreparedSets(deadCode: true, codeQuality: true, typeDeclarations: true, rectorPreset: true);

@@ -320,7 +320,7 @@ return RectorConfig::configure()
         new FuncCallToStaticCall('str_start', 'Illuminate\Support\Str', 'start'),
         new FuncCallToStaticCall('studly_case', 'Illuminate\Support\Str', 'studly'),
         new FuncCallToStaticCall('title_case', 'Illuminate\Support\Str', 'title'),
-    ], fn ($function) => ! in_array($function->getOldFuncName(), $internalFunctions, true)), 'laravel/framework', '>=5.8 <6.0')
+    ], fn (FuncCallToStaticCall $function): bool => ! in_array($function->getOldFuncName(), $internalFunctions, true)), 'laravel/framework', '>=5.8 <6.0')
     ->withComposerBasedRule(AddReturnTypeDeclarationRector::class, [
         new AddReturnTypeDeclaration('Illuminate\Contracts\Cache\Repository', 'put', new BooleanType),
         new AddReturnTypeDeclaration('Illuminate\Contracts\Cache\Repository', 'forever', new BooleanType),

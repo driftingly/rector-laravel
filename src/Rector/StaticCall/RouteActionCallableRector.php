@@ -152,7 +152,7 @@ CODE_SAMPLE
                 $argument = new String_($argValue['middleware']);
             } else {
                 // if any of the elements in the middleware array is not a string, return node as is
-                if (array_filter($argValue['middleware'], static fn ($value) => ! is_string($value)) !== []) {
+                if (array_filter($argValue['middleware'], static fn ($value): bool => ! is_string($value)) !== []) {
                     return $node;
                 }
 
@@ -160,7 +160,7 @@ CODE_SAMPLE
                 $middleware = $argValue['middleware'];
 
                 $argument = new Array_(array_map(
-                    static fn ($value) => new ArrayItem(new String_($value)),
+                    static fn (string $value): ArrayItem => new ArrayItem(new String_($value)),
                     $middleware
                 ));
             }

@@ -2,6 +2,7 @@
 
 namespace RectorLaravel\Tests\NodeAnalyzer;
 
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Namespace_;
 use PHPUnit\Framework\Assert;
@@ -90,7 +91,7 @@ final class ModelFactoryResolverTest extends AbstractLazyTestCase
 
         $classes = array_values(array_filter(
             $statements[0]->stmts,
-            static fn ($stmt): bool => $stmt instanceof Class_
+            static fn (Stmt $stmt): bool => $stmt instanceof Class_
         ));
 
         return $classes[$position];

@@ -61,7 +61,7 @@ CODE_SAMPLE
 
         /** @var FuncCall|null $functionCall */
         $functionCall = array_values(
-            array_filter([$node->left, $node->right], fn ($node) => $node instanceof FuncCall && $this->isName(
+            array_filter([$node->left, $node->right], fn (Expr $node): bool => $node instanceof FuncCall && $this->isName(
                 $node,
                 'substr'
             ))
@@ -73,7 +73,7 @@ CODE_SAMPLE
 
         /** @var Expr $otherNode */
         $otherNode = array_values(
-            array_filter([$node->left, $node->right], static fn ($node) => $node !== $functionCall)
+            array_filter([$node->left, $node->right], static fn (Expr $node): bool => $node !== $functionCall)
         )[0] ?? null;
 
         // get the function call second argument value

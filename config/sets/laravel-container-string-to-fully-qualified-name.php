@@ -42,7 +42,7 @@ $servicesMap = [
 ];
 
 $ruleConfig = array_map(
-    fn (string $service, string $interface) => new ReplaceServiceContainerCallArg(
+    fn (string $service, string $interface): ReplaceServiceContainerCallArg => new ReplaceServiceContainerCallArg(
         $service,
         new ClassConstFetch(
             new FullyQualified($interface),

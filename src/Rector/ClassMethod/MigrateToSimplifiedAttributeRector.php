@@ -397,7 +397,7 @@ CODE_SAMPLE
         // Get all statements that are not assignments to attributes
         $statements = array_filter(
             $classMethod->stmts ?? [],
-            function (Stmt $stmt) {
+            function (Stmt $stmt): bool {
                 if (! $stmt instanceof Expression) {
                     return true;
                 }
