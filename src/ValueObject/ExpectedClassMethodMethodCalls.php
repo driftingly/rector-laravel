@@ -43,14 +43,6 @@ final readonly class ExpectedClassMethodMethodCalls
     }
 
     /**
-     * @return MethodCall[]
-     */
-    public function getNotExpectedMethodCalls(): array
-    {
-        return $this->notExpectedMethodCalls;
-    }
-
-    /**
      * @return array<int<0, max>, ClassConstFetch|String_>
      */
     public function getItemsToFake(): array

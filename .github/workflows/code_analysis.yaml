@@ -37,6 +37,10 @@ jobs:
                         name: 'Structarmed'
                         run: composer structarmed
 
+                    -
+                        name: 'Class Leak'
+                        run: composer class-leak
+
         name: ${{ matrix.actions.name }}
 
         steps:

@@ -8,6 +8,12 @@ parameters:
         ctor: true
         mocks: true
 
+    unused_public:
+        methods: true
+        properties: true
+        # constants off: set list constants and rule configuration keys are public API used by end users
+        constants: false
+
     paths:
         - config
         - src
