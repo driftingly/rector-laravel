@@ -23,7 +23,11 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeVisitor;
+use PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode;
 use PHPStan\Type\ObjectType;
+use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
+use Rector\Comments\NodeDocBlock\DocBlockUpdater;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -36,7 +40,9 @@ use RectorLaravel\Tests\Rector\ClassMethod\MigrateToSimplifiedAttributeRector\Mi
 final class MigrateToSimplifiedAttributeRector extends AbstractRector implements ComposerPackageConstraintInterface
 {
     public function __construct(
-        private readonly BetterNodeFinder $betterNodeFinder
+        private readonly BetterNodeFinder $betterNodeFinder,
+        private readonly PhpDocInfoFactory $phpDocInfoFactory,
+        private readonly DocBlockUpdater $docBlockUpdater,
     ) {}
 
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
@@ -187,11 +193,19 @@ CODE_SAMPLE
             $newNode = $this->createMutator($attributeName, $classMethod);
         }
 
-        // Preserve docblock
+        // Preserve docblock, without @param and @return tags that no longer match
         $docComment = $classMethod->getDocComment();
 
         if ($docComment instanceof Doc) {
             $newNode->setDocComment($docComment);
+
+            $phpDocInfo = $this->phpDocInfoFactory->createFromNodeOrEmpty($newNode);
+            $hasParamTags = $phpDocInfo->removeByType(ParamTagValueNode::class);
+            $hasReturnTags = $phpDocInfo->removeByType(ReturnTagValueNode::class);
+
+            if ($hasParamTags || $hasReturnTags) {
+                $this->docBlockUpdater->updateRefactoredNodeWithPhpDocInfo($newNode);
+            }
         }
 
         return $newNode;
@@ -229,6 +243,7 @@ CODE_SAMPLE
                                 new Closure([
                                     'params' => $accessor->params,
                                     'stmts' => $accessor->stmts ?? [],
+                                    'returnType' => $accessor->returnType,
                                 ]),
                                 false,
                                 false,
@@ -276,6 +291,7 @@ CODE_SAMPLE
                                 new Closure([
                                     'params' => $classMethod->params,
                                     'stmts' => $statements ?? [],
+                                    'returnType' => $identifierName === 'get' ? $classMethod->returnType : null,
                                 ]),
                                 false,
                                 false,
