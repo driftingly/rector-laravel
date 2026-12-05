@@ -23,7 +23,11 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeVisitor;
+use PHPStan\PhpDocParser\Ast\PhpDoc\ParamTagValueNode;
+use PHPStan\PhpDocParser\Ast\PhpDoc\ReturnTagValueNode;
 use PHPStan\Type\ObjectType;
+use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
+use Rector\Comments\NodeDocBlock\DocBlockUpdater;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -36,7 +40,9 @@ use RectorLaravel\Tests\Rector\ClassMethod\MigrateToSimplifiedAttributeRector\Mi
 final class MigrateToSimplifiedAttributeRector extends AbstractRector implements ComposerPackageConstraintInterface
 {
     public function __construct(
-        private readonly BetterNodeFinder $betterNodeFinder
+        private readonly BetterNodeFinder $betterNodeFinder,
+        private readonly PhpDocInfoFactory $phpDocInfoFactory,
+        private readonly DocBlockUpdater $docBlockUpdater,
     ) {}
 
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
@@ -167,6 +173,10 @@ CODE_SAMPLE
             $mutator = $classMethod;
         }
 
+        if ($mutator instanceof ClassMethod && ! $this->canMigrateMutator($mutator)) {
+            return null;
+        }
+
         // This means we have both an accessor and a mutator
         // So we generate the new method where the accessor
         // is placed on the model and remove the mutator,
@@ -183,11 +193,19 @@ CODE_SAMPLE
             $newNode = $this->createMutator($attributeName, $classMethod);
         }
 
-        // Preserve docblock
+        // Preserve docblock, without @param and @return tags that no longer match
         $docComment = $classMethod->getDocComment();
 
         if ($docComment instanceof Doc) {
             $newNode->setDocComment($docComment);
+
+            $phpDocInfo = $this->phpDocInfoFactory->createFromNodeOrEmpty($newNode);
+            $hasParamTags = $phpDocInfo->removeByType(ParamTagValueNode::class);
+            $hasReturnTags = $phpDocInfo->removeByType(ReturnTagValueNode::class);
+
+            if ($hasParamTags || $hasReturnTags) {
+                $this->docBlockUpdater->updateRefactoredNodeWithPhpDocInfo($newNode);
+            }
         }
 
         return $newNode;
@@ -225,6 +243,7 @@ CODE_SAMPLE
                                 new Closure([
                                     'params' => $accessor->params,
                                     'stmts' => $accessor->stmts ?? [],
+                                    'returnType' => $accessor->returnType,
                                 ]),
                                 false,
                                 false,
@@ -272,6 +291,7 @@ CODE_SAMPLE
                                 new Closure([
                                     'params' => $classMethod->params,
                                     'stmts' => $statements ?? [],
+                                    'returnType' => $identifierName === 'get' ? $classMethod->returnType : null,
                                 ]),
                                 false,
                                 false,
@@ -321,6 +341,35 @@ CODE_SAMPLE
         }
 
         return null;
+    }
+
+    /**
+     * Only top-level attribute assignments can be turned into returned array items
+     */
+    private function canMigrateMutator(ClassMethod $classMethod): bool
+    {
+        $stmts = $classMethod->stmts ?? [];
+
+        if ($this->betterNodeFinder->hasInstancesOfInFunctionLikeScoped($classMethod, Return_::class)) {
+            return false;
+        }
+
+        $topLevelAssigns = [];
+        foreach ($stmts as $stmt) {
+            if ($stmt instanceof Expression && $stmt->expr instanceof Assign) {
+                $topLevelAssigns[] = $stmt->expr;
+            }
+        }
+
+        /** @var Assign[] $assigns */
+        $assigns = $this->betterNodeFinder->findInstancesOf($stmts, [Assign::class]);
+        foreach ($assigns as $assign) {
+            if ($this->isAttributesAssignment($assign) && ! in_array($assign, $topLevelAssigns, true)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
