@@ -141,7 +141,13 @@ CODE_SAMPLE
         return $node;
     }
 
-    private function refactorWhereIn(MethodCall|StaticCall $node, string $newMethodName): ?Node
+    /**
+     * @template TCall of MethodCall|StaticCall
+     *
+     * @param  TCall  $node
+     * @return TCall|null
+     */
+    private function refactorWhereIn(MethodCall|StaticCall $node, string $newMethodName): MethodCall|StaticCall|null
     {
         $args = $node->getArgs();
         if (count($args) !== 2 || ! $args[0]->value instanceof String_) {

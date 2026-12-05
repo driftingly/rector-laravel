@@ -111,6 +111,12 @@ CODE_SAMPLE,
         return $node;
     }
 
+    /**
+     * @template TCall of StaticCall|MethodCall|FuncCall
+     *
+     * @param  TCall  $node
+     * @return TCall|null
+     */
     private function refactorArray(StaticCall|MethodCall|FuncCall $node, Array_ $array): StaticCall|MethodCall|FuncCall|null
     {
         $hasChanged = false;

@@ -1,3 +1,6 @@
+includes:
+    - vendor/symplify/phpstan-rules/config/rector-rules.neon
+
 parameters:
     level: max
 
@@ -16,6 +19,8 @@ parameters:
     excludePaths:
         - */Source/*
         - *Source/*
+        # debug helpers, not part of the package
+        - tests/debug_functions.php
 
     treatPhpDocTypesAsCertain: false
 
@@ -44,3 +49,13 @@ parameters:
             paths:
                 - config/sets/level/*
                 - config/sets/packages/*/level/*
+
+        # postponed: move attribute decoration to DecoratingNodeVisitorInterface services
+        - identifier: rector.avoidFeatureSetAttributeInRector
+
+        # postponed: switch ModelAnalyzer to static reflection
+        -
+            identifiers:
+                - rector.noInstanceOfStaticReflection
+                - symplify.forbiddenFuncCall
+            path: src/NodeAnalyzer/ModelAnalyzer.php

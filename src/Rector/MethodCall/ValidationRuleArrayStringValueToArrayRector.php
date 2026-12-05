@@ -130,11 +130,24 @@ CODE_SAMPLE
         return new Array_(array_map(static fn ($parts) => new ArrayItem(new InterpolatedString($parts)), $allRuleParts));
     }
 
+    /**
+     * @template TCall of StaticCall|MethodCall
+     *
+     * @param  TCall  $node
+     * @return TCall|null
+     */
     private function refactorCall(StaticCall|MethodCall $node): StaticCall|MethodCall|null
     {
         if (
             ! $this->isName($node->name, 'make')
         ) {
+            return null;
+        }
+
+        if (count($node->args) !== 2) {
+            return null;
+        }
+        if (! $node->args[1] instanceof Arg) {
             return null;
         }
 
@@ -156,13 +169,6 @@ CODE_SAMPLE
             return null;
         }
 
-        if (count($node->args) !== 2) {
-            return null;
-        }
-        if (! $node->args[1] instanceof Arg) {
-            return null;
-        }
-
         // The second argument should be the rules array
         $rulesArgument = $node->args[1]->value;
 
@@ -175,15 +181,15 @@ CODE_SAMPLE
 
     private function refactorValidateCall(MethodCall $methodCall): ?MethodCall
     {
-        if (! $this->isObjectType($methodCall->var, new ObjectType('Illuminate\Http\Request'))) {
-            return null;
-        }
-
         if ($methodCall->args === []) {
             return null;
         }
 
         if (! $methodCall->args[0] instanceof Arg) {
+            return null;
+        }
+
+        if (! $this->isObjectType($methodCall->var, new ObjectType('Illuminate\Http\Request'))) {
             return null;
         }
 

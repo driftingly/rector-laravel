@@ -16,9 +16,10 @@ use Rector\RuleDoc\RuleDefinition;
 use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
 use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 use RectorLaravel\AbstractRector;
+use RectorLaravel\Tests\Rector\Class_\LivewireComponentComputedMethodToComputedAttributeRector\LivewireComponentComputedMethodToComputedAttributeRectorTest;
 
 /**
- * @see RectorLaravel\Tests\Rector\Class_\LivewireComponentComputedMethodToComputedAttributeRector\LivewireComponentComputedMethodToComputedAttributeRectorTest
+ * @see LivewireComponentComputedMethodToComputedAttributeRectorTest
  */
 final class LivewireComponentComputedMethodToComputedAttributeRector extends AbstractRector implements ComposerPackageConstraintInterface
 {

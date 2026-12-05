@@ -53,10 +53,6 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?MethodCall
     {
-        if (! $this->isObjectType($node->var, new ObjectType(self::CONDITIONABLE_TRAIT))) {
-            return null;
-        }
-
         if (! $this->isNames($node->name, ['when', 'unless'])) {
             return null;
         }
@@ -72,6 +68,10 @@ CODE_SAMPLE
         $arg = $node->getArgs()[0];
 
         if (! $node->name instanceof Identifier) {
+            return null;
+        }
+
+        if (! $this->isObjectType($node->var, new ObjectType(self::CONDITIONABLE_TRAIT))) {
             return null;
         }
 

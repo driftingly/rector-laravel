@@ -10,7 +10,11 @@ use PHPStan\Type\Type;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
+use RectorLaravel\Tests\Rector\MethodCall\WhereNullComparisonToWhereNullRector\WhereNullComparisonToWhereNullRectorTest;
 
+/**
+ * @see WhereNullComparisonToWhereNullRectorTest
+ */
 final class WhereNullComparisonToWhereNullRector extends AbstractRector
 {
     public function getRuleDefinition(): RuleDefinition
