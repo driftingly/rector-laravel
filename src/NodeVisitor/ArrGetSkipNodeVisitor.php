@@ -26,7 +26,7 @@ final class ArrGetSkipNodeVisitor extends NodeVisitorAbstract implements Decorat
 {
     public const string SKIP_ARR_GET = 'skip_arr_get';
 
-    public function enterNode(Node $node)
+    public function enterNode(Node $node): null
     {
         if ($node instanceof Isset_ || $node instanceof Empty_ || $node instanceof AssignOp || $node instanceof Unset_) {
             $this->markInnerArrayDimFetches($node);

@@ -60,7 +60,7 @@ final class ArrayDimFetchContextNodeVisitor extends NodeVisitorAbstract implemen
         private readonly ReflectionProvider $reflectionProvider,
     ) {}
 
-    public function enterNode(Node $node)
+    public function enterNode(Node $node): null
     {
         $this->markWriteContext($node);
 

@@ -70,10 +70,7 @@ CODE_SAMPLE
         return [Class_::class];
     }
 
-    /**
-     * @return ComposerPackageConstraint
-     */
-    public function provideComposerPackageConstraint()
+    public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
         return new ComposerPackageConstraint('laravel/cashier', '>=13.0');
     }
