@@ -321,9 +321,9 @@ CODE_SAMPLE
         return $expr->class;
     }
 
-    private function isAllowedByAllowList(Node $node): bool
+    private function isAllowedByAllowList(Name $name): bool
     {
-        return $this->allowList === [] || $this->isNames($node, $this->allowList);
+        return $this->allowList === [] || $this->isNames($name, $this->allowList);
     }
 
     private function createFactory(string $name, Expr $expr): Class_
