@@ -9,7 +9,6 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Throw_;
-use PHPStan\Type\ObjectType;
 use Rector\Contract\Rector\ConfigurableRectorInterface;
 use Rector\RuleDoc\CodeSample\ConfiguredCodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -26,31 +25,23 @@ final class ApplyDefaultInsteadOfNullCoalesceRector extends AbstractRector imple
     /**
      * @var ApplyDefaultInsteadOfNullCoalesce[]
      */
-    private array $applyDefaultWith;
-
-    public function __construct()
-    {
-        $this->applyDefaultWith = self::defaultLaravelMethods();
-    }
+    private array $applyDefaultWith = [];
 
     /**
-     * @api used in user configuration to extend the default methods
+     * @api kept for BC - config(), env() and Env::get() return null instead of the default
+     * when the value is present but null, so they are no longer safe defaults
      *
-     * @return array{ApplyDefaultInsteadOfNullCoalesce, ApplyDefaultInsteadOfNullCoalesce, ApplyDefaultInsteadOfNullCoalesce}
+     * @return ApplyDefaultInsteadOfNullCoalesce[]
      */
     public static function defaultLaravelMethods(): array
     {
-        return [
-            new ApplyDefaultInsteadOfNullCoalesce('config'),
-            new ApplyDefaultInsteadOfNullCoalesce('env'),
-            new ApplyDefaultInsteadOfNullCoalesce('get', new ObjectType('Illuminate\Support\Env')),
-        ];
+        return [];
     }
 
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
-            'Apply default instead of null coalesce',
+            'Apply default instead of null coalesce on configured calls. Not in any set - config(), env() and Env::get() return null instead of the default for present null values',
             [
                 new ConfiguredCodeSample(
                     <<<'CODE_SAMPLE'
@@ -61,7 +52,6 @@ custom_helper('app.name', 'Laravel');
 CODE_SAMPLE
                     ,
                     [
-                        ...self::defaultLaravelMethods(),
                         new ApplyDefaultInsteadOfNullCoalesce('custom_helper'),
                     ],
                 ),
