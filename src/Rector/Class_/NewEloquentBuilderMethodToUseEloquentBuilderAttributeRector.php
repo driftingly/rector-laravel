@@ -98,6 +98,17 @@ CODE_SAMPLE
             return null;
         }
 
+        $newEloquentBuilderMethod = $node->getMethod('newEloquentBuilder');
+        $builderProperty = $node->getProperty('builder');
+
+        if (! $newEloquentBuilderMethod instanceof ClassMethod && ! $builderProperty instanceof Property) {
+            return null;
+        }
+
+        if ($newEloquentBuilderMethod instanceof ClassMethod && $builderProperty instanceof Property) {
+            return null;
+        }
+
         $classReflection = $this->reflectionResolver->resolveClassReflection($node);
         if (! $classReflection instanceof ClassReflection) {
             return null;
@@ -108,22 +119,11 @@ CODE_SAMPLE
             return null;
         }
 
-        $newEloquentBuilderMethod = $node->getMethod('newEloquentBuilder');
-        $builderProperty = $node->getProperty('builder');
-
-        if ($newEloquentBuilderMethod instanceof ClassMethod && $builderProperty instanceof Property) {
-            return null;
-        }
-
+        // an inherited attribute beats static::$builder, so converting the property would change the builder
         if ($newEloquentBuilderMethod instanceof ClassMethod) {
             $replacedStmt = $newEloquentBuilderMethod;
             $builderClass = $this->resolveBuilderClassFromMethod($newEloquentBuilderMethod);
-        } elseif ($builderProperty instanceof Property) {
-            // an inherited attribute beats static::$builder, so converting the property would change the builder
-            if ($this->inheritsUseEloquentBuilderAttribute($classReflection)) {
-                return null;
-            }
-
+        } elseif ($builderProperty instanceof Property && ! $this->inheritsUseEloquentBuilderAttribute($classReflection)) {
             $replacedStmt = $builderProperty;
             $builderClass = $this->resolveBuilderClassFromProperty($builderProperty);
         } else {
@@ -162,13 +162,31 @@ CODE_SAMPLE
             return null;
         }
 
-        // The builder must be given the method's own $query, as the attribute passes it
+        // the builder must be given the method's own $query, as the attribute passes it
         $arg = $new->args[0];
         if (! $arg instanceof Arg || ! $this->nodeComparator->areNodesEqual($arg->value, $classMethod->params[0]->var)) {
             return null;
         }
 
         return new ClassConstFetch($new->class, 'class');
+    }
+
+    private function resolveBuilderClassFromProperty(Property $property): ?ClassConstFetch
+    {
+        if (! $property->isStatic() || count($property->props) !== 1) {
+            return null;
+        }
+
+        $default = $property->props[0]->default;
+        if (! $default instanceof ClassConstFetch || ! $this->isName($default->name, 'class')) {
+            return null;
+        }
+
+        if (! $default->class instanceof Name) {
+            return null;
+        }
+
+        return $default;
     }
 
     /**
@@ -189,24 +207,6 @@ CODE_SAMPLE
         }
 
         return false;
-    }
-
-    private function resolveBuilderClassFromProperty(Property $property): ?ClassConstFetch
-    {
-        if (! $property->isStatic() || count($property->props) !== 1) {
-            return null;
-        }
-
-        $default = $property->props[0]->default;
-        if (! $default instanceof ClassConstFetch || ! $this->isName($default->name, 'class')) {
-            return null;
-        }
-
-        if (! $default->class instanceof Name) {
-            return null;
-        }
-
-        return $default;
     }
 
     private function removeStmt(Class_ $class, Stmt $replacedStmt): void
