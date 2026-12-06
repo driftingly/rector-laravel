@@ -47,6 +47,9 @@ CODE_SAMPLE,
      */
     public function refactor(Node $node): ?StaticCall
     {
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
 
         if (! $this->isObjectType(
             $node->class,

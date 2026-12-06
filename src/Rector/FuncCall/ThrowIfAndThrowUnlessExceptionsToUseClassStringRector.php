@@ -46,6 +46,10 @@ CODE_SAMPLE,
             return null;
         }
 
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
+
         if (count($node->args) !== 2 || ! $node->args[1] instanceof Arg) {
             return null;
         }
