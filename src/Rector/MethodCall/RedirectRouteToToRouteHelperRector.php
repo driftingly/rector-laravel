@@ -89,6 +89,10 @@ CODE_SAMPLE
             return null;
         }
 
+        if ($methodCall->isFirstClassCallable()) {
+            return null;
+        }
+
         if (! $methodCall->var instanceof FuncCall) {
             return null;
         }

@@ -90,6 +90,10 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
+
         if ($node instanceof StaticCall &&
             ! $this->isObjectType($node->class, new ObjectType('Illuminate\Database\Eloquent\Model'))) {
             return null;

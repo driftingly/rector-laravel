@@ -103,6 +103,10 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
+
         $callName = $this->getName($node->name);
         if (! is_string($callName)) {
             return null;

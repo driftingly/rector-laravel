@@ -110,17 +110,10 @@ CODE_SAMPLE
             return null;
         }
 
-        $staticCall = $this->createArrGetCall($coalesce->left);
-        if (! $staticCall instanceof StaticCall) {
-            return null;
-        }
-
-        $staticCall->args[] = new Arg($coalesce->right);
-
-        return $staticCall;
+        return $this->createArrGetCall($coalesce->left, $coalesce->right);
     }
 
-    private function createArrGetCall(ArrayDimFetch $arrayDimFetch): ?StaticCall
+    private function createArrGetCall(ArrayDimFetch $arrayDimFetch, ?Expr $defaultExpr = null): ?StaticCall
     {
         if (! $this->isValidArrayDimFetch($arrayDimFetch)) {
             return null;
@@ -133,13 +126,19 @@ CODE_SAMPLE
 
         $expr = $this->getRootVariable($arrayDimFetch);
 
+        $args = [
+            new Arg($expr),
+            new Arg($keyPath),
+        ];
+
+        if ($defaultExpr instanceof Expr) {
+            $args[] = new Arg($defaultExpr);
+        }
+
         return new StaticCall(
             new FullyQualified('Illuminate\Support\Arr'),
             'get',
-            [
-                new Arg($expr),
-                new Arg($keyPath),
-            ]
+            $args
         );
     }
 
