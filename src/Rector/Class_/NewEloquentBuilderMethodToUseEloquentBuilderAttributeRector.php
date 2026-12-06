@@ -119,6 +119,11 @@ CODE_SAMPLE
             $replacedStmt = $newEloquentBuilderMethod;
             $builderClass = $this->resolveBuilderClassFromMethod($newEloquentBuilderMethod);
         } elseif ($builderProperty instanceof Property) {
+            // an inherited attribute beats static::$builder, so converting the property would change the builder
+            if ($this->inheritsUseEloquentBuilderAttribute($classReflection)) {
+                return null;
+            }
+
             $replacedStmt = $builderProperty;
             $builderClass = $this->resolveBuilderClassFromProperty($builderProperty);
         } else {
@@ -164,6 +169,26 @@ CODE_SAMPLE
         }
 
         return new ClassConstFetch($new->class, 'class');
+    }
+
+    /**
+     * Mirrors Model::resolveClassAttribute(): the model's traits, then each parent class and its traits.
+     */
+    private function inheritsUseEloquentBuilderAttribute(ClassReflection $classReflection): bool
+    {
+        foreach ([$classReflection, ...$classReflection->getParents()] as $reflection) {
+            $holders = [$reflection, ...array_values($reflection->getTraits())];
+
+            foreach ($holders as $holder) {
+                foreach ($holder->getAttributes() as $attributeReflection) {
+                    if ($attributeReflection->getName() === 'Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder') {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
     private function resolveBuilderClassFromProperty(Property $property): ?ClassConstFetch
