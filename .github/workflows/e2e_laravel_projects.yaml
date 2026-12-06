@@ -75,6 +75,33 @@ jobs:
                             rm tests/Unit/Helpers/ContactListCellsTest.php
                             env -u CI php artisan test --compact --parallel
 
+                    -
+                        name: pixelfed
+                        repository: pixelfed/pixelfed
+                        # pinned to a commit with passing tests
+                        ref: 665d9f9cc4fc63c842f7c89aa938befe212581ee
+                        php: 8.5
+                        # ffi and libvips for the default vips image driver
+                        extensions: bcmath, exif, ffi, gd, intl, pcntl, pdo_sqlite, redis, zip
+                        setup: |
+                            sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libvips42
+                            docker run -d -p 6379:6379 redis:8
+                            cp .env.testing .env
+                            php artisan key:generate --quiet
+                            php artisan passport:keys --no-interaction
+                        test: REDIS_HOST=127.0.0.1 vendor/bin/pest --compact --parallel
+
+                    -
+                        name: firefly-iii
+                        repository: firefly-iii/firefly-iii
+                        ref: 18542db456d7324d2572e9e8d6f5974f463d1960
+                        php: 8.5
+                        extensions: bcmath, intl, pdo_sqlite
+                        setup: |
+                            cp .env.example .env
+                            php artisan key:generate --quiet
+                        test: vendor/bin/phpunit --no-coverage
+
         name: ${{ matrix.project.name }}
 
         steps:
@@ -92,9 +119,9 @@ jobs:
 
             -   uses: shivammathur/setup-php@v2
                 with:
-                    php-version: 8.4
+                    php-version: ${{ matrix.project.php || '8.4' }}
                     extensions: ${{ matrix.project.extensions }}
-                    ini-values: memory_limit=-1
+                    ini-values: memory_limit=-1, ffi.enable=true
                     coverage: none
 
             -   uses: ramsey/composer-install@v4
