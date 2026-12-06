@@ -3,7 +3,6 @@
 namespace RectorLaravel\Rector\StaticCall;
 
 use PhpParser\Node;
-use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
@@ -16,7 +15,6 @@ use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\Exception\PoorDocumentationException;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
-use RectorLaravel\NodeVisitor\ChainedCallNodeVisitor;
 use RectorLaravel\Tests\Rector\StaticCall\DispatchToHelperFunctionsRector\DispatchToHelperFunctionsRectorTest;
 
 /**
@@ -158,11 +156,9 @@ final class DispatchToHelperFunctionsRector extends AbstractRector
             ? new Name('static')
             : new FullyQualified($class);
 
-        // keep the chained mark, so later rules know the result is used, e.g. in "->onQueue()"
-        return new FuncCall(
-            new Name($method),
-            [new Arg(new New_($className, $staticCall->args))],
-            [ChainedCallNodeVisitor::IS_CHAINED => $staticCall->getAttribute(ChainedCallNodeVisitor::IS_CHAINED)],
+        return $this->nodeFactory->createFuncCall(
+            $method,
+            [new New_($className, $staticCall->args)],
         );
     }
 }
