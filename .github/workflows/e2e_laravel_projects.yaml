@@ -97,9 +97,13 @@ jobs:
                         ref: 18542db456d7324d2572e9e8d6f5974f463d1960
                         php: 8.5
                         extensions: bcmath, intl, pdo_sqlite
+                        # post-install scripts need the .env, so they run in setup
+                        composer-options: --no-scripts
                         setup: |
                             cp .env.example .env
                             php artisan key:generate --quiet
+                            php artisan package:discover --quiet
+                            php artisan passport:keys --no-interaction
                         test: vendor/bin/phpunit --no-coverage
 
         name: ${{ matrix.project.name }}
@@ -127,6 +131,7 @@ jobs:
             -   uses: ramsey/composer-install@v4
                 with:
                     working-directory: project
+                    composer-options: ${{ matrix.project.composer-options }}
 
             -   name: Require local rector-laravel
                 working-directory: project
