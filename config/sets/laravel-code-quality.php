@@ -12,7 +12,6 @@ use RectorLaravel\Rector\Class_\AnonymousMigrationsRector;
 use RectorLaravel\Rector\Class_\RemoveDefaultAuthorizeTrueFromFormRequestRector;
 use RectorLaravel\Rector\ClassMethod\MakeModelAttributesAndScopesProtectedRector;
 use RectorLaravel\Rector\ClassMethod\RelationTableStringToPivotClassRector;
-use RectorLaravel\Rector\Coalesce\ApplyDefaultInsteadOfNullCoalesceRector;
 use RectorLaravel\Rector\Expr\AppEnvironmentComparisonToParameterRector;
 use RectorLaravel\Rector\Expr\SubStrToStartsWithOrEndsWithStaticMethodCallRector\SubStrToStartsWithOrEndsWithStaticMethodCallRector;
 use RectorLaravel\Rector\FuncCall\AppToResolveRector;
@@ -39,7 +38,6 @@ return RectorConfig::configure()
     ->withRules([
         CallOnAppArrayAccessToStandaloneAssignRector::class,
         ReverseConditionableMethodCallRector::class,
-        ApplyDefaultInsteadOfNullCoalesceRector::class,
         MakeModelAttributesAndScopesProtectedRector::class,
         AppEnvironmentComparisonToParameterRector::class,
         ThrowIfAndThrowUnlessExceptionsToUseClassStringRector::class,
