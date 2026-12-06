@@ -86,6 +86,10 @@ CODE_SAMPLE
             return null;
         }
 
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
+
         if ($this->queryBuilderAnalyzer->isMatchingCall($node, 'whereIn')) {
             return $this->refactorWhereIn($node, 'whereKey');
         }

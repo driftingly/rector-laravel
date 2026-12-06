@@ -59,6 +59,10 @@ CODE_SAMPLE)]
             return null;
         }
 
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
+
         $string = $node->getArgs()[1]
             ->value;
         if (! $string instanceof String_) {

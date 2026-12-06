@@ -8,9 +8,12 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\FunctionLike;
+use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\NodeVisitor;
+use Rector\PhpParser\Node\FileNode;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
@@ -73,9 +76,30 @@ CODE_SAMPLE
             return null;
         }
 
+        // test helpers like Tests\CreatesApplication run before the app is created
+        if ($this->isInTestsNamespace()) {
+            return null;
+        }
+
         return $this->nodeFactory->createStaticCall('Illuminate\Support\Facades\Request', 'server', [
             new Arg($node->dim),
         ]);
+    }
+
+    private function isInTestsNamespace(): bool
+    {
+        foreach ($this->getFile()->getNewStmts() as $stmt) {
+            if (! $stmt instanceof FileNode) {
+                continue;
+            }
+
+            $namespace = $stmt->getNamespace();
+            if ($namespace instanceof Namespace_ && $namespace->name instanceof Name) {
+                return str_starts_with($namespace->name->toString() . '\\', 'Tests\\');
+            }
+        }
+
+        return false;
     }
 
     /**

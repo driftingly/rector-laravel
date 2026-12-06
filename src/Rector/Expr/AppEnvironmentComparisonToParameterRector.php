@@ -136,6 +136,10 @@ CODE_SAMPLE
             return false;
         }
 
+        if ($node->isFirstClassCallable()) {
+            return false;
+        }
+
         // make sure the method call has no arguments
         if ($node->getArgs() !== []) {
             return false;

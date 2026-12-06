@@ -64,6 +64,10 @@ final class JsonCallToExplicitJsonCallRector extends AbstractRector
             return null;
         }
 
+        if ($methodCall->isFirstClassCallable()) {
+            return null;
+        }
+
         if (! $this->isObjectType(
             $methodCall->var,
             new ObjectType('Illuminate\Foundation\Testing\Concerns\MakesHttpRequests')
@@ -144,6 +148,10 @@ final class JsonCallToExplicitJsonCallRector extends AbstractRector
         $secondArg = $methodCallArgs[1]->value;
 
         if (! $secondArg instanceof FuncCall || ! $this->isName($secondArg, 'route')) {
+            return false;
+        }
+
+        if ($secondArg->isFirstClassCallable()) {
             return false;
         }
 
