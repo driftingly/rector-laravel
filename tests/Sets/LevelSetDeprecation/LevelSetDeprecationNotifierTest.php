@@ -6,8 +6,6 @@ namespace RectorLaravel\Tests\Sets\LevelSetDeprecation;
 
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\TestCase;
-use RectorLaravel\Set\LaravelLevelSetList;
-use RectorLaravel\Set\LaravelSetList;
 
 final class LevelSetDeprecationNotifierTest extends TestCase
 {
@@ -19,8 +17,8 @@ final class LevelSetDeprecationNotifierTest extends TestCase
         $stderr = $this->runPhpAndReadStderr(sprintf(
             'require %s; require %s; require %s;',
             var_export(__DIR__ . '/../../../vendor/autoload.php', true),
-            var_export(LaravelLevelSetList::UP_TO_LARAVEL_130, true),
-            var_export(LaravelLevelSetList::UP_TO_LARAVEL_120, true),
+            var_export(__DIR__ . '/../../../config/sets/level/up-to-laravel-130.php', true),
+            var_export(__DIR__ . '/../../../config/sets/level/up-to-laravel-120.php', true),
         ));
 
         Assert::assertSame(1, substr_count($stderr, 'is deprecated'));
@@ -36,7 +34,7 @@ final class LevelSetDeprecationNotifierTest extends TestCase
         $stderr = $this->runPhpAndReadStderr(sprintf(
             'require %s; require %s;',
             var_export(__DIR__ . '/../../../vendor/autoload.php', true),
-            var_export(LaravelSetList::LARAVEL_130, true),
+            var_export(__DIR__ . '/../../../config/sets/laravel130.php', true),
         ));
 
         Assert::assertSame('', $stderr);
