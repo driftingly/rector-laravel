@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace RectorLaravel\NodeVisitor;
 
 use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
@@ -211,6 +212,11 @@ final class ArrayDimFetchContextNodeVisitor extends NodeVisitorAbstract implemen
         $lastParameter = $parameters === [] ? null : $parameters[count($parameters) - 1];
 
         foreach ($funcCall->getArgs() as $position => $arg) {
+            // partial function application placeholder, e.g. "foo(?)", has no value
+            if (! $arg instanceof Arg) {
+                continue;
+            }
+
             $parameter = $arg->name instanceof Identifier
                 ? $this->findParameterByName($parameters, $arg->name->toString())
                 : ($parameters[$position] ?? ($lastParameter?->isVariadic() === true ? $lastParameter : null));
