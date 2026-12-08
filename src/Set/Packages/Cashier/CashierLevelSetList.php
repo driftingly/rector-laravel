@@ -10,7 +10,13 @@ namespace RectorLaravel\Set\Packages\Cashier;
  */
 final class CashierLevelSetList
 {
+    /**
+     * @deprecated Use RectorConfig::configure()->withComposerBased(laravel: true) instead.
+     */
     public const string UP_TO_LARAVEL_CASHIER_130 = __DIR__ . '/../../../../config/sets/packages/cashier/level/up-to-cashier-13.php';
 
+    /**
+     * @deprecated Use RectorConfig::configure()->withComposerBased(laravel: true) instead.
+     */
     public const string UP_TO_LARAVEL_CASHIER_140 = __DIR__ . '/../../../../config/sets/packages/cashier/level/up-to-cashier-14.php';
 }
