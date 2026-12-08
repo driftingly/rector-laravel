@@ -211,7 +211,7 @@ final class ArrayDimFetchContextNodeVisitor extends NodeVisitorAbstract implemen
 
         $lastParameter = $parameters === [] ? null : $parameters[count($parameters) - 1];
 
-        foreach ($funcCall->getArgs() as $position => $arg) {
+        foreach ($funcCall->getRawArgs() as $position => $arg) {
             // partial function application placeholder, e.g. "foo(?)", has no value
             if (! $arg instanceof Arg) {
                 continue;
