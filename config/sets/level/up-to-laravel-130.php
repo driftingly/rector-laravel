@@ -5,6 +5,9 @@ declare(strict_types=1);
 use Rector\Config\RectorConfig;
 use RectorLaravel\Set\LaravelLevelSetList;
 use RectorLaravel\Set\LaravelSetList;
+use RectorLaravel\Set\LevelSetDeprecationNotifier;
+
+LevelSetDeprecationNotifier::notify(__FILE__);
 
 return RectorConfig::configure()
     ->withSets([LaravelSetList::LARAVEL_130, LaravelLevelSetList::UP_TO_LARAVEL_120]);
