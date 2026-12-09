@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace RectorLaravel\Tests\Sets\LevelSetDeprecation;
 
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 final class LevelSetDeprecationNotifierTest extends TestCase
 {
-    /**
-     * @test
-     */
+    #[Test]
     public function it_warns_once_when_level_sets_are_loaded(): void
     {
         $stderr = $this->runPhpAndReadStderr(sprintf(
@@ -26,9 +25,7 @@ final class LevelSetDeprecationNotifierTest extends TestCase
         Assert::assertStringContainsString('->withComposerBased(laravel: true)', $stderr);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_does_not_warn_for_version_sets(): void
     {
         $stderr = $this->runPhpAndReadStderr(sprintf(

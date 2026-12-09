@@ -6,7 +6,6 @@ namespace RectorLaravel\Tests\Rector\MethodCall\ResponseHelperCallToJsonResponse
 
 use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Test;
 use Rector\Testing\PHPUnit\AbstractRectorTestCase;
 
 final class ResponseHelperCallToJsonResponseRectorTest extends AbstractRectorTestCase
@@ -19,7 +18,6 @@ final class ResponseHelperCallToJsonResponseRectorTest extends AbstractRectorTes
     /**
      * @test
      */
-    #[Test]
     #[DataProvider('provideData')]
     public function test(string $filePath): void
     {

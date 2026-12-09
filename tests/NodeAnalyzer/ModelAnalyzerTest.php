@@ -6,14 +6,13 @@ namespace RectorLaravel\Tests\NodeAnalyzer;
 
 use PHPStan\Type\ObjectType;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\Test;
 use Rector\Testing\PHPUnit\AbstractLazyTestCase;
 use RectorLaravel\NodeAnalyzer\ModelAnalyzer;
 
 final class ModelAnalyzerTest extends AbstractLazyTestCase
 {
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_retrieve_the_table_name(): void
     {
         $modelAnalyzer = $this->make(ModelAnalyzer::class);
@@ -23,9 +22,7 @@ final class ModelAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('some_models', $result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_retrieve_the_custom_table_name(): void
     {
         $modelAnalyzer = $this->make(ModelAnalyzer::class);
@@ -35,9 +32,7 @@ final class ModelAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('custom_table', $result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_retrieve_the_table_name_from_the_table_attribute(): void
     {
         $modelAnalyzer = $this->make(ModelAnalyzer::class);
@@ -47,9 +42,7 @@ final class ModelAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('attribute_table', $result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_retrieve_the_table_name_from_a_positional_table_attribute(): void
     {
         $modelAnalyzer = $this->make(ModelAnalyzer::class);
@@ -59,9 +52,7 @@ final class ModelAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('positional_attribute_table', $result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_prefers_the_table_property_over_the_table_attribute(): void
     {
         $modelAnalyzer = $this->make(ModelAnalyzer::class);
@@ -71,9 +62,7 @@ final class ModelAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('property_table', $result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_retrieve_the_table_name_from_the_table_attribute_of_a_parent(): void
     {
         $modelAnalyzer = $this->make(ModelAnalyzer::class);
@@ -83,9 +72,7 @@ final class ModelAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('inherited_attribute_table', $result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_retrieve_the_table_name_from_the_attribute_of_an_unconstructable_model(): void
     {
         $modelAnalyzer = $this->make(ModelAnalyzer::class);
@@ -95,9 +82,7 @@ final class ModelAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('unconstructable_attribute_table', $result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_retrieve_the_table_name_from_an_object_type(): void
     {
         $modelAnalyzer = $this->make(ModelAnalyzer::class);
@@ -109,9 +94,7 @@ final class ModelAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('custom_table', $result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_retrieve_the_key_name(): void
     {
         $modelAnalyzer = $this->make(ModelAnalyzer::class);
@@ -121,9 +104,7 @@ final class ModelAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('id', $result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_retrieve_the_key_name_from_the_table_attribute(): void
     {
         $modelAnalyzer = $this->make(ModelAnalyzer::class);
@@ -133,9 +114,7 @@ final class ModelAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('uuid', $result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_retrieve_the_key_name_from_the_table_attribute_of_an_unconstructable_model(): void
     {
         $modelAnalyzer = $this->make(ModelAnalyzer::class);
@@ -145,9 +124,7 @@ final class ModelAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('uuid', $result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_can_retrieve_the_custom_key_name(): void
     {
         $modelAnalyzer = $this->make(ModelAnalyzer::class);

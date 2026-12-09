@@ -101,6 +101,6 @@ CODE_SAMPLE
             return (array) $this->valueResolver->getValue($args[0]->value);
         }
 
-        return array_map(fn (Arg $arg) => $this->valueResolver->getValue($arg->value), $args);
+        return array_map(fn (Arg $arg): mixed => $this->valueResolver->getValue($arg->value), $args);
     }
 }

@@ -11,6 +11,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Return_;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\Test;
 use Rector\NodeTypeResolver\NodeScopeAndMetadataDecorator;
 use Rector\PhpParser\Parser\RectorParser;
 use Rector\Testing\PHPUnit\AbstractLazyTestCase;
@@ -18,9 +19,7 @@ use RectorLaravel\NodeAnalyzer\PivotClassAnalyzer;
 
 final class PivotClassAnalyzerTest extends AbstractLazyTestCase
 {
-    /**
-     * @test
-     */
+    #[Test]
     public function it_matches_the_table_argument_of_a_relation(): void
     {
         $pivotClassAnalyzer = $this->make(PivotClassAnalyzer::class);
@@ -34,9 +33,7 @@ final class PivotClassAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('foo_bar', $arg->value->value);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_matches_the_table_argument_of_a_relation_declared_in_a_trait(): void
     {
         $pivotClassAnalyzer = $this->make(PivotClassAnalyzer::class);
@@ -50,9 +47,7 @@ final class PivotClassAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('foo_bar', $arg->value->value);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_does_not_match_a_call_which_is_not_a_relation(): void
     {
         $pivotClassAnalyzer = $this->make(PivotClassAnalyzer::class);
@@ -62,9 +57,7 @@ final class PivotClassAnalyzerTest extends AbstractLazyTestCase
         Assert::assertNull($pivotClassAnalyzer->matchRelationTableArg($this->resolveReturnedCall($classMethod)));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_resolves_a_pivot_model_from_the_related_model_namespace(): void
     {
         $pivotClassAnalyzer = $this->make(PivotClassAnalyzer::class);
@@ -80,9 +73,7 @@ final class PivotClassAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('RectorLaravel\Tests\NodeAnalyzer\Source\FooBar', $result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_resolves_a_model_named_after_the_table_the_framework_would_join_through(): void
     {
         $pivotClassAnalyzer = $this->make(PivotClassAnalyzer::class);
@@ -98,9 +89,7 @@ final class PivotClassAnalyzerTest extends AbstractLazyTestCase
         Assert::assertSame('RectorLaravel\Tests\NodeAnalyzer\Source\Pivots\PostTag', $result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_does_not_resolve_a_model_the_relation_joins(): void
     {
         $pivotClassAnalyzer = $this->make(PivotClassAnalyzer::class);
@@ -116,9 +105,7 @@ final class PivotClassAnalyzerTest extends AbstractLazyTestCase
         Assert::assertNull($result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_does_not_resolve_a_model_which_is_not_a_pivot_of_the_relation(): void
     {
         $pivotClassAnalyzer = $this->make(PivotClassAnalyzer::class);
@@ -134,9 +121,7 @@ final class PivotClassAnalyzerTest extends AbstractLazyTestCase
         Assert::assertNull($result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_does_not_resolve_a_pivot_class_for_an_unknown_table(): void
     {
         $pivotClassAnalyzer = $this->make(PivotClassAnalyzer::class);
@@ -152,9 +137,7 @@ final class PivotClassAnalyzerTest extends AbstractLazyTestCase
         Assert::assertNull($result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_resolves_the_pivot_class_from_a_using_call(): void
     {
         $pivotClassAnalyzer = $this->make(PivotClassAnalyzer::class);
@@ -173,9 +156,7 @@ final class PivotClassAnalyzerTest extends AbstractLazyTestCase
         );
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_does_not_resolve_a_using_call_which_conflicts_with_the_table(): void
     {
         $pivotClassAnalyzer = $this->make(PivotClassAnalyzer::class);
@@ -191,9 +172,7 @@ final class PivotClassAnalyzerTest extends AbstractLazyTestCase
         Assert::assertNull($result);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_resolves_the_pivot_class_from_the_relation_generics(): void
     {
         $pivotClassAnalyzer = $this->make(PivotClassAnalyzer::class);
