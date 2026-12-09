@@ -27,10 +27,6 @@ parameters:
     scanDirectories:
         - stubs
 
-    # load prefixed rector autoload early, to avoid double CodeSample declaration in parallel workers
-    bootstrapFiles:
-        - vendor/rector/rector/vendor/autoload.php
-
     excludePaths:
         - */Source/*
         - *Source/*

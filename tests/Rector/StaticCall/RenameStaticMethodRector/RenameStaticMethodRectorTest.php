@@ -17,9 +17,9 @@ final class RenameStaticMethodRectorTest extends AbstractRectorTestCase
     }
 
     /**
-     * @test
-     *
      * @throws ShouldNotHappenException
+     *
+     * @test
      */
     #[DataProvider('provideData')]
     public function test(string $filePath): void

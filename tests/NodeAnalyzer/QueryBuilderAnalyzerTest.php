@@ -11,14 +11,13 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\String_;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\Test;
 use Rector\Testing\PHPUnit\AbstractLazyTestCase;
 use RectorLaravel\NodeAnalyzer\QueryBuilderAnalyzer;
 
 final class QueryBuilderAnalyzerTest extends AbstractLazyTestCase
 {
-    /**
-     * @test
-     */
+    #[Test]
     public function it_finds_if_the_static_call_is_proxying_a_query_builder(): void
     {
         $queryBuilderAnalyzer = $this->make(QueryBuilderAnalyzer::class);
@@ -30,9 +29,7 @@ final class QueryBuilderAnalyzerTest extends AbstractLazyTestCase
         )));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_finds_if_the_static_call_is_not_proxying_a_query_builder(): void
     {
         $queryBuilderAnalyzer = $this->make(QueryBuilderAnalyzer::class);
@@ -44,9 +41,7 @@ final class QueryBuilderAnalyzerTest extends AbstractLazyTestCase
         )));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_detects_if_matches_static_call_on_a_model(): void
     {
         $queryBuilderAnalyzer = $this->make(QueryBuilderAnalyzer::class);
@@ -58,9 +53,7 @@ final class QueryBuilderAnalyzerTest extends AbstractLazyTestCase
         ), 'where'));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_detects_if_matches_method_call_on_a_query_builder(): void
     {
         $queryBuilderAnalyzer = $this->make(QueryBuilderAnalyzer::class);

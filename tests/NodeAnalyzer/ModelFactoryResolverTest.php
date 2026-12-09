@@ -6,6 +6,7 @@ use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Namespace_;
 use PHPUnit\Framework\Assert;
+use PHPUnit\Framework\Attributes\Test;
 use Rector\NodeTypeResolver\NodeScopeAndMetadataDecorator;
 use Rector\PhpParser\Parser\RectorParser;
 use Rector\Testing\PHPUnit\AbstractLazyTestCase;
@@ -30,9 +31,7 @@ final class ModelFactoryResolverTest extends AbstractLazyTestCase
         class Order extends Model {}
         CODE;
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_resolves_the_factory_by_convention(): void
     {
         $modelFactoryResolver = $this->make(ModelFactoryResolver::class);
@@ -43,9 +42,7 @@ final class ModelFactoryResolverTest extends AbstractLazyTestCase
         );
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_resolves_the_factory_from_the_factory_property(): void
     {
         $modelFactoryResolver = $this->make(ModelFactoryResolver::class);
@@ -56,9 +53,7 @@ final class ModelFactoryResolverTest extends AbstractLazyTestCase
         );
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_returns_null_when_the_factory_does_not_exist(): void
     {
         $modelFactoryResolver = $this->make(ModelFactoryResolver::class);
@@ -66,9 +61,7 @@ final class ModelFactoryResolverTest extends AbstractLazyTestCase
         Assert::assertNull($modelFactoryResolver->resolveFactoryClassName($this->getClass(2)));
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function it_looks_up_the_factory_in_the_given_namespaces(): void
     {
         $modelFactoryResolver = $this->make(ModelFactoryResolver::class);

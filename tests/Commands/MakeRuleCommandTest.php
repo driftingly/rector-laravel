@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace RectorLaravel\Tests\Commands;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RectorLaravel\Commands\MakeRuleCommand;
 
@@ -43,9 +44,7 @@ final class MakeRuleCommandTest extends TestCase
         parent::tearDown();
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function execute_creates_non_configurable_rule(): void
     {
         // Change to temp directory for file operations
@@ -80,9 +79,7 @@ final class MakeRuleCommandTest extends TestCase
         }
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function execute_creates_configurable_rule(): void
     {
         // Change to temp directory for file operations
@@ -117,9 +114,7 @@ final class MakeRuleCommandTest extends TestCase
         }
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function execute_with_directory_option(): void
     {
         // Change to temp directory for file operations
@@ -151,9 +146,7 @@ final class MakeRuleCommandTest extends TestCase
         }
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function rule_name_validation(): void
     {
         // Test with empty rule name
@@ -161,9 +154,7 @@ final class MakeRuleCommandTest extends TestCase
         self::assertSame(1, $result, 'Empty rule name should be rejected');
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function rule_name_does_not_need_suffix(): void
     {
         // Change to temp directory for file operations
@@ -189,9 +180,7 @@ final class MakeRuleCommandTest extends TestCase
         }
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function rule_name_can_have_valid_suffix(): void
     {
         // Change to temp directory for file operations
