@@ -10,6 +10,7 @@ use PhpParser\Node\Expr\ErrorSuppress;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\FunctionLike;
+use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\VariadicPlaceholder;
@@ -72,7 +73,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! $this->isName($funcCall->name, 'unlink')) {
+        if (! $funcCall->name instanceof Name || ! $this->isName($funcCall->name, 'unlink')) {
             return null;
         }
 
@@ -110,7 +111,7 @@ CODE_SAMPLE
                 return NodeVisitor::DONT_TRAVERSE_CHILDREN;
             }
 
-            if ($node instanceof FuncCall && $this->isNames($node->name, self::PEST_FUNCTIONS)) {
+            if ($node instanceof FuncCall && $node->name instanceof Name && $this->isNames($node->name, self::PEST_FUNCTIONS)) {
                 $found = true;
 
                 return NodeVisitor::STOP_TRAVERSAL;
