@@ -8,5 +8,5 @@ use RectorLaravel\Rector\Namespace_\FactoryDefinitionRector;
 return RectorConfig::configure()
     ->withSets([__DIR__ . '/../../../../../config/config.php'])
     ->withConfiguredRule(FactoryDefinitionRector::class, [
-        FactoryDefinitionRector::NAMESPACE => 'Database\Factories',
+        FactoryDefinitionRector::FACTORY_NAMESPACE => 'Database\Factories',
     ]);
