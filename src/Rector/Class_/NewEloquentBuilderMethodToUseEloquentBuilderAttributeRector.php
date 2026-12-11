@@ -17,6 +17,7 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
 use PHPStan\Reflection\ClassReflection;
+use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\ObjectType;
 use Rector\Php80\NodeAnalyzer\PhpAttributeAnalyzer;
 use Rector\Reflection\ReflectionResolver;
@@ -39,6 +40,7 @@ final class NewEloquentBuilderMethodToUseEloquentBuilderAttributeRector extends 
         private readonly ReturnNodeFinder $returnNodeFinder,
         private readonly ReflectionResolver $reflectionResolver,
         private readonly ModelAnalyzer $modelAnalyzer,
+        private readonly ReflectionProvider $reflectionProvider,
     ) {}
 
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
@@ -130,7 +132,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! $builderClass instanceof ClassConstFetch) {
+        if (! $builderClass instanceof ClassConstFetch || ! $this->isEloquentBuilderSubclass($builderClass)) {
             return null;
         }
 
@@ -187,6 +189,21 @@ CODE_SAMPLE
         }
 
         return $default;
+    }
+
+    /**
+     * Model::newEloquentBuilder() ignores the attribute unless the class is a subclass of the Eloquent builder
+     */
+    private function isEloquentBuilderSubclass(ClassConstFetch $classConstFetch): bool
+    {
+        $className = $this->getName($classConstFetch->class);
+        $builderClassName = 'Illuminate\Database\Eloquent\Builder';
+        if ($className === null || ! $this->reflectionProvider->hasClass($className) || ! $this->reflectionProvider->hasClass($builderClassName)) {
+            return false;
+        }
+
+        return $this->reflectionProvider->getClass($className)
+            ->isSubclassOfClass($this->reflectionProvider->getClass($builderClassName));
     }
 
     /**
