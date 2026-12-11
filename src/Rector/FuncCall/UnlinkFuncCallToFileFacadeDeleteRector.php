@@ -73,7 +73,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! $funcCall->name instanceof Name || ! $this->isName($funcCall->name, 'unlink')) {
+        if (! $this->isName($funcCall, 'unlink')) {
             return null;
         }
 
