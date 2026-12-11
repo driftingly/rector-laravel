@@ -6,7 +6,9 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Param;
+use PHPStan\Type\MixedType;
 use PHPStan\Type\ObjectType;
 use Rector\NodeTypeResolver\TypeComparator\TypeComparator;
 use Rector\PHPStanStaticTypeMapper\Enum\TypeKind;
@@ -61,7 +63,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        if (! $this->isName($node->name, 'tap')) {
+        if (! $this->isTapCall($node)) {
             return null;
         }
 
@@ -83,25 +85,44 @@ CODE_SAMPLE
             return null;
         }
 
-        $this->refactorParameter($closure->getParams()[0], $node->getArgs()[0]->value);
+        if (! $this->refactorParameter($closure->getParams()[0], $node->getArgs()[0]->value)) {
+            return null;
+        }
 
         return $node;
     }
 
-    private function refactorParameter(Param $param, Node $node): void
+    private function isTapCall(MethodCall|FuncCall $node): bool
+    {
+        if ($node instanceof MethodCall) {
+            return $node->name instanceof Identifier && $this->isName($node->name, 'tap');
+        }
+
+        // the resolved function name, so $tap() and a namespaced tap() function do not match
+        return $this->isName($node, 'tap');
+    }
+
+    private function refactorParameter(Param $param, Node $node): bool
     {
         $nodePhpStanType = $this->nodeTypeResolver->getType($node);
+
+        // nothing known about the value, keep the parameter as it is
+        if ($nodePhpStanType instanceof MixedType) {
+            return false;
+        }
 
         // already set → no change
         if ($param->type instanceof Node) {
             $currentParamType = $this->staticTypeMapper->mapPhpParserNodePHPStanType($param->type);
             if ($this->typeComparator->areTypesEqual($currentParamType, $nodePhpStanType)) {
-                return;
+                return false;
             }
         }
 
         $paramTypeNode = $this->staticTypeMapper->mapPHPStanTypeToPhpParserNode($nodePhpStanType, TypeKind::PARAM);
         $param->type = $paramTypeNode;
+
+        return true;
     }
 
     private function refactorMethodCall(MethodCall $methodCall): ?MethodCall
@@ -120,7 +141,9 @@ CODE_SAMPLE
             return null;
         }
 
-        $this->refactorParameter($closure->getParams()[0], $methodCall->var);
+        if (! $this->refactorParameter($closure->getParams()[0], $methodCall->var)) {
+            return null;
+        }
 
         return $methodCall;
     }
