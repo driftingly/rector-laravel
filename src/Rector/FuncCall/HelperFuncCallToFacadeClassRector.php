@@ -6,6 +6,7 @@ namespace RectorLaravel\Rector\FuncCall;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Name;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
@@ -60,7 +61,7 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): ?Node
     {
-        if (! $this->isNames($node->name, ['app', 'resolve'])) {
+        if (! $node->name instanceof Name || ! $this->isNames($node->name, ['app', 'resolve'])) {
             return null;
         }
 
