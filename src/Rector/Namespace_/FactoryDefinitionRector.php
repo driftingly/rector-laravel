@@ -41,7 +41,7 @@ use Webmozart\Assert\Assert;
  */
 final class FactoryDefinitionRector extends AbstractRector implements ConfigurableRectorInterface
 {
-    public const string NAMESPACE = 'namespace';
+    public const string FACTORY_NAMESPACE = 'namespace';
 
     public const string MODELS = 'models';
 
@@ -119,7 +119,7 @@ class UserFactory extends \Illuminate\Database\Eloquent\Factories\Factory
 CODE_SAMPLE
                 ,
                 [
-                    self::NAMESPACE => 'Database\Factories',
+                    self::FACTORY_NAMESPACE => 'Database\Factories',
                     self::MODELS => ['App\User'],
                 ]),
         ]);
@@ -127,14 +127,14 @@ CODE_SAMPLE
 
     public function configure(array $configuration): void
     {
-        if (! array_key_exists(self::NAMESPACE, $configuration) && ! array_key_exists(self::MODELS, $configuration)) {
+        if (! array_key_exists(self::FACTORY_NAMESPACE, $configuration) && ! array_key_exists(self::MODELS, $configuration)) {
             Assert::allString($configuration);
             $this->allowList = $configuration;
 
             return;
         }
 
-        $namespace = $configuration[self::NAMESPACE] ?? null;
+        $namespace = $configuration[self::FACTORY_NAMESPACE] ?? null;
         Assert::nullOrStringNotEmpty($namespace);
         $this->namespace = $namespace;
 
