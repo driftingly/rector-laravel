@@ -8,6 +8,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -85,7 +86,7 @@ CODE_SAMPLE
 
     private function updateRedirectHelperCall(MethodCall $methodCall): ?FuncCall
     {
-        if (! $this->isName($methodCall->name, 'back')) {
+        if (! $methodCall->name instanceof Identifier || ! $this->isName($methodCall->name, 'back')) {
             return null;
         }
 
@@ -101,7 +102,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! $this->isName($methodCall->var->name, 'redirect')) {
+        if (! $this->isName($methodCall->var, 'redirect')) {
             return null;
         }
 
@@ -117,7 +118,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! $this->isName($staticCall->name, 'back')) {
+        if (! $staticCall->name instanceof Identifier || ! $this->isName($staticCall->name, 'back')) {
             return null;
         }
 

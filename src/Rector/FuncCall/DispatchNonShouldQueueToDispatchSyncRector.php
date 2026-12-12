@@ -86,7 +86,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! $this->isName($call->name, 'dispatch') || count($call->args) !== 1) {
+        if (! $this->isDispatchCall($call) || count($call->args) !== 1) {
             return null;
         }
 
@@ -107,6 +107,15 @@ CODE_SAMPLE
         }
 
         return $node;
+    }
+
+    private function isDispatchCall(FuncCall|MethodCall|StaticCall $call): bool
+    {
+        if ($call instanceof FuncCall) {
+            return $this->isName($call, 'dispatch');
+        }
+
+        return $call->name instanceof Identifier && $this->isName($call->name, 'dispatch');
     }
 
     private function processCall(FuncCall|MethodCall|StaticCall $call): bool

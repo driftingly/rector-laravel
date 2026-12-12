@@ -69,7 +69,7 @@ CODE_SAMPLE
 
         $funcCall = $node->expr;
 
-        if (! $this->isName($funcCall->name, 'config')) {
+        if (! $this->isName($funcCall, 'config')) {
             return null;
         }
 
