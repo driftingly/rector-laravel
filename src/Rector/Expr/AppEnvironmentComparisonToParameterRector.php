@@ -94,7 +94,7 @@ CODE_SAMPLE
     /** @return array{0: MethodCall|StaticCall|null, 1: Expr|null} */
     private function handleFuncCall(FuncCall $funcCall): array
     {
-        if (! $this->isName($funcCall->name, 'in_array')) {
+        if (! $this->isName($funcCall, 'in_array')) {
             return [null, null];
         }
 
@@ -132,7 +132,7 @@ CODE_SAMPLE
             return false;
         }
 
-        if (! $this->isName($node->name, 'environment')) {
+        if (! $node->name instanceof Identifier || ! $this->isName($node->name, 'environment')) {
             return false;
         }
 

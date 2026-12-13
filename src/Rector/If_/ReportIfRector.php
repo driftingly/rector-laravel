@@ -20,6 +20,7 @@ use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
+use RectorLaravel\NodeAnalyzer\EagerArgumentAnalyzer;
 use RectorLaravel\Tests\Rector\If_\ReportIfRector\ReportIfRectorTest;
 
 /**
@@ -27,6 +28,10 @@ use RectorLaravel\Tests\Rector\If_\ReportIfRector\ReportIfRectorTest;
  */
 final class ReportIfRector extends AbstractRector
 {
+    public function __construct(
+        private readonly EagerArgumentAnalyzer $eagerArgumentAnalyzer,
+    ) {}
+
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition('Change if report to report_if', [
@@ -74,6 +79,10 @@ CODE_SAMPLE
         ) {
             $condition = $node->cond;
             $abortCall = $ifStmts[0]->expr;
+
+            if ($this->eagerArgumentAnalyzer->hasUnsafeArgument($abortCall)) {
+                return null;
+            }
 
             if ($this->exceptionUsesVariablesAssignedByCondition($abortCall, $condition)) {
                 return null;

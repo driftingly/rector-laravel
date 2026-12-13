@@ -59,7 +59,7 @@ CODE_SAMPLE
     public function refactor(Node $node): ?MethodCall
     {
         $expr = $node->expr;
-        if (! $expr instanceof MethodCall) {
+        if (! $expr instanceof MethodCall || ! $expr->name instanceof Identifier) {
             return null;
         }
 
