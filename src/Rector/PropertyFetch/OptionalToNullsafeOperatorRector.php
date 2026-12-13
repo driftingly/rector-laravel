@@ -158,12 +158,6 @@ CODE_SAMPLE
 
     private function shouldSkipFirstArg(Expr $expr): bool
     {
-        foreach (self::SKIP_VALUE_TYPES as $type) {
-            if ($expr instanceof $type) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::SKIP_VALUE_TYPES, static fn (string $type): bool => $expr instanceof $type);
     }
 }

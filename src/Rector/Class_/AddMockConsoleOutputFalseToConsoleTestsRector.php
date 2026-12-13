@@ -196,13 +196,7 @@ CODE_SAMPLE
             $bareArtisanCalls[] = $expression->expr;
         }
 
-        foreach ($artisanCalls as $artisanCall) {
-            if (! in_array($artisanCall, $bareArtisanCalls, true)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($artisanCalls, static fn (Node $artisanCall): bool => ! in_array($artisanCall, $bareArtisanCalls, true));
     }
 
     private function isArtisanCall(Node $node): bool

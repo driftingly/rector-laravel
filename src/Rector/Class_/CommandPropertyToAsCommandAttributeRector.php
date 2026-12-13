@@ -779,13 +779,7 @@ CODE_SAMPLE
 
     private function isWriteContext(Node $node): bool
     {
-        foreach (self::WRITE_CONTEXT_ATTRIBUTES as $attribute) {
-            if ($node->getAttribute($attribute) === true) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::WRITE_CONTEXT_ATTRIBUTES, static fn (string $attribute): bool => $node->getAttribute($attribute) === true);
     }
 
     /**
