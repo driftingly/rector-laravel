@@ -127,7 +127,7 @@ CODE_SAMPLE
             return $this->processArgumentOnPosition($node, $argValue, $typeToTimeMethodAndPosition->getPosition());
         }
 
-        return $node;
+        return null;
     }
 
     /**
