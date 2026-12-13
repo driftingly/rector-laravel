@@ -59,14 +59,7 @@ CODE_SAMPLE,
         if (! $node->name instanceof Identifier) {
             return null;
         }
-
-        $newMethodName = null;
-        foreach (self::METHOD_MAP as $oldMethodName => $methodName) {
-            if ($this->isName($node->name, $oldMethodName)) {
-                $newMethodName = $methodName;
-                break;
-            }
-        }
+        $newMethodName = array_find(self::METHOD_MAP, fn (string $methodName, string $oldMethodName): bool => $this->isName($node->name, $oldMethodName));
 
         if ($newMethodName === null) {
             return null;

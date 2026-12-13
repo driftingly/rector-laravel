@@ -144,13 +144,6 @@ CODE_SAMPLE
             return true;
         }
 
-        // trait methods are copied into the class, so they are not part of the prototype chain
-        foreach ($classReflection->getTraits(true) as $traitReflection) {
-            if ($traitReflection->hasNativeMethod(self::AUTHORIZE)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($classReflection->getTraits(true), static fn (ClassReflection $traitReflection): bool => $traitReflection->hasNativeMethod(self::AUTHORIZE));
     }
 }

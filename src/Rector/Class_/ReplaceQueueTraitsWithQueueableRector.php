@@ -155,12 +155,6 @@ CODE_SAMPLE
 
     private function isQueueTrait(Name $name): bool
     {
-        foreach (self::TRAITS_TO_REPLACE as $traitToReplace) {
-            if ($this->isName($name, $traitToReplace)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::TRAITS_TO_REPLACE, fn (string $traitToReplace): bool => $this->isName($name, $traitToReplace));
     }
 }

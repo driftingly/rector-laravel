@@ -125,13 +125,7 @@ CODE_SAMPLE
 
     private function expectedObjectTypeAndMethodCall(MethodCall|StaticCall $node): bool
     {
-        foreach (self::METHODS as $method) {
-            if ($this->queryBuilderAnalyzer->isMatchingCall($node, $method)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::METHODS, fn (string $method): bool => $this->queryBuilderAnalyzer->isMatchingCall($node, $method));
     }
 
     private function getPosition(MethodCall|StaticCall $node): int
