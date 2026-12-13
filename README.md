@@ -51,28 +51,6 @@ return RectorConfig::configure()
 
 This registers `RectorLaravel\Set\LaravelSetList::COMPOSER_BASED`, which applies the version sets of Laravel (and of Faker, Livewire, and Cashier, when installed) up to the installed version.
 
-### Manual Configuration (deprecated)
-
-> **Deprecated:** the version set lists below are deprecated in favor of `withComposerBased(laravel: true)` above, which detects the installed version for you. They will be removed in a future major version.
-
-To manually add a version set to your config, use `RectorLaravel\Set\LaravelLevelSetList` and pick the constant that matches your target version.
-Sets for higher versions include sets for lower versions.
-
-```php
-<?php declare(strict_types=1);
-
-use Rector\Config\RectorConfig;
-use RectorLaravel\Set\LaravelLevelSetList;
-
-return RectorConfig::configure()
-    ->withSets([
-        LaravelLevelSetList::UP_TO_LARAVEL_130,
-    ]);
-```
-
-The version sets in `RectorLaravel\Set\LaravelSetList` only contain changes related to a specific version upgrade.
-For example, the rules in `LaravelSetList::LARAVEL_130` apply when upgrading from Laravel 12 to Laravel 13.
-
 ## Additional Sets
 
 To improve different aspects of your code, enable the prepared sets:
