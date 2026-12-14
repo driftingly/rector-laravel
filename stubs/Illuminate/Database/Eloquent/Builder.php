@@ -65,4 +65,9 @@ class Builder extends QueryBuilder implements \Illuminate\Contracts\Database\Elo
     {
         return $this;
     }
+
+    public function toBase(): QueryBuilder
+    {
+        return new QueryBuilder;
+    }
 }
