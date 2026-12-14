@@ -14,6 +14,7 @@ require_once __DIR__ . '/Facade.php';
 
 /**
  * @method static Expression raw(mixed $value)
+ * @method static \Illuminate\Database\Query\Builder table(string $table, string|null $as = null)
  */
 class DB extends Facade
 {

@@ -182,6 +182,11 @@ CODE_SAMPLE
             return $this->resolveModelPrimaryKey($this->getType($node->class));
         }
 
+        // the base query builder has no whereKey(), it would become a dynamic where on a "key" column
+        if (! $this->isObjectType($node->var, new ObjectType('Illuminate\Database\Eloquent\Builder'))) {
+            return null;
+        }
+
         $primaryKey = $this->resolveModelPrimaryKey(
             $this->getType($node->var)->getTemplateType('Illuminate\Database\Eloquent\Builder', 'TModel')
         );
