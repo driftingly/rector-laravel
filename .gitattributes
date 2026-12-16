@@ -4,6 +4,7 @@
 .github export-ignore
 banner.png export-ignore
 commands export-ignore
+composer-dependency-analyser.php export-ignore
 duster.json export-ignore
 phpstan.neon export-ignore
 phpunit.xml export-ignore

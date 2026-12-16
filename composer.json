@@ -31,7 +31,8 @@
         "shipmonk/dead-code-detector": "^1.5",
         "phpstan/phpstan-phpunit": "^2.1",
         "tomasvotruba/type-coverage": "^2.5",
-        "rector/rector-src": "dev-main"
+        "rector/rector-src": "dev-main",
+        "shipmonk/composer-dependency-analyser": "^1.8"
     },
     "suggest": {
         "illuminate/support": "Required by RelationTableStringToPivotClassRector, which uses Illuminate\\Support\\Str at runtime to resolve pivot models from table names (^8.0 || ^9.0 || ^10.0 || ^11.0 || ^12.0 || ^13.0)."
@@ -56,6 +57,7 @@
         "phpstan": "vendor/bin/phpstan analyse --ansi",
         "structarmed": "vendor/bin/structarmed analyze",
         "class-leak": "vendor/bin/class-leak check config src --skip-type=\"Rector\\\\Contract\\\\Rector\\\\RectorInterface\" --skip-suffix=SetList",
+        "dependency-analyser": "vendor/bin/composer-dependency-analyser",
         "test": "vendor/bin/phpunit tests",
         "lint": "vendor/bin/duster lint",
         "fix": "vendor/bin/duster fix",

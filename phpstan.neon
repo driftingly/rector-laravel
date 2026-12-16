@@ -28,6 +28,7 @@ parameters:
         - tests
         - commands
         - rector.php
+        - composer-dependency-analyser.php
         - structarmed.php
 
     scanDirectories:
