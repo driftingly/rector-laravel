@@ -41,6 +41,10 @@ jobs:
                         name: 'Class Leak'
                         run: composer class-leak
 
+                    -
+                        name: 'Dependency Analyser'
+                        run: composer dependency-analyser
+
         name: ${{ matrix.actions.name }}
 
         steps:
