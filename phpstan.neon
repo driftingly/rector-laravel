@@ -16,8 +16,11 @@ parameters:
 
     type_perfect:
         no_mixed: true
-        null_over_false: true
         narrow_param: true
+        narrow_return: true
+        no_param_type_removal: true
+        no_isset_on_object: true
+        no_empty_on_object: true
 
     paths:
         - config
