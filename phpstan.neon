@@ -26,6 +26,9 @@ parameters:
         - config
         - src
         - tests
+        - commands
+        - rector.php
+        - structarmed.php
 
     scanDirectories:
         - stubs
