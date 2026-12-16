@@ -13,12 +13,5 @@ return (new Configuration)
     ->ignoreErrorsOnPackage('rector/rector-src', [ErrorType::DEV_DEPENDENCY_IN_PROD])
     ->ignoreErrorsOnPackage('rector/rector-phpunit', [ErrorType::SHADOW_DEPENDENCY])
 
-    // optional, see "suggest" in composer.json
-    ->ignoreErrorsOnPackageAndPath(
-        'illuminate/support',
-        __DIR__ . '/src/NodeAnalyzer/PivotClassAnalyzer.php',
-        [ErrorType::DEV_DEPENDENCY_IN_PROD]
-    )
-
     // non-existing class in test source
     ->ignoreUnknownClasses(['Some\Other\Dispatchable']);

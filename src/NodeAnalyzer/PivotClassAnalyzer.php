@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace RectorLaravel\NodeAnalyzer;
 
+use Doctrine\Inflector\Inflector;
+use Doctrine\Inflector\InflectorFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\Concerns\AsPivot;
-use Illuminate\Support\Str;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Scalar\String_;
@@ -26,13 +27,17 @@ use RectorLaravel\Tests\NodeAnalyzer\PivotClassAnalyzerTest;
  */
 final readonly class PivotClassAnalyzer
 {
+    private Inflector $inflector;
+
     public function __construct(
         private NodeNameResolver $nodeNameResolver,
         private NodeTypeResolver $nodeTypeResolver,
         private BetterNodeFinder $betterNodeFinder,
         private ModelAnalyzer $modelAnalyzer,
         private ReflectionProvider $reflectionProvider,
-    ) {}
+    ) {
+        $this->inflector = InflectorFactory::create()->build();
+    }
 
     public function matchRelationTableArg(MethodCall $methodCall): ?Arg
     {
@@ -119,7 +124,10 @@ final readonly class PivotClassAnalyzer
     {
         $joinedModels = [$this->resolveDeclaringModel($methodCall), $this->resolveRelatedModel($methodCall)];
 
-        $classNames = array_unique([Str::studly($table), Str::studly(Str::singular($table))]);
+        $classNames = array_unique([
+            $this->studly($table),
+            $this->studly($this->inflector->singularize($table)),
+        ]);
 
         foreach ($this->resolveModelNamespaces($methodCall) as $modelNamespace) {
             foreach ($classNames as $className) {
@@ -177,14 +185,19 @@ final readonly class PivotClassAnalyzer
                 continue;
             }
 
-            $modelNamespace = Str::beforeLast($className, '\\');
+            $modelNamespace = substr($className, 0, (int) strrpos($className, '\\'));
 
-            if ($modelNamespace !== '' && $modelNamespace !== $className) {
+            if ($modelNamespace !== '') {
                 $modelNamespaces[] = $modelNamespace;
             }
         }
 
         return array_values(array_unique($modelNamespaces));
+    }
+
+    private function studly(string $value): string
+    {
+        return str_replace(' ', '', ucwords(str_replace(['-', '_'], ' ', $value)));
     }
 
     private function resolveDeclaringModel(MethodCall $methodCall): ?string
@@ -242,8 +255,8 @@ final readonly class PivotClassAnalyzer
         if ($this->isMorphRelation($methodCall)) {
             $morphName = $methodCall->getArg('name', 1)?->value;
 
-            // the framework pluralises the last word of the relationship name, which is what Str::plural does
-            return $morphName instanceof String_ && Str::plural($morphName->value) === $table;
+            // the framework pluralises the last word of the relationship name, which is what the inflector does
+            return $morphName instanceof String_ && $this->inflector->pluralize($morphName->value) === $table;
         }
 
         $declaringModel = $this->resolveDeclaringModel($methodCall);
