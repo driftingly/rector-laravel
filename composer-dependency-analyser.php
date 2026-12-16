@@ -9,19 +9,9 @@ return (new Configuration)
     // not autoloaded, so not detected from composer.json
     ->addPathToScan(__DIR__ . '/config', isDev: false)
 
-    // released as part of rector/rector, which provides these
-    ->ignoreErrorsOnPackages([
-        'nikic/php-parser',
-        'phpstan/phpstan',
-        'rector/rector-src',
-    ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
-
-    // installed by rector/rector-src
-    ->ignoreErrorsOnPackages([
-        'phpstan/phpdoc-parser',
-        'rector/rector-phpunit',
-        'webmozart/assert',
-    ], [ErrorType::SHADOW_DEPENDENCY])
+    // cannot be required, rector-src itself requires this package
+    ->ignoreErrorsOnPackage('rector/rector-src', [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackage('rector/rector-phpunit', [ErrorType::SHADOW_DEPENDENCY])
 
     // optional, see "suggest" in composer.json
     ->ignoreErrorsOnPackageAndPath(
