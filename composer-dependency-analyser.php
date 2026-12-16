@@ -11,7 +11,4 @@ return (new Configuration)
 
     // cannot be required, rector-src itself requires this package
     ->ignoreErrorsOnPackage('rector/rector-src', [ErrorType::DEV_DEPENDENCY_IN_PROD])
-    ->ignoreErrorsOnPackage('rector/rector-phpunit', [ErrorType::SHADOW_DEPENDENCY])
-
-    // non-existing class in test source
-    ->ignoreUnknownClasses(['Some\Other\Dispatchable']);
+    ->ignoreErrorsOnPackage('rector/rector-phpunit', [ErrorType::SHADOW_DEPENDENCY]);
