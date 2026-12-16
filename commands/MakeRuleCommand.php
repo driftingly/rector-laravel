@@ -30,7 +30,7 @@ final class MakeRuleCommand
         $this->configurable = $configurable;
 
         // Validate rule name
-        if (empty($ruleName)) {
+        if ($ruleName === '') {
             echo PHP_EOL . 'Rule name must not be empty.' . PHP_EOL;
 
             return 1;
@@ -38,7 +38,7 @@ final class MakeRuleCommand
 
         $this->currentDirectory = (string) getcwd();
 
-        $rectorName = $this->setNamespacesAndDirectories($ruleName);
+        $rectorName = $this->resolveNamespacesAndDirectories($ruleName);
 
         $generatedFilePaths = [
             $this->createRule($rectorName),
@@ -48,12 +48,15 @@ final class MakeRuleCommand
         ];
 
         echo 'Generated files:' . PHP_EOL . PHP_EOL . "\t";
-        echo implode(PHP_EOL . "\t", array_filter($generatedFilePaths)) . PHP_EOL;
+        echo implode(PHP_EOL . "\t", array_filter(
+            $generatedFilePaths,
+            static fn (?string $filePath): bool => $filePath !== null
+        )) . PHP_EOL;
 
         return 0;
     }
 
-    private function setNamespacesAndDirectories(string $ruleName): string
+    private function resolveNamespacesAndDirectories(string $ruleName): string
     {
         // Extract directory and rule name if format contains slashes like "Directory/SubDir/More/RuleName"
         if (str_contains($ruleName, '/')) {
@@ -61,7 +64,7 @@ final class MakeRuleCommand
             // The last part is the rule name
             $ruleName = array_pop($parts);
             // All other parts form the directory path
-            if (! empty($parts)) {
+            if ($parts !== []) {
                 $this->directory = implode('/', $parts) . '/';
             }
         }
@@ -91,7 +94,7 @@ final class MakeRuleCommand
             : self::TEMPLATE_DIR . '/non-configurable-rule.php.template';
 
         if (file_exists($ruleTemplateFile)) {
-            $contents = file_get_contents($ruleTemplateFile);
+            $contents = FileSystem::read($ruleTemplateFile);
 
             $newContent = $this->replaceNameVariable($rectorName, $contents);
             $newContent = $this->replaceNamespaceVariable($newContent);
@@ -118,7 +121,7 @@ final class MakeRuleCommand
         $testTemplateFile = self::TEMPLATE_DIR . '/test.php.template';
 
         if (file_exists($testTemplateFile)) {
-            $contents = file_get_contents($testTemplateFile);
+            $contents = FileSystem::read($testTemplateFile);
             $newContent = $this->replaceNameVariable($rectorName, $contents);
             $newContent = $this->replaceNamespaceVariable($newContent);
             $newContent = $this->replaceTestsNamespaceVariable($newContent);
@@ -141,7 +144,7 @@ final class MakeRuleCommand
         $fixtureTemplateFile = self::TEMPLATE_DIR . '/fixture.php.inc.template';
 
         if (file_exists($fixtureTemplateFile)) {
-            $fixtureContents = file_get_contents($fixtureTemplateFile);
+            $fixtureContents = FileSystem::read($fixtureTemplateFile);
             $fixtureContents = $this->replaceNameVariable($rectorName, $fixtureContents);
             $fixtureContents = $this->replaceTestsNamespaceVariable($fixtureContents);
 
@@ -164,7 +167,7 @@ final class MakeRuleCommand
             : self::TEMPLATE_DIR . '/non-configurable-config.php.template';
 
         if (file_exists($configTemplateFile)) {
-            $configContents = file_get_contents($configTemplateFile);
+            $configContents = FileSystem::read($configTemplateFile);
             $configContents = $this->replaceNameVariable($rectorName, $configContents);
             $configContents = $this->replaceNamespaceVariable($configContents);
 
