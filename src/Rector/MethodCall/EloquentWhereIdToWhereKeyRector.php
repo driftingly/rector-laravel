@@ -139,8 +139,15 @@ CODE_SAMPLE
             return null;
         }
 
+        // whereKey() can extract the key from the passed object only when it
+        // is an Eloquent Model, so a provably non-model value, e.g. a
+        // stdClass row from DB::selectOne(), keeps its property access
+        $valueIsNotEloquentModel = (new ObjectType('Illuminate\Database\Eloquent\Model'))
+            ->isSuperTypeOf($this->getType($propertyFetch->var))
+            ->no();
+
         $node->name = new Identifier($operator === '=' ? 'whereKey' : 'whereKeyNot');
-        $node->args = [new Arg($propertyFetch->var)];
+        $node->args = [$valueIsNotEloquentModel ? new Arg($propertyFetch) : new Arg($propertyFetch->var)];
 
         return $node;
     }
