@@ -2,13 +2,14 @@
 
 namespace RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Fixture;
 
+use Illuminate\Database\Eloquent\Builder;
 use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Source\User;
 
 class MethodCallFixture
 {
-    public function run($user)
+    public function run(User $user)
     {
-        /** @var \Illuminate\Database\Eloquent\Builder<User> $query */
+        /** @var Builder<User> $query */
         $query = User::query();
 
         $query->where('id', '=', $user->id)->get();
@@ -22,13 +23,14 @@ class MethodCallFixture
 
 namespace RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Fixture;
 
+use Illuminate\Database\Eloquent\Builder;
 use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Source\User;
 
 class MethodCallFixture
 {
-    public function run($user)
+    public function run(User $user)
     {
-        /** @var \Illuminate\Database\Eloquent\Builder<User> $query */
+        /** @var Builder<User> $query */
         $query = User::query();
 
         $query->whereKey($user)->get();

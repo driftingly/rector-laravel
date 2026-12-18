@@ -6,7 +6,7 @@ use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Source
 
 class TwoArgumentWhere
 {
-    public function run($user)
+    public function run(User $user)
     {
         // 2-argument where() with id
         User::where('id', $user->id)->get();
@@ -32,7 +32,7 @@ use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Source
 
 class TwoArgumentWhere
 {
-    public function run($user)
+    public function run(User $user)
     {
         // 2-argument where() with id
         User::whereKey($user)->get();
