@@ -5,7 +5,7 @@ namespace RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\
 use Illuminate\Database\Eloquent\Builder;
 use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Source\User;
 
-class SkipStdClassValue
+class StdClassValueKeepsPropertyAccess
 {
     public function run(): void
     {
@@ -35,7 +35,7 @@ namespace RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\
 use Illuminate\Database\Eloquent\Builder;
 use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Source\User;
 
-class SkipStdClassValue
+class StdClassValueKeepsPropertyAccess
 {
     public function run(): void
     {
