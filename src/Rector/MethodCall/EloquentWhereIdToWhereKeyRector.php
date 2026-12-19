@@ -37,22 +37,34 @@ final class EloquentWhereIdToWhereKeyRector extends AbstractRector
             [
                 new CodeSample(
                     <<<'CODE_SAMPLE'
-User::where('id', '=', $user->id)->get();
-User::where('id', $user->id)->get();
+public function run(User $user): void
+{
+    User::where('id', '=', $user->id)->get();
+    User::where('id', $user->id)->get();
+}
 CODE_SAMPLE,
                     <<<'CODE_SAMPLE'
-User::whereKey($user)->get();
-User::whereKey($user)->get();
+public function run(User $user): void
+{
+    User::whereKey($user)->get();
+    User::whereKey($user)->get();
+}
 CODE_SAMPLE
                 ),
                 new CodeSample(
                     <<<'CODE_SAMPLE'
-User::where('id', '!=', $user->id)->get();
-User::whereNot('id', $user->id)->get();
+public function run(User $user): void
+{
+    User::where('id', '!=', $user->id)->get();
+    User::whereNot('id', $user->id)->get();
+}
 CODE_SAMPLE,
                     <<<'CODE_SAMPLE'
-User::whereKeyNot($user)->get();
-User::whereKeyNot($user)->get();
+public function run(User $user): void
+{
+    User::whereKeyNot($user)->get();
+    User::whereKeyNot($user)->get();
+}
 CODE_SAMPLE
                 ),
                 new CodeSample(
@@ -139,8 +151,13 @@ CODE_SAMPLE
             return null;
         }
 
+        // whereKey() can extract the key from the passed object only when it
+        // is a model with the same primary key; any other value, e.g. a
+        // stdClass row from DB::selectOne(), keeps its property access
+        $isModelWithSameKey = $this->resolveModelPrimaryKey($this->getType($propertyFetch->var)) === $primaryKey;
+
         $node->name = new Identifier($operator === '=' ? 'whereKey' : 'whereKeyNot');
-        $node->args = [new Arg($propertyFetch->var)];
+        $node->args = [new Arg($isModelWithSameKey ? $propertyFetch->var : $propertyFetch)];
 
         return $node;
     }

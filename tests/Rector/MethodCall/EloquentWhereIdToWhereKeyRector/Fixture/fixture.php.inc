@@ -6,7 +6,7 @@ use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Source
 
 class SomeClass
 {
-    public function run($user)
+    public function run(User $user)
     {
         User::where('id', '=', $user->id)->get();
         User::where('id', '!=', $user->id)->get();
@@ -23,7 +23,7 @@ use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Source
 
 class SomeClass
 {
-    public function run($user)
+    public function run(User $user)
     {
         User::whereKey($user)->get();
         User::whereKeyNot($user)->get();
