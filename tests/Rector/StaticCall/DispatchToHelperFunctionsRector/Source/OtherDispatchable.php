@@ -2,8 +2,6 @@
 
 namespace RectorLaravel\Tests\Rector\StaticCall\DispatchToHelperFunctionsRector\Source;
 
-use Some\Other\Dispatchable;
-
 class OtherDispatchable
 {
     use Dispatchable;
