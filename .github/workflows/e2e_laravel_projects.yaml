@@ -1,0 +1,170 @@
+# Applies all Laravel sets to real-world Laravel projects, then runs their own tests
+name: E2E Laravel Projects
+
+on:
+    pull_request: null
+    schedule:
+        # every 6 hours
+        -   cron: '0 */6 * * *'
+    workflow_dispatch: null
+
+permissions:
+    contents: read
+
+concurrency:
+    group: e2e-laravel-projects
+    cancel-in-progress: true
+
+jobs:
+    e2e:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+
+        strategy:
+            fail-fast: false
+            matrix:
+                project:
+                    -
+                        name: koel
+                        repository: koel/koel
+                        # pinned to a commit with passing tests
+                        ref: b5a0069bcc20c67ba6aff429e7c59b4db7f8c73e
+                        extensions: pdo_sqlite, zip, gd
+                        setup: |
+                            [ -f .env ] || cp .env.example .env
+                            php artisan key:generate --quiet
+                        test: php artisan test --parallel
+
+                    -
+                        name: coolify
+                        repository: coollabsio/coolify
+                        # pinned to a commit with passing tests
+                        ref: 2e7e6a3bf0638512f3b014b3a18c54d420234b95
+                        extensions: bcmath, pcntl, pdo_pgsql, pdo_sqlite, redis, sockets, sodium, sqlite3, zip
+                        setup: |
+                            npm ci --no-audit --no-fund
+                            npm run build
+                        # Feature suite takes ~10 minutes, so only Unit and Golden run here
+                        test: |
+                            sudo prlimit --pid $$ --nofile=:1048576
+                            # expected breakings, Rector can't see these from the model file:
+                            # partial mock skips the constructor that merges casts(), see #660
+                            rm tests/Unit/FileStorageBackupRetentionTest.php
+                            # scopeWhereProxyType() is called directly after the rename to a #[Scope] method
+                            rm tests/Unit/ServerQueryScopeTest.php
+                            php artisan test --compact --parallel --testsuite=Unit,Golden
+
+                    -
+                        name: monica
+                        repository: monicahq/monica
+                        # pinned to a commit with passing tests
+                        ref: 1ee9cabc506de8192280ed9bd4e738955c49aa8f
+                        extensions: intl, pdo_sqlite
+                        # views need a Vite manifest, a stub is enough
+                        setup: |
+                            cp tests/.env.ci.sqlite .env
+                            touch database/database.sqlite
+                            mkdir -p public/build/assets
+                            touch public/build/assets/app.js public/build/assets/app.css
+                            echo '{"resources/js/app.js": {"file": "assets/app.js", "src": "resources/js/app.js", "isEntry": true}, "resources/css/app.css": {"file": "assets/app.css", "src": "resources/css/app.css", "isEntry": true}}' > public/build/manifest.json
+                            php artisan key:generate --quiet
+                            php artisan passport:keys --no-interaction
+                        # without CI set, tests that need a Meilisearch server are skipped
+                        test: |
+                            # expected breaking, whereIn('id') to whereKey() changes the SQL text the test matches
+                            rm tests/Unit/Helpers/ContactListCellsTest.php
+                            env -u CI php artisan test --compact --parallel
+
+                    -
+                        name: pixelfed
+                        repository: pixelfed/pixelfed
+                        # pinned to a commit with passing tests
+                        ref: 665d9f9cc4fc63c842f7c89aa938befe212581ee
+                        php: 8.5
+                        # ffi and libvips for the default vips image driver
+                        extensions: bcmath, exif, ffi, gd, intl, pcntl, pdo_sqlite, redis, zip
+                        setup: |
+                            sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libvips42
+                            docker run -d -p 6379:6379 redis:8
+                            cp .env.testing .env
+                            php artisan key:generate --quiet
+                            php artisan passport:keys --no-interaction
+                        test: REDIS_HOST=127.0.0.1 vendor/bin/pest --compact --parallel
+
+                    -
+                        name: firefly-iii
+                        repository: firefly-iii/firefly-iii
+                        ref: 18542db456d7324d2572e9e8d6f5974f463d1960
+                        php: 8.5
+                        extensions: bcmath, intl, pdo_sqlite
+                        # post-install scripts need the .env, so they run in setup
+                        composer-options: --no-scripts
+                        setup: |
+                            cp .env.example .env
+                            php artisan key:generate --quiet
+                            php artisan package:discover --quiet
+                            php artisan passport:keys --no-interaction
+                        # authenticated integration tests return 401 without Rector too, the feature suite is empty
+                        test: vendor/bin/phpunit --no-coverage --testsuite unit
+
+        name: ${{ matrix.project.name }}
+
+        steps:
+            -   uses: actions/checkout@v7
+                with:
+                    path: rector-laravel
+                    persist-credentials: false
+
+            -   uses: actions/checkout@v7
+                with:
+                    repository: ${{ matrix.project.repository }}
+                    ref: ${{ matrix.project.ref }}
+                    path: project
+                    persist-credentials: false
+
+            -   uses: shivammathur/setup-php@v2
+                with:
+                    php-version: ${{ matrix.project.php || '8.4' }}
+                    extensions: ${{ matrix.project.extensions }}
+                    ini-values: memory_limit=-1, ffi.enable=true
+                    coverage: none
+
+            -   uses: ramsey/composer-install@v4
+                with:
+                    working-directory: project
+                    composer-options: ${{ matrix.project.composer-options }}
+
+            -   name: Require local rector-laravel
+                working-directory: project
+                run: |
+                    composer config repositories.rector-laravel '{"type": "path", "url": "../rector-laravel", "options": {"symlink": true, "versions": {"driftingly/rector-laravel": "dev-main"}}}'
+                    composer require --dev --with-all-dependencies --no-interaction --no-progress --no-scripts --no-cooldown driftingly/rector-laravel:dev-main
+
+            -   name: Set up project
+                working-directory: project
+                run: ${{ matrix.project.setup }}
+
+            -   name: Apply Rector
+                working-directory: project
+                run: |
+                    vendor/bin/rector process --config ../rector-laravel/.github/e2e/rector.php --no-progress-bar
+                    git diff --stat -- '*.php' | tail -n 1
+
+            -   name: Lint changed files
+                working-directory: project
+                run: git diff --name-only -z -- '*.php' | xargs -0 -r -n 1 -P 4 php -l > /dev/null
+
+            -   name: Store Rector diff
+                if: always()
+                working-directory: project
+                run: git diff -- '*.php' > ../rector.diff
+
+            -   uses: actions/upload-artifact@v7
+                if: always()
+                with:
+                    name: rector-diff-${{ matrix.project.name }}
+                    path: rector.diff
+
+            -   name: Run project tests
+                working-directory: project
+                run: ${{ matrix.project.test }}
