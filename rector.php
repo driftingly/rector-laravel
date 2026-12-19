@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
+use Rector\TypeDeclaration\Rector\ClassLike\OwnClassNameToSelfRector;
 
 return RectorConfig::configure()
     ->withImportNames()
@@ -23,7 +24,7 @@ return RectorConfig::configure()
         StringClassNameToClassConstantRector::class,
 
         // still on dev and not stable yet
-        \Rector\TypeDeclaration\Rector\ClassLike\OwnClassNameToSelfRector::class,
+        OwnClassNameToSelfRector::class,
     ])
     ->withPhpSets()
     ->withPreparedSets(deadCode: true, codeQuality: true, typeDeclarations: true, rectorPreset: true);
