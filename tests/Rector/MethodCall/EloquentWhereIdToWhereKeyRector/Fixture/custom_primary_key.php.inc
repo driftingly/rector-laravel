@@ -6,7 +6,7 @@ use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Source
 
 class CustomPrimaryKey
 {
-    public function run($model)
+    public function run(CustomKeyModel $model)
     {
         CustomKeyModel::where('uuid', '=', $model->uuid)->get();
         CustomKeyModel::whereNot('uuid', $model->uuid)->get();
@@ -25,7 +25,7 @@ use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Source
 
 class CustomPrimaryKey
 {
-    public function run($model)
+    public function run(CustomKeyModel $model)
     {
         CustomKeyModel::whereKey($model)->get();
         CustomKeyModel::whereKeyNot($model)->get();

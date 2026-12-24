@@ -37,22 +37,34 @@ final class EloquentWhereIdToWhereKeyRector extends AbstractRector
             [
                 new CodeSample(
                     <<<'CODE_SAMPLE'
-User::where('id', '=', $user->id)->get();
-User::where('id', $user->id)->get();
+public function run(User $user): void
+{
+    User::where('id', '=', $user->id)->get();
+    User::where('id', $user->id)->get();
+}
 CODE_SAMPLE,
                     <<<'CODE_SAMPLE'
-User::whereKey($user)->get();
-User::whereKey($user)->get();
+public function run(User $user): void
+{
+    User::whereKey($user)->get();
+    User::whereKey($user)->get();
+}
 CODE_SAMPLE
                 ),
                 new CodeSample(
                     <<<'CODE_SAMPLE'
-User::where('id', '!=', $user->id)->get();
-User::whereNot('id', $user->id)->get();
+public function run(User $user): void
+{
+    User::where('id', '!=', $user->id)->get();
+    User::whereNot('id', $user->id)->get();
+}
 CODE_SAMPLE,
                     <<<'CODE_SAMPLE'
-User::whereKeyNot($user)->get();
-User::whereKeyNot($user)->get();
+public function run(User $user): void
+{
+    User::whereKeyNot($user)->get();
+    User::whereKeyNot($user)->get();
+}
 CODE_SAMPLE
                 ),
                 new CodeSample(
@@ -139,8 +151,11 @@ CODE_SAMPLE
             return null;
         }
 
+        // whereKey() extracts the key only from a model with the same primary key
+        $isModelWithSameKey = $this->resolveModelPrimaryKey($this->getType($propertyFetch->var)) === $primaryKey;
+
         $node->name = new Identifier($operator === '=' ? 'whereKey' : 'whereKeyNot');
-        $node->args = [new Arg($propertyFetch->var)];
+        $node->args = [new Arg($isModelWithSameKey ? $propertyFetch->var : $propertyFetch)];
 
         return $node;
     }

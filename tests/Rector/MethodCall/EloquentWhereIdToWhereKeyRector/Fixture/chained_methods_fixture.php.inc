@@ -6,7 +6,7 @@ use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Source
 
 class ChainedMethodsFixture
 {
-    public function run($user)
+    public function run(User $user)
     {
         User::where('id', '=', $user->id)->where('status', 'active')->get();
 
@@ -27,7 +27,7 @@ use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Source
 
 class ChainedMethodsFixture
 {
-    public function run($user)
+    public function run(User $user)
     {
         User::whereKey($user)->where('status', 'active')->get();
 
