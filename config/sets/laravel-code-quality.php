@@ -24,7 +24,6 @@ use RectorLaravel\Rector\FuncCall\SleepFuncToSleepStaticCallRector;
 use RectorLaravel\Rector\FuncCall\ThrowIfAndThrowUnlessExceptionsToUseClassStringRector;
 use RectorLaravel\Rector\FuncCall\UnlinkFuncCallToFileFacadeDeleteRector;
 use RectorLaravel\Rector\MethodCall\EloquentOrderByToLatestOrOldestRector;
-use RectorLaravel\Rector\MethodCall\EloquentQueryToModelStaticMethodRector;
 use RectorLaravel\Rector\MethodCall\EloquentWhereIdToWhereKeyRector;
 use RectorLaravel\Rector\MethodCall\RedirectBackToBackHelperRector;
 use RectorLaravel\Rector\MethodCall\RedirectRouteToToRouteHelperRector;
@@ -61,7 +60,6 @@ return RectorConfig::configure()
         DispatchToHelperFunctionsRector::class,
         NotFilledBlankFuncCallToBlankFilledFuncCallRector::class,
         EloquentOrderByToLatestOrOldestRector::class,
-        EloquentQueryToModelStaticMethodRector::class,
         AppToResolveRector::class,
         RelationTableStringToPivotClassRector::class,
         UnlinkFuncCallToFileFacadeDeleteRector::class,
