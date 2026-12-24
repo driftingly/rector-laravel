@@ -6,6 +6,7 @@ namespace RectorLaravel\Rector\MethodCall;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Identifier;
 use PHPStan\Type\ObjectType;
 use Rector\PhpParser\Node\Value\ValueResolver;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -72,6 +73,10 @@ final class AssertSeeToAssertSeeHtmlRector extends AbstractRector implements Com
      */
     public function refactor(Node $node): ?Node
     {
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
+
         if (! $this->isObjectType($node->var, new ObjectType('Illuminate\Testing\TestResponse'))) {
             return null;
         }
@@ -90,10 +95,9 @@ final class AssertSeeToAssertSeeHtmlRector extends AbstractRector implements Com
             return null;
         }
 
-        return $this->nodeFactory->createMethodCall(
-            $node->var,
-            $this->methodsToReplace[$methodCallName],
-            [$node->getArgs()[0]]
-        );
+        $node->name = new Identifier($this->methodsToReplace[$methodCallName]);
+        $node->args = [$node->args[0]];
+
+        return $node;
     }
 }
