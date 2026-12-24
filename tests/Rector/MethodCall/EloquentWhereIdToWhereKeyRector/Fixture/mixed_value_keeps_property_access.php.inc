@@ -2,6 +2,7 @@
 
 namespace RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Fixture;
 
+use Illuminate\Support\Facades\DB;
 use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Source\User;
 
 class MixedValueKeepsPropertyAccess
@@ -21,6 +22,7 @@ class MixedValueKeepsPropertyAccess
 
 namespace RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Fixture;
 
+use Illuminate\Support\Facades\DB;
 use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereIdToWhereKeyRector\Source\User;
 
 class MixedValueKeepsPropertyAccess

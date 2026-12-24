@@ -151,9 +151,7 @@ CODE_SAMPLE
             return null;
         }
 
-        // whereKey() can extract the key from the passed object only when it
-        // is a model with the same primary key; any other value, e.g. a
-        // stdClass row from DB::selectOne(), keeps its property access
+        // whereKey() extracts the key only from a model with the same primary key
         $isModelWithSameKey = $this->resolveModelPrimaryKey($this->getType($propertyFetch->var)) === $primaryKey;
 
         $node->name = new Identifier($operator === '=' ? 'whereKey' : 'whereKeyNot');
