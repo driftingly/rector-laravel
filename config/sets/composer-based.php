@@ -90,6 +90,8 @@ use RectorLaravel\Rector\MethodCall\AssertSeeToAssertSeeHtmlRector;
 use RectorLaravel\Rector\MethodCall\ChangeQueryWhereDateValueWithCarbonRector;
 use RectorLaravel\Rector\MethodCall\ContainerBindConcreteWithClosureOnlyRector;
 use RectorLaravel\Rector\MethodCall\DatabaseExpressionToStringToMethodCallRector;
+use RectorLaravel\Rector\MethodCall\LivewireEmitToDispatchRector;
+use RectorLaravel\Rector\MethodCall\LivewireTestEmittedToDispatchedRector;
 use RectorLaravel\Rector\MethodCall\RefactorBlueprintGeometryColumnsRector;
 use RectorLaravel\Rector\MethodCall\ReplaceWithoutJobsEventsAndNotificationsWithFacadeFakeRector;
 use RectorLaravel\Rector\MethodCall\ValidateToValidateResolvedRector;
@@ -527,6 +529,9 @@ return RectorConfig::configure()
         // ---------------------------------------------------------------------------------------------
         // livewire/livewire 3.0
         // ---------------------------------------------------------------------------------------------
+        // https://livewire.laravel.com/docs/3.x/upgrading#events
+        LivewireEmitToDispatchRector::class,
+        LivewireTestEmittedToDispatchedRector::class,
         LivewireComponentQueryStringToUrlAttributeRector::class,
         LivewireComponentComputedMethodToComputedAttributeRector::class,
     ])
