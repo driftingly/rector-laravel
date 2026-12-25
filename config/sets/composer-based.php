@@ -551,6 +551,13 @@ return RectorConfig::configure()
     // livewire/livewire 4.0
     // @see https://livewire.laravel.com/docs/4.x/upgrading#update-component-imports
     // ---------------------------------------------------------------------------------------------
+    // https://livewire.laravel.com/docs/4.x/upgrading#upgrading-volt
+    ->withComposerBasedRule(RenameStaticMethodRector::class, [
+        new RenameStaticMethod('Livewire\Volt\Volt', 'route', 'Illuminate\Support\Facades\Route', 'livewire'),
+        new RenameStaticMethod('Livewire\Volt\Volt', 'test', 'Livewire\Livewire', 'test'),
+        new RenameStaticMethod('Livewire\Volt\Volt', 'actingAs', 'Livewire\Livewire', 'actingAs'),
+        new RenameStaticMethod('Livewire\Volt\Volt', 'withQueryParams', 'Livewire\Livewire', 'withQueryParams'),
+    ], 'livewire/livewire', '>=4.0')
     ->withComposerBasedRule(RenameClassRector::class, [
         'Livewire\Volt\Component' => 'Livewire\Component',
     ], 'livewire/livewire', '>=4.0')
