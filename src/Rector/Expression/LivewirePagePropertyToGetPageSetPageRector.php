@@ -11,6 +11,7 @@ use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Stmt\Expression;
+use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\ObjectType;
 use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -145,13 +146,11 @@ CODE_SAMPLE
             return false;
         }
 
-        foreach ($this->getType($expr)->getObjectClassReflections() as $classReflection) {
-            // the component can define its own $page
-            if (! $classReflection->hasTraitUse(self::PAGINATION_TRAIT) || $classReflection->hasNativeProperty('page')) {
-                return false;
-            }
-        }
-
-        return true;
+        // the component can define its own $page
+        return array_all(
+            $this->getType($expr)->getObjectClassReflections(),
+            static fn (ClassReflection $classReflection): bool => $classReflection->hasTraitUse(self::PAGINATION_TRAIT)
+                && ! $classReflection->hasNativeProperty('page')
+        );
     }
 }

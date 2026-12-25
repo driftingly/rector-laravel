@@ -191,13 +191,7 @@ CODE_SAMPLE
             return false;
         }
 
-        foreach ($args as $arg) {
-            if (! $arg->name instanceof Identifier) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($args, static fn (Arg $arg): bool => $arg->name instanceof Identifier);
     }
 
     private function isPlainArg(Arg $arg): bool
