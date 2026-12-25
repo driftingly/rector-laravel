@@ -1,0 +1,5 @@
+{
+    "require": {
+        "livewire/livewire": "^4.0"
+    }
+}

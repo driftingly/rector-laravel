@@ -93,6 +93,7 @@ use RectorLaravel\Rector\MethodCall\ContainerBindConcreteWithClosureOnlyRector;
 use RectorLaravel\Rector\MethodCall\DatabaseExpressionToStringToMethodCallRector;
 use RectorLaravel\Rector\MethodCall\LivewireEmitToDispatchRector;
 use RectorLaravel\Rector\MethodCall\LivewireTestEmittedToDispatchedRector;
+use RectorLaravel\Rector\MethodCall\LivewireStreamPositionalToNamedArgsRector;
 use RectorLaravel\Rector\MethodCall\RefactorBlueprintGeometryColumnsRector;
 use RectorLaravel\Rector\MethodCall\ReplaceWithoutJobsEventsAndNotificationsWithFacadeFakeRector;
 use RectorLaravel\Rector\MethodCall\ValidateToValidateResolvedRector;
@@ -101,9 +102,11 @@ use RectorLaravel\Rector\PropertyFetch\LivewireComponentIdToGetIdRector;
 use RectorLaravel\Rector\PropertyFetch\ReplaceFakerInstanceWithHelperRector;
 use RectorLaravel\Rector\PropertyFetch\ReplaceFakerPropertyFetchWithMethodCallRector;
 use RectorLaravel\Rector\StaticCall\EventStringToClassConstantRector;
+use RectorLaravel\Rector\StaticCall\LivewireSetUpdateRoutePathRector;
 use RectorLaravel\Rector\StaticCall\Redirect301ToPermanentRedirectRector;
 use RectorLaravel\Rector\StaticCall\RenameStaticMethodRector;
 use RectorLaravel\Rector\StaticCall\ReplaceAssertTimesSendWithAssertSentTimesRector;
+use RectorLaravel\Rector\StaticCall\RouteGetToRouteLivewireRector;
 use RectorLaravel\ValueObject\AddArgumentDefaultValue;
 use RectorLaravel\ValueObject\FuncCallToStaticCall;
 use RectorLaravel\ValueObject\RenameStaticMethod;
@@ -551,6 +554,14 @@ return RectorConfig::configure()
     ->withComposerBasedRule(RenameClassRector::class, [
         'Livewire\Volt\Component' => 'Livewire\Component',
     ], 'livewire/livewire', '>=4.0')
+    ->withRules([
+        // https://livewire.laravel.com/docs/4.x/upgrading#routing-changes
+        RouteGetToRouteLivewireRector::class,
+        // https://livewire.laravel.com/docs/4.x/upgrading#method-signature-changes
+        LivewireStreamPositionalToNamedArgsRector::class,
+        // https://livewire.laravel.com/docs/4.x/upgrading#livewire-asset-and-endpoint-url-changes
+        LivewireSetUpdateRoutePathRector::class,
+    ])
     // ---------------------------------------------------------------------------------------------
     // laravel/cashier 13.0
     // @see https://github.com/laravel/cashier-stripe/blob/master/UPGRADE.md#upgrading-to-130-from-12x
