@@ -84,6 +84,7 @@ use RectorLaravel\Rector\ClassMethod\AddParentBootToModelClassMethodRector;
 use RectorLaravel\Rector\ClassMethod\AddParentRegisterToEventServiceProviderRector;
 use RectorLaravel\Rector\ClassMethod\MigrateToSimplifiedAttributeRector;
 use RectorLaravel\Rector\ClassMethod\ScopeNamedClassMethodToScopeAttributedClassMethodRector;
+use RectorLaravel\Rector\Expression\LivewirePagePropertyToGetPageSetPageRector;
 use RectorLaravel\Rector\FuncCall\DispatchNonShouldQueueToDispatchSyncRector;
 use RectorLaravel\Rector\FuncCall\FuncCallToStaticCallRector;
 use RectorLaravel\Rector\MethodCall\AssertSeeToAssertSeeHtmlRector;
@@ -96,6 +97,7 @@ use RectorLaravel\Rector\MethodCall\RefactorBlueprintGeometryColumnsRector;
 use RectorLaravel\Rector\MethodCall\ReplaceWithoutJobsEventsAndNotificationsWithFacadeFakeRector;
 use RectorLaravel\Rector\MethodCall\ValidateToValidateResolvedRector;
 use RectorLaravel\Rector\New_\AddGuardToLoginEventRector;
+use RectorLaravel\Rector\PropertyFetch\LivewireComponentIdToGetIdRector;
 use RectorLaravel\Rector\PropertyFetch\ReplaceFakerInstanceWithHelperRector;
 use RectorLaravel\Rector\PropertyFetch\ReplaceFakerPropertyFetchWithMethodCallRector;
 use RectorLaravel\Rector\StaticCall\EventStringToClassConstantRector;
@@ -534,6 +536,10 @@ return RectorConfig::configure()
         LivewireTestEmittedToDispatchedRector::class,
         LivewireComponentQueryStringToUrlAttributeRector::class,
         LivewireComponentComputedMethodToComputedAttributeRector::class,
+        // https://livewire.laravel.com/docs/3.x/upgrading#accessing-this-page-directly
+        LivewirePagePropertyToGetPageSetPageRector::class,
+        // https://livewire.laravel.com/docs/3.x/upgrading#the-component-id-property
+        LivewireComponentIdToGetIdRector::class,
     ])
     ->withComposerBasedRule(RenameAttributeRector::class, [
         new RenameAttribute('Livewire\Attributes\Rule', 'Livewire\Attributes\Validate'),
