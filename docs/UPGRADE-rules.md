@@ -7,8 +7,8 @@ Every change listed in the official Laravel and Livewire upgrade guides, mapped 
 | 11.0 | [11.x/upgrade.md](https://github.com/laravel/docs/blob/11.x/upgrade.md) | [`be9d43b`](https://github.com/laravel/docs/commit/be9d43b) | `LaravelSetList::LARAVEL_110` |
 | 12.0 | [12.x/upgrade.md](https://github.com/laravel/docs/blob/12.x/upgrade.md) | [`82e0a98`](https://github.com/laravel/docs/commit/82e0a98) | `LaravelSetList::LARAVEL_120` |
 | 13.0 | [13.x/upgrade.md](https://github.com/laravel/docs/blob/13.x/upgrade.md) | [`3ad8a99`](https://github.com/laravel/docs/commit/3ad8a99) | `LaravelSetList::LARAVEL_130` |
-| Livewire 3.0 | [3.x/upgrading.md](https://github.com/livewire/livewire/blob/3.x/docs/upgrading.md) | [`f5f9efe`](https://github.com/livewire/livewire/commit/f5f9efe) | `LaravelSetList::COMPOSER_BASED` |
-| Livewire 4.0 | [4.x/upgrading.md](https://github.com/livewire/livewire/blob/4.x/docs/upgrading.md) | [`dc45a54`](https://github.com/livewire/livewire/commit/dc45a54) | `LaravelSetList::COMPOSER_BASED` |
+| Livewire 3.0 | [3.x/upgrading.md](https://github.com/livewire/livewire/blob/3.x/docs/upgrading.md) | [`f5f9efe`](https://github.com/livewire/livewire/commit/f5f9efe) | `LivewireSetList::COMPOSER_BASED` |
+| Livewire 4.0 | [4.x/upgrading.md](https://github.com/livewire/livewire/blob/4.x/docs/upgrading.md) | [`dc45a54`](https://github.com/livewire/livewire/commit/dc45a54) | `LivewireSetList::COMPOSER_BASED` |
 
 When a guide changes, compare it from the commit above and update the table.
 

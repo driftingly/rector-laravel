@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use RectorLaravel\Set\LaravelSetList;
+use RectorLaravel\Set\Packages\Livewire\LivewireSetList;
 
 return RectorConfig::configure()
-    ->withSets([LaravelSetList::COMPOSER_BASED]);
+    ->withSets([LivewireSetList::COMPOSER_BASED]);
