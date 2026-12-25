@@ -14,13 +14,11 @@ use Rector\Config\RectorConfig;
 use Rector\Removing\Rector\Class_\RemoveInterfacesRector;
 use Rector\Removing\Rector\ClassMethod\ArgumentRemoverRector;
 use Rector\Removing\ValueObject\ArgumentRemover;
-use Rector\Renaming\Rector\Class_\RenameAttributeRector;
 use Rector\Renaming\Rector\FuncCall\RenameFunctionRector;
 use Rector\Renaming\Rector\MethodCall\RenameMethodRector;
 use Rector\Renaming\Rector\Name\RenameClassRector;
 use Rector\Renaming\Rector\PropertyFetch\RenamePropertyRector;
 use Rector\Renaming\ValueObject\MethodCallRename;
-use Rector\Renaming\ValueObject\RenameAttribute;
 use Rector\Renaming\ValueObject\RenameProperty;
 use Rector\Transform\Rector\StaticCall\StaticCallToFuncCallRector;
 use Rector\Transform\ValueObject\StaticCallToFuncCall;
@@ -55,8 +53,6 @@ use RectorLaravel\Rector\Class_\GuardedPropertyToGuardedAttributeRector;
 use RectorLaravel\Rector\Class_\HelpPropertyToHelpAttributeRector;
 use RectorLaravel\Rector\Class_\HiddenPropertyToHiddenAttributeRector;
 use RectorLaravel\Rector\Class_\JobConnectionPropertyToJobConnectionAttributeRector;
-use RectorLaravel\Rector\Class_\LivewireComponentComputedMethodToComputedAttributeRector;
-use RectorLaravel\Rector\Class_\LivewireComponentQueryStringToUrlAttributeRector;
 use RectorLaravel\Rector\Class_\MaxExceptionsPropertyToMaxExceptionsAttributeRector;
 use RectorLaravel\Rector\Class_\ModelCastsPropertyToCastsMethodRector;
 use RectorLaravel\Rector\Class_\NewEloquentBuilderMethodToUseEloquentBuilderAttributeRector;
@@ -100,6 +96,7 @@ use RectorLaravel\Rector\StaticCall\EventStringToClassConstantRector;
 use RectorLaravel\Rector\StaticCall\Redirect301ToPermanentRedirectRector;
 use RectorLaravel\Rector\StaticCall\RenameStaticMethodRector;
 use RectorLaravel\Rector\StaticCall\ReplaceAssertTimesSendWithAssertSentTimesRector;
+use RectorLaravel\Set\Packages\Livewire\LivewireSetList;
 use RectorLaravel\ValueObject\AddArgumentDefaultValue;
 use RectorLaravel\ValueObject\FuncCallToStaticCall;
 use RectorLaravel\ValueObject\RenameStaticMethod;
@@ -118,7 +115,7 @@ use RectorLaravel\ValueObject\RenameStaticMethod;
 $internalFunctions = get_defined_functions()['internal'];
 
 return RectorConfig::configure()
-    ->withSets([__DIR__ . '/../config.php'])
+    ->withSets([__DIR__ . '/../config.php', LivewireSetList::COMPOSER_BASED])
     // ---------------------------------------------------------------------------------------------
     // Laravel 5.0 — see https://laravel.com/docs/5.0/upgrade
     // ---------------------------------------------------------------------------------------------
@@ -524,22 +521,7 @@ return RectorConfig::configure()
         // fakerphp/faker 1.0
         // ---------------------------------------------------------------------------------------------
         ReplaceFakerPropertyFetchWithMethodCallRector::class,
-        // ---------------------------------------------------------------------------------------------
-        // livewire/livewire 3.0
-        // ---------------------------------------------------------------------------------------------
-        LivewireComponentQueryStringToUrlAttributeRector::class,
-        LivewireComponentComputedMethodToComputedAttributeRector::class,
     ])
-    ->withComposerBasedRule(RenameAttributeRector::class, [
-        new RenameAttribute('Livewire\Attributes\Rule', 'Livewire\Attributes\Validate'),
-    ], 'livewire/livewire', '>=3.0')
-    // ---------------------------------------------------------------------------------------------
-    // livewire/livewire 4.0
-    // @see https://livewire.laravel.com/docs/4.x/upgrading#update-component-imports
-    // ---------------------------------------------------------------------------------------------
-    ->withComposerBasedRule(RenameClassRector::class, [
-        'Livewire\Volt\Component' => 'Livewire\Component',
-    ], 'livewire/livewire', '>=4.0')
     // ---------------------------------------------------------------------------------------------
     // laravel/cashier 13.0
     // @see https://github.com/laravel/cashier-stripe/blob/master/UPGRADE.md#upgrading-to-130-from-12x
