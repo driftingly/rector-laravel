@@ -30,7 +30,7 @@ class DoesNotDoubleApplyAttributes extends Component
     #[\Livewire\Attributes\Url]
     public string $something = '';
 
-    #[\Livewire\Attributes\Url]
+    #[\Livewire\Attributes\Url(history: true)]
     public string $another = '';
 }
 

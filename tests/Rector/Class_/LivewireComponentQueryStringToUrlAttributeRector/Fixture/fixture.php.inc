@@ -34,13 +34,13 @@ class MyComponent extends Component
 {
     public const FOO_BAR = 'foo';
 
-    #[\Livewire\Attributes\Url]
+    #[\Livewire\Attributes\Url(history: true)]
     public string $something = '';
 
-    #[\Livewire\Attributes\Url]
+    #[\Livewire\Attributes\Url(history: true)]
     public string $another = '';
 
-    #[\Livewire\Attributes\Url(except: 1, as: 'foo')]
+    #[\Livewire\Attributes\Url(except: 1, as: 'foo', history: true)]
     public string $asKey = '';
 
     protected $queryString = [
