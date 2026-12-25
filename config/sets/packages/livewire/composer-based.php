@@ -8,10 +8,13 @@ use Rector\Renaming\Rector\Name\RenameClassRector;
 use Rector\Renaming\ValueObject\RenameAttribute;
 use RectorLaravel\Rector\Class_\LivewireComponentComputedMethodToComputedAttributeRector;
 use RectorLaravel\Rector\Class_\LivewireComponentQueryStringToUrlAttributeRector;
+use RectorLaravel\Rector\Expression\LivewireForgetComputedToUnsetRector;
 use RectorLaravel\Rector\Expression\LivewirePagePropertyToGetPageSetPageRector;
 use RectorLaravel\Rector\MethodCall\LivewireEmitToDispatchRector;
 use RectorLaravel\Rector\MethodCall\LivewireStreamPositionalToNamedArgsRector;
+use RectorLaravel\Rector\MethodCall\LivewireTestBrowserEventToDispatchedRector;
 use RectorLaravel\Rector\MethodCall\LivewireTestEmittedToDispatchedRector;
+use RectorLaravel\Rector\MethodCall\LivewireTestPayloadToSnapshotRector;
 use RectorLaravel\Rector\PropertyFetch\LivewireComponentIdToGetIdRector;
 use RectorLaravel\Rector\StaticCall\LivewireSetUpdateRoutePathRector;
 use RectorLaravel\Rector\StaticCall\RenameStaticMethodRector;
@@ -27,8 +30,11 @@ return RectorConfig::configure()
         // https://livewire.laravel.com/docs/3.x/upgrading#events
         LivewireEmitToDispatchRector::class,
         LivewireTestEmittedToDispatchedRector::class,
+        LivewireTestBrowserEventToDispatchedRector::class,
+        LivewireTestPayloadToSnapshotRector::class,
         LivewireComponentQueryStringToUrlAttributeRector::class,
         LivewireComponentComputedMethodToComputedAttributeRector::class,
+        LivewireForgetComputedToUnsetRector::class,
         // https://livewire.laravel.com/docs/3.x/upgrading#accessing-this-page-directly
         LivewirePagePropertyToGetPageSetPageRector::class,
         // https://livewire.laravel.com/docs/3.x/upgrading#the-component-id-property
@@ -36,6 +42,9 @@ return RectorConfig::configure()
     ])
     ->withComposerBasedRule(RenameAttributeRector::class, [
         new RenameAttribute('Livewire\Attributes\Rule', 'Livewire\Attributes\Validate'),
+    ], 'livewire/livewire', '>=3.0')
+    ->withComposerBasedRule(RenameClassRector::class, [
+        'Livewire\TemporaryUploadedFile' => 'Livewire\Features\SupportFileUploads\TemporaryUploadedFile',
     ], 'livewire/livewire', '>=3.0')
     // ---------------------------------------------------------------------------------------------
     // livewire/livewire 4.0

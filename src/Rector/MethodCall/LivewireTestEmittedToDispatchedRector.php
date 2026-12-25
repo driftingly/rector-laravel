@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace RectorLaravel\Rector\MethodCall;
 
 use PhpParser\Node;
-use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
-use PHPStan\Type\ObjectType;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use Rector\VersionBonding\Contract\ComposerPackageConstraintInterface;
 use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 use RectorLaravel\AbstractRector;
+use RectorLaravel\NodeAnalyzer\LivewireTestableAnalyzer;
 use RectorLaravel\Tests\Rector\MethodCall\LivewireTestEmittedToDispatchedRector\LivewireTestEmittedToDispatchedRectorTest;
 
 /**
@@ -22,8 +21,6 @@ use RectorLaravel\Tests\Rector\MethodCall\LivewireTestEmittedToDispatchedRector\
  */
 final class LivewireTestEmittedToDispatchedRector extends AbstractRector implements ComposerPackageConstraintInterface
 {
-    private const string TESTABLE_CLASS = 'Livewire\Features\SupportTesting\Testable';
-
     /**
      * @var array<string, string>
      */
@@ -33,6 +30,10 @@ final class LivewireTestEmittedToDispatchedRector extends AbstractRector impleme
         'assertNotEmitted' => 'assertNotDispatched',
         'assertEmittedTo' => 'assertDispatchedTo',
     ];
+
+    public function __construct(
+        private readonly LivewireTestableAnalyzer $livewireTestableAnalyzer,
+    ) {}
 
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
@@ -80,28 +81,12 @@ CODE_SAMPLE
     {
         $newMethod = self::OLD_TO_NEW_METHODS[$this->getName($node->name) ?? ''] ?? null;
 
-        if ($newMethod === null || ! $this->isTestableChain($node->var)) {
+        if ($newMethod === null || ! $this->livewireTestableAnalyzer->isTestableChain($node->var)) {
             return null;
         }
 
         $node->name = new Identifier($newMethod);
 
         return $node;
-    }
-
-    /**
-     * Livewire assert*() methods have no return type, so the type has to be looked up through the whole chain
-     */
-    private function isTestableChain(Expr $expr): bool
-    {
-        while (! $this->isObjectType($expr, new ObjectType(self::TESTABLE_CLASS))) {
-            if (! $expr instanceof MethodCall) {
-                return false;
-            }
-
-            $expr = $expr->var;
-        }
-
-        return true;
     }
 }
