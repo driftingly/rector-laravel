@@ -26,11 +26,13 @@ $query->where('foo', null);
 $query->where('foo', '=', null);
 $query->where('foo');
 $query->where('foo', '!=', null);
+$query->where('foo', '<>', null);
 CODE_SAMPLE,
                 <<<'CODE_SAMPLE'
 $query->whereNull('foo');
 $query->whereNull('foo');
 $query->whereNull('foo');
+$query->whereNotNull('foo');
 $query->whereNotNull('foo');
 CODE_SAMPLE
             ),
