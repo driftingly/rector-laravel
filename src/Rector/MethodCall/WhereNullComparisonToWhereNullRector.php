@@ -81,11 +81,15 @@ CODE_SAMPLE
         }
 
         if (count($args) === 3 && $args[2] instanceof Arg && $args[1] instanceof Arg) {
-            $comparisonType = $this->getType($args[1]->value);
+            $replacementMethod = match ($this->getType($args[1]->value)->getConstantScalarValues()) {
+                ['='], ['<=>'] => 'whereNull',
+                ['!='], ['<>'] => 'whereNotNull',
+                default => null,
+            };
 
-            /** @phpstan-ignore method.notFound */
-            if ($comparisonType->isString()->yes() && $comparisonType->getValue() === '!=') {
-                $replacementMethod = 'whereNotNull';
+            // any other operator, or one only known at runtime, is not safe to change
+            if ($replacementMethod === null) {
+                return null;
             }
 
             $type = $this->getType($args[2]->value);
