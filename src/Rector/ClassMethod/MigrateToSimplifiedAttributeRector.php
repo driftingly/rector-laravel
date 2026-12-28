@@ -173,6 +173,10 @@ CODE_SAMPLE
             $mutator = $classMethod;
         }
 
+        if ($this->hasMultipleParams($accessor) || $this->hasMultipleParams($mutator)) {
+            return null;
+        }
+
         if ($mutator instanceof ClassMethod && ! $this->canMigrateMutator($mutator)) {
             return null;
         }
@@ -341,6 +345,15 @@ CODE_SAMPLE
         }
 
         return null;
+    }
+
+    /**
+     * Eloquent only passes the value to these methods, so extra parameters mean the method is also called directly.
+     * An Attribute closure would receive the attributes array as its second argument.
+     */
+    private function hasMultipleParams(?ClassMethod $classMethod): bool
+    {
+        return $classMethod instanceof ClassMethod && count($classMethod->params) > 1;
     }
 
     /**
