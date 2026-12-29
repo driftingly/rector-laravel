@@ -138,8 +138,34 @@ CODE_SAMPLE
 
     private function isModelQuery(StaticCall $staticCall): bool
     {
-        return $this->queryBuilderAnalyzer->isProxyCall($staticCall)
-            && ! $this->overridesExistenceMethod($this->getType($staticCall->class)->getObjectClassReflections());
+        if (! $this->queryBuilderAnalyzer->isProxyCall($staticCall)) {
+            return false;
+        }
+
+        $modelReflections = $this->getType($staticCall->class)->getObjectClassReflections();
+
+        return ! $this->overridesExistenceMethod($modelReflections)
+            && ! $this->overridesExistenceMethod($this->resolveCustomBuilderReflections($modelReflections));
+    }
+
+    /**
+     * @param  ClassReflection[]  $modelReflections
+     * @return ClassReflection[]
+     */
+    private function resolveCustomBuilderReflections(array $modelReflections): array
+    {
+        $builderReflections = [];
+        foreach ($modelReflections as $modelReflection) {
+            if (! $modelReflection->hasNativeMethod('newEloquentBuilder')) {
+                continue;
+            }
+
+            foreach ($modelReflection->getNativeMethod('newEloquentBuilder')->getVariants() as $variant) {
+                $builderReflections = [...$builderReflections, ...$variant->getReturnType()->getObjectClassReflections()];
+            }
+        }
+
+        return $builderReflections;
     }
 
     private function isQueryObject(Expr $expr): bool
