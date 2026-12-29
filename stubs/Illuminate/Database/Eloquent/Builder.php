@@ -2,6 +2,7 @@
 
 namespace Illuminate\Database\Eloquent;
 
+use Closure;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 
 if (class_exists('Illuminate\Database\Eloquent\Builder')) {
@@ -62,6 +63,70 @@ class Builder extends QueryBuilder implements \Illuminate\Contracts\Database\Elo
      * @return $this
      */
     public function whereNotIn($column, $values, $boolean = 'and'): static
+    {
+        return $this;
+    }
+
+    /**
+     * @return $this
+     */
+    public function whereHas($relation, ?Closure $callback = null, $operator = '>=', $count = 1): static
+    {
+        return $this;
+    }
+
+    /**
+     * @return $this
+     */
+    public function orWhereHas($relation, ?Closure $callback = null, $operator = '>=', $count = 1): static
+    {
+        return $this;
+    }
+
+    /**
+     * @return $this
+     */
+    public function whereDoesntHave($relation, ?Closure $callback = null): static
+    {
+        return $this;
+    }
+
+    /**
+     * @return $this
+     */
+    public function orWhereDoesntHave($relation, ?Closure $callback = null): static
+    {
+        return $this;
+    }
+
+    /**
+     * @return $this
+     */
+    public function whereRelation($relation, $column, $operator = null, $value = null): static
+    {
+        return $this;
+    }
+
+    /**
+     * @return $this
+     */
+    public function orWhereRelation($relation, $column, $operator = null, $value = null): static
+    {
+        return $this;
+    }
+
+    /**
+     * @return $this
+     */
+    public function whereDoesntHaveRelation($relation, $column, $operator = null, $value = null): static
+    {
+        return $this;
+    }
+
+    /**
+     * @return $this
+     */
+    public function orWhereDoesntHaveRelation($relation, $column, $operator = null, $value = null): static
     {
         return $this;
     }
