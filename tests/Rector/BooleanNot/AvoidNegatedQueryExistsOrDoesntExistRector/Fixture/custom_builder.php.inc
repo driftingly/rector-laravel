@@ -4,7 +4,7 @@ namespace RectorLaravel\Tests\Rector\BooleanNot\AvoidNegatedQueryExistsOrDoesntE
 
 use RectorLaravel\Tests\Rector\BooleanNot\AvoidNegatedQueryExistsOrDoesntExistRector\Source\CustomBuilder;
 
-class CustomBuilder
+class CustomBuilderCaller
 {
     public function run(CustomBuilder $query)
     {
@@ -22,7 +22,7 @@ namespace RectorLaravel\Tests\Rector\BooleanNot\AvoidNegatedQueryExistsOrDoesntE
 
 use RectorLaravel\Tests\Rector\BooleanNot\AvoidNegatedQueryExistsOrDoesntExistRector\Source\CustomBuilder;
 
-class CustomBuilder
+class CustomBuilderCaller
 {
     public function run(CustomBuilder $query)
     {
