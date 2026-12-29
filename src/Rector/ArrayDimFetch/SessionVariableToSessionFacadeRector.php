@@ -172,51 +172,36 @@ CODE_SAMPLE
 
     private function processIsset(Isset_ $isset): ?StaticCall
     {
-        if (count($isset->vars) < 1) {
-            return null;
-        }
-
-        $var = $isset->vars[0];
-
-        if (! $var instanceof ArrayDimFetch) {
-            return null;
-        }
-
-        if (! $this->isName($var->var, '_SESSION')) {
-            return null;
-        }
-
-        if (! $var->dim instanceof Expr) {
-            return null;
-        }
-
-        return $this->nodeFactory->createStaticCall('Illuminate\Support\Facades\Session', 'has', [
-            new Arg($var->dim),
-        ]);
+        return $this->createSessionCallWithKeys('has', $isset->vars);
     }
 
     private function processUnset(Unset_ $unset): ?StaticCall
     {
-        if (count($unset->vars) < 1) {
-            return null;
+        return $this->createSessionCallWithKeys('forget', $unset->vars);
+    }
+
+    /**
+     * @param  Expr[]  $vars
+     */
+    private function createSessionCallWithKeys(string $method, array $vars): ?StaticCall
+    {
+        $keys = [];
+
+        foreach ($vars as $var) {
+            // any other value would be lost, e.g. $user in unset($_SESSION['user_id'], $user)
+            if (! $var instanceof ArrayDimFetch || ! $this->isName($var->var, '_SESSION')) {
+                return null;
+            }
+
+            if (! $var->dim instanceof Expr) {
+                return null;
+            }
+
+            $keys[] = $var->dim;
         }
 
-        $var = $unset->vars[0];
-
-        if (! $var instanceof ArrayDimFetch) {
-            return null;
-        }
-
-        if (! $this->isName($var->var, '_SESSION')) {
-            return null;
-        }
-
-        if (! $var->dim instanceof Expr) {
-            return null;
-        }
-
-        return $this->nodeFactory->createStaticCall('Illuminate\Support\Facades\Session', 'forget', [
-            new Arg($var->dim),
+        return $this->nodeFactory->createStaticCall('Illuminate\Support\Facades\Session', $method, [
+            new Arg(count($keys) === 1 ? $keys[0] : $this->nodeFactory->createArray($keys)),
         ]);
     }
 

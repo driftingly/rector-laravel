@@ -164,7 +164,7 @@ CODE_SAMPLE
 
     private function processIsset(Isset_ $isset): StaticCall|NotIdentical|null
     {
-        if (count($isset->vars) < 1) {
+        if (count($isset->vars) !== 1) {
             return null;
         }
 
