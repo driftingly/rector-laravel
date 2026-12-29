@@ -72,6 +72,22 @@ class Builder implements \Illuminate\Contracts\Database\Query\Builder
         return $this;
     }
 
+    /**
+     * @return bool
+     */
+    public function exists()
+    {
+        return true;
+    }
+
+    /**
+     * @return bool
+     */
+    public function doesntExist()
+    {
+        return ! $this->exists();
+    }
+
     protected function protectedMethodBelongsToQueryBuilder(): void {}
 
     private function privateMethodBelongsToQueryBuilder(): void {}
