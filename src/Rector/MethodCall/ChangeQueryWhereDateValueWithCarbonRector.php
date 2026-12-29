@@ -155,7 +155,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! $methodCall->args[1] instanceof Arg) {
+        if (! $methodCall->args[1] instanceof Arg || ! $methodCall->args[1]->value instanceof String_) {
             return null;
         }
 
@@ -173,7 +173,8 @@ CODE_SAMPLE
             return null;
         }
 
-        if ($this->valueResolver->isValues($methodCall->args[1]->value, ['>=', '<='])) {
+        // any other operator would stay the same, match again and never finish
+        if (! $this->valueResolver->isValues($methodCall->args[1]->value, ['<', '>'])) {
             return null;
         }
 
