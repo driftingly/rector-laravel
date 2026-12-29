@@ -8,6 +8,7 @@ use RectorLaravel\Rector\ArrayDimFetch\RequestVariablesToRequestFacadeRector;
 use RectorLaravel\Rector\ArrayDimFetch\ServerVariableToRequestFacadeRector;
 use RectorLaravel\Rector\ArrayDimFetch\SessionVariableToSessionFacadeRector;
 use RectorLaravel\Rector\Assign\CallOnAppArrayAccessToStandaloneAssignRector;
+use RectorLaravel\Rector\BooleanNot\AvoidNegatedQueryExistsOrDoesntExistRector;
 use RectorLaravel\Rector\Class_\AnonymousMigrationsRector;
 use RectorLaravel\Rector\Class_\RemoveDefaultAuthorizeTrueFromFormRequestRector;
 use RectorLaravel\Rector\ClassMethod\MakeModelAttributesAndScopesProtectedRector;
@@ -38,6 +39,7 @@ return RectorConfig::configure()
     ->withSets([__DIR__ . '/../config.php'])
     ->withRules([
         CallOnAppArrayAccessToStandaloneAssignRector::class,
+        AvoidNegatedQueryExistsOrDoesntExistRector::class,
         ReverseConditionableMethodCallRector::class,
         ApplyDefaultInsteadOfNullCoalesceRector::class,
         MakeModelAttributesAndScopesProtectedRector::class,
