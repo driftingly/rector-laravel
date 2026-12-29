@@ -11,6 +11,7 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
@@ -88,11 +89,11 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [MethodCall::class, StaticCall::class];
+        return [MethodCall::class, NullsafeMethodCall::class, StaticCall::class];
     }
 
     /**
-     * @param  MethodCall|StaticCall  $node
+     * @param  MethodCall|NullsafeMethodCall|StaticCall  $node
      */
     public function refactor(Node $node): ?Node
     {
@@ -127,15 +128,19 @@ CODE_SAMPLE
         return $node;
     }
 
-    private function isEloquentCall(MethodCall|StaticCall $node, string $methodName): bool
+    private function isEloquentCall(MethodCall|NullsafeMethodCall|StaticCall $node, string $methodName): bool
     {
-        if (! $this->queryBuilderAnalyzer->isMatchingCall($node, $methodName)) {
-            return false;
+        if ($node instanceof StaticCall) {
+            return $this->queryBuilderAnalyzer->isMatchingCall($node, $methodName);
         }
 
         // the base query builder has no relation methods
-        return $node instanceof StaticCall
-            || $this->isObjectType($node->var, new ObjectType('Illuminate\Contracts\Database\Eloquent\Builder'));
+        if ($this->isObjectType($node->var, new ObjectType('Illuminate\Contracts\Database\Eloquent\Builder'))) {
+            return true;
+        }
+
+        // a model instance forwards the call to its builder, the same way as a static call
+        return $this->queryBuilderAnalyzer->isProxyCall(new StaticCall($node->var, $methodName));
     }
 
     /**
@@ -215,7 +220,7 @@ CODE_SAMPLE
     /**
      * Tokens also reveal comments that php-parser attaches to no node. Ignorable tokens are comments and whitespace.
      */
-    private function hasCommentInArgs(MethodCall|StaticCall $node, Identifier $methodName): bool
+    private function hasCommentInArgs(MethodCall|NullsafeMethodCall|StaticCall $node, Identifier $methodName): bool
     {
         $argsTokens = array_slice(
             $this->getFile()->getOldTokens(),
@@ -230,10 +235,12 @@ CODE_SAMPLE
      * The printer takes the newlines inside the closure for a multi-line argument list and puts each new argument on
      * its own line. One original argument that spans the whole list avoids that, and keeps the chain formatting.
      */
-    private function createSingleLineFirstArg(MethodCall|StaticCall $node, Identifier $methodName, Arg $firstArg): Arg
+    private function createSingleLineFirstArg(MethodCall|NullsafeMethodCall|StaticCall $node, Identifier $methodName, Arg $firstArg): Arg
     {
         $originalCall = $node->getAttribute(AttributeKey::ORIGINAL_NODE);
-        if (! $originalCall instanceof MethodCall && ! $originalCall instanceof StaticCall) {
+        if (! $originalCall instanceof MethodCall
+            && ! $originalCall instanceof NullsafeMethodCall
+            && ! $originalCall instanceof StaticCall) {
             return $firstArg;
         }
 
