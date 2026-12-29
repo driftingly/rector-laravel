@@ -14,6 +14,7 @@ use PhpParser\Node\Expr\NullsafePropertyFetch;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
+use PhpParser\Token;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\UnionType;
@@ -80,19 +81,40 @@ CODE_SAMPLE
      */
     public function refactor(Node $node): MethodCall|StaticCall|null
     {
-        // both methods return a bool, so a double negation is the call itself
-        if ($node->expr instanceof BooleanNot) {
-            return $this->matchQueryCall($node->expr->expr);
+        $negatedNot = $node->expr instanceof BooleanNot ? $node->expr : null;
+
+        $queryCall = $this->matchQueryCall($negatedNot instanceof BooleanNot ? $negatedNot->expr : $node->expr);
+        if ($queryCall === null || ! $queryCall->name instanceof Identifier || $this->hasCommentAroundCall($node, $queryCall)) {
+            return null;
         }
 
-        $queryCall = $this->matchQueryCall($node->expr);
-        if ($queryCall === null || ! $queryCall->name instanceof Identifier) {
-            return null;
+        // both methods return a bool, so a double negation is the call itself
+        if ($negatedNot instanceof BooleanNot) {
+            return $queryCall;
         }
 
         $queryCall->name = new Identifier(self::OPPOSITE_METHODS[$queryCall->name->toString()]);
 
         return $queryCall;
+    }
+
+    /**
+     * Comments between the negation and the call would be removed together with the negation.
+     */
+    private function hasCommentAroundCall(BooleanNot $booleanNot, MethodCall|StaticCall $queryCall): bool
+    {
+        // another rule created one of the nodes, so there are no tokens to check until the next pass
+        if ($booleanNot->getStartTokenPos() < 0 || $queryCall->getStartTokenPos() < 0) {
+            return true;
+        }
+
+        $oldTokens = $this->getFile()->getOldTokens();
+        $tokensAroundCall = [
+            ...array_slice($oldTokens, $booleanNot->getStartTokenPos(), $queryCall->getStartTokenPos() - $booleanNot->getStartTokenPos()),
+            ...array_slice($oldTokens, $queryCall->getEndTokenPos() + 1, $booleanNot->getEndTokenPos() - $queryCall->getEndTokenPos()),
+        ];
+
+        return array_any($tokensAroundCall, static fn (Token $token): bool => $token->isIgnorable() && trim($token->text) !== '');
     }
 
     private function matchQueryCall(Expr $expr): MethodCall|StaticCall|null
