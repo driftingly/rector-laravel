@@ -6,6 +6,8 @@ use Rector\Config\RectorConfig;
 use Rector\Renaming\Rector\Name\RenameClassRector;
 use Rector\Renaming\Rector\PropertyFetch\RenamePropertyRector;
 use Rector\Renaming\ValueObject\RenameProperty;
+use RectorLaravel\Rector\Class_\AddTouchMethodToCacheStoreRector;
+use RectorLaravel\Rector\Class_\ObserveInBootToWhenBootedRector;
 use RectorLaravel\Rector\Expr\PaginationBootstrap3ViewNameRector;
 use RectorLaravel\Rector\PropertyFetch\JobAttemptedExceptionOccurredToExceptionRector;
 
@@ -17,6 +19,8 @@ return RectorConfig::configure()
         PaginationBootstrap3ViewNameRector::class,
         // https://github.com/laravel/framework/pull/56148
         JobAttemptedExceptionOccurredToExceptionRector::class,
+        AddTouchMethodToCacheStoreRector::class,
+        ObserveInBootToWhenBootedRector::class,
     ])
     // see https://laravel.com/docs/13.x/upgrade#request-forgery-protection
     ->withConfiguredRule(RenameClassRector::class, [
