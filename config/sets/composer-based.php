@@ -79,6 +79,7 @@ use RectorLaravel\Rector\Class_\StopOnFirstFailurePropertyToStopOnFirstFailureAt
 use RectorLaravel\Rector\Class_\TablePropertyToTableAttributeRector;
 use RectorLaravel\Rector\Class_\TimeoutPropertyToTimeoutAttributeRector;
 use RectorLaravel\Rector\Class_\TouchesPropertyToTouchesAttributeRector;
+use RectorLaravel\Rector\Class_\TranslationLoadPathToLoadPathsRector;
 use RectorLaravel\Rector\Class_\TriesPropertyToTriesAttributeRector;
 use RectorLaravel\Rector\Class_\UnifyModelDatesWithCastsRector;
 use RectorLaravel\Rector\Class_\UniqueForPropertyToUniqueForAttributeRector;
@@ -105,6 +106,9 @@ use RectorLaravel\Rector\MethodCall\DatabaseExpressionToStringToMethodCallRector
 use RectorLaravel\Rector\MethodCall\DoctrineSchemaManagerToSchemaBuilderRector;
 use RectorLaravel\Rector\MethodCall\LarapexChartAddDataArgumentsOrderRector;
 use RectorLaravel\Rector\MethodCall\PasswordRuleToCurrentPasswordRector;
+use RectorLaravel\Rector\MethodCall\PublicPathBindingToUsePublicPathRector;
+use RectorLaravel\Rector\MethodCall\RawExpressionToStringInConnectionCallRector;
+use RectorLaravel\Rector\MethodCall\RedirectHomeToRouteRector;
 use RectorLaravel\Rector\MethodCall\RefactorBlueprintGeometryColumnsRector;
 use RectorLaravel\Rector\MethodCall\ReplaceWithoutJobsEventsAndNotificationsWithFacadeFakeRector;
 use RectorLaravel\Rector\MethodCall\UnsignedDecimalDoubleFloatToUnsignedRector;
@@ -479,7 +483,24 @@ return RectorConfig::configure()
         ReplaceExpectsMethodsInTestsRector::class,
         ReplaceAssertTimesSendWithAssertSentTimesRector::class,
         ReplaceWithoutJobsEventsAndNotificationsWithFacadeFakeRector::class,
+        TranslationLoadPathToLoadPathsRector::class,
+        PublicPathBindingToUsePublicPathRector::class,
+        RawExpressionToStringInConnectionCallRector::class,
+        RedirectHomeToRouteRector::class,
     ])
+    // the "uuid" name of ulid() without arguments stays in the Laravel 10.0 set only, both calls are valid with different meaning since then
+    // @see https://laravel.com/docs/10.x/upgrade#ulid-columns
+    // Laravel 10 requires Monolog 3, https://github.com/Seldaek/monolog/blob/main/UPGRADE.md#300
+    ->withComposerBasedRule(AddParamTypeDeclarationRector::class, [
+        new AddParamTypeDeclaration('Monolog\Processor\ProcessorInterface', '__invoke', 0, new ObjectType('Monolog\LogRecord')),
+        new AddParamTypeDeclaration('Monolog\Formatter\FormatterInterface', 'format', 0, new ObjectType('Monolog\LogRecord')),
+        new AddParamTypeDeclaration('Monolog\Handler\HandlerInterface', 'isHandling', 0, new ObjectType('Monolog\LogRecord')),
+        new AddParamTypeDeclaration('Monolog\Handler\HandlerInterface', 'handle', 0, new ObjectType('Monolog\LogRecord')),
+        new AddParamTypeDeclaration('Monolog\Handler\AbstractProcessingHandler', 'write', 0, new ObjectType('Monolog\LogRecord')),
+    ], 'laravel/framework', '>=10.0')
+    ->withComposerBasedRule(AddReturnTypeDeclarationRector::class, [
+        new AddReturnTypeDeclaration('Monolog\Processor\ProcessorInterface', '__invoke', new ObjectType('Monolog\LogRecord')),
+    ], 'laravel/framework', '>=10.0')
     ->withComposerBasedRule(RenamePropertyRector::class, [
         new RenameProperty('Illuminate\Foundation\Http\Kernel', 'routeMiddleware', 'middlewareAliases'),
     ], 'laravel/framework', '>=10.0')
