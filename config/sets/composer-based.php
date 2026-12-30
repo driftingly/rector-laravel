@@ -37,9 +37,11 @@ use Rector\Visibility\Rector\Class_\ChangeMethodVisibilityRector;
 use Rector\Visibility\ValueObject\ChangeMethodVisibility;
 use RectorLaravel\Rector\Array_\PostgresSchemaToSearchPathConfigRector;
 use RectorLaravel\Rector\Cast\DatabaseExpressionCastsToMethodCallRector;
+use RectorLaravel\Rector\Class_\AddAuthContractMethodsRector;
 use RectorLaravel\Rector\Class_\AddExtendsAnnotationToModelFactoriesRector;
 use RectorLaravel\Rector\Class_\AddMockConsoleOutputFalseToConsoleTestsRector;
 use RectorLaravel\Rector\Class_\AddOAuthenticatableInterfaceToPassportUserRector;
+use RectorLaravel\Rector\Class_\AddTouchMethodToCacheStoreRector;
 use RectorLaravel\Rector\Class_\AliasesPropertyToAliasesAttributeRector;
 use RectorLaravel\Rector\Class_\AppendsPropertyToAppendsAttributeRector;
 use RectorLaravel\Rector\Class_\BackoffPropertyToBackoffAttributeRector;
@@ -64,6 +66,7 @@ use RectorLaravel\Rector\Class_\MaxExceptionsPropertyToMaxExceptionsAttributeRec
 use RectorLaravel\Rector\Class_\ModelCastsPropertyToCastsMethodRector;
 use RectorLaravel\Rector\Class_\NewEloquentBuilderMethodToUseEloquentBuilderAttributeRector;
 use RectorLaravel\Rector\Class_\NewFactoryMethodToUseFactoryAttributeRector;
+use RectorLaravel\Rector\Class_\ObserveInBootToWhenBootedRector;
 use RectorLaravel\Rector\Class_\PreserveKeysPropertyToPreserveKeysAttributeRector;
 use RectorLaravel\Rector\Class_\PropertyDeferToDeferrableProviderToRector;
 use RectorLaravel\Rector\Class_\QueuePropertyToQueueAttributeRector;
@@ -90,13 +93,16 @@ use RectorLaravel\Rector\ClassMethod\MiddlewareResponseHeaderToHeadersSetRector;
 use RectorLaravel\Rector\ClassMethod\MigrateToSimplifiedAttributeRector;
 use RectorLaravel\Rector\ClassMethod\ScopeNamedClassMethodToScopeAttributedClassMethodRector;
 use RectorLaravel\Rector\Expr\PaginationBootstrap3ViewNameRector;
+use RectorLaravel\Rector\Expression\RemoveDoctrineTypeRegistrationRector;
 use RectorLaravel\Rector\Expression\RemovePassportRoutesRector;
 use RectorLaravel\Rector\FuncCall\DispatchNonShouldQueueToDispatchSyncRector;
 use RectorLaravel\Rector\FuncCall\FuncCallToStaticCallRector;
+use RectorLaravel\Rector\MethodCall\AddRequestToAuthenticationExceptionRedirectToRector;
 use RectorLaravel\Rector\MethodCall\AssertSeeToAssertSeeHtmlRector;
 use RectorLaravel\Rector\MethodCall\ChangeQueryWhereDateValueWithCarbonRector;
 use RectorLaravel\Rector\MethodCall\ContainerBindConcreteWithClosureOnlyRector;
 use RectorLaravel\Rector\MethodCall\DatabaseExpressionToStringToMethodCallRector;
+use RectorLaravel\Rector\MethodCall\DoctrineSchemaManagerToSchemaBuilderRector;
 use RectorLaravel\Rector\MethodCall\LarapexChartAddDataArgumentsOrderRector;
 use RectorLaravel\Rector\MethodCall\PasswordRuleToCurrentPasswordRector;
 use RectorLaravel\Rector\MethodCall\RefactorBlueprintGeometryColumnsRector;
@@ -495,6 +501,10 @@ return RectorConfig::configure()
         UnsignedDecimalDoubleFloatToUnsignedRector::class,
         AssertSeeToAssertSeeHtmlRector::class,
         ReplaceQueueTraitsWithQueueableRector::class,
+        AddAuthContractMethodsRector::class,
+        RemoveDoctrineTypeRegistrationRector::class,
+        AddRequestToAuthenticationExceptionRedirectToRector::class,
+        DoctrineSchemaManagerToSchemaBuilderRector::class,
         // ---------------------------------------------------------------------------------------------
         // Laravel 12.0 — see https://laravel.com/docs/12.x/upgrade
         // ---------------------------------------------------------------------------------------------
@@ -505,6 +515,10 @@ return RectorConfig::configure()
         new MethodCallRename('Illuminate\Http\Request', 'get', 'input'),
         new MethodCallRename('Illuminate\Support\Facades\Request', 'get', 'input'),
     ], 'laravel/framework', '>=12.0')
+    // eager loads are limited natively since Laravel 11, https://laravel.com/docs/11.x/eloquent-relationships#eager-loading
+    ->withComposerBasedRule(RemoveTraitUseRector::class, [
+        'Staudenmeir\EloquentEagerLimit\HasEagerLimit',
+    ], 'laravel/framework', '>=11.0')
     // https://github.com/laravel/framework/pull/52433
     ->withComposerBasedRule(RenameClassRector::class, [
         'Illuminate\Database\Eloquent\Concerns\HasVersion7Uuids' => 'Illuminate\Database\Eloquent\Concerns\HasUuids',
@@ -524,6 +538,8 @@ return RectorConfig::configure()
     ->withRules([
         PaginationBootstrap3ViewNameRector::class,
         JobAttemptedExceptionOccurredToExceptionRector::class,
+        AddTouchMethodToCacheStoreRector::class,
+        ObserveInBootToWhenBootedRector::class,
         // Console
         AliasesPropertyToAliasesAttributeRector::class,
         CommandHiddenPropertyToHiddenAttributeRector::class,
