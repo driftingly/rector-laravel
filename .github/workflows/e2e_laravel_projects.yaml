@@ -80,7 +80,6 @@ jobs:
                         repository: pixelfed/pixelfed
                         # pinned to a commit with passing tests
                         ref: 665d9f9cc4fc63c842f7c89aa938befe212581ee
-                        php: 8.5
                         # ffi and libvips for the default vips image driver
                         extensions: bcmath, exif, ffi, gd, intl, pcntl, pdo_sqlite, redis, zip
                         setup: |
@@ -95,7 +94,6 @@ jobs:
                         name: firefly-iii
                         repository: firefly-iii/firefly-iii
                         ref: 18542db456d7324d2572e9e8d6f5974f463d1960
-                        php: 8.5
                         extensions: bcmath, intl, pdo_sqlite
                         # post-install scripts need the .env, so they run in setup
                         composer-options: --no-scripts
@@ -124,7 +122,7 @@ jobs:
 
             -   uses: shivammathur/setup-php@v2
                 with:
-                    php-version: ${{ matrix.project.php || '8.4' }}
+                    php-version: 8.5
                     extensions: ${{ matrix.project.extensions }}
                     ini-values: memory_limit=-1, ffi.enable=true
                     coverage: none
@@ -134,11 +132,23 @@ jobs:
                     working-directory: project
                     composer-options: ${{ matrix.project.composer-options }}
 
-            -   name: Require local rector-laravel
+            # released rector/rector conflicts with rector-laravel, so Rector runs from rector-laravel's own vendor
+            -   uses: ramsey/composer-install@v4
+                with:
+                    working-directory: rector-laravel
+                env:
+                    # see https://github.com/composer/composer/issues/9368#issuecomment-718112361
+                    COMPOSER_ROOT_VERSION: "dev-main"
+
+            # an older Rector in the project would be autoloaded first
+            -   name: Remove Rector from the project
                 working-directory: project
                 run: |
-                    composer config repositories.rector-laravel '{"type": "path", "url": "../rector-laravel", "options": {"symlink": true, "versions": {"driftingly/rector-laravel": "dev-main"}}}'
-                    composer require --dev --with-all-dependencies --no-interaction --no-progress --no-scripts --no-cooldown driftingly/rector-laravel:dev-main
+                    for package in driftingly/rector-laravel rector/rector; do
+                        if composer show --direct --name-only 2>/dev/null | grep -q "^$package\b"; then
+                            composer remove --dev --no-interaction --no-progress --no-scripts --no-cooldown "$package"
+                        fi
+                    done
 
             -   name: Set up project
                 working-directory: project
@@ -147,7 +157,7 @@ jobs:
             -   name: Apply Rector
                 working-directory: project
                 run: |
-                    vendor/bin/rector process --config ../rector-laravel/.github/e2e/rector.php --no-progress-bar
+                    ../rector-laravel/vendor/bin/rector process --config ../rector-laravel/.github/e2e/rector.php --no-progress-bar --autoload-file vendor/autoload.php
                     git diff --stat -- '*.php' | tail -n 1
 
             -   name: Lint changed files
