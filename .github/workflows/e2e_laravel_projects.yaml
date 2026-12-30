@@ -88,7 +88,12 @@ jobs:
                             cp .env.testing .env
                             php artisan key:generate --quiet
                             php artisan passport:keys --no-interaction
-                        test: REDIS_HOST=127.0.0.1 vendor/bin/pest --compact --parallel
+                        test: |
+                            export REDIS_HOST=127.0.0.1
+                            # IpData tests write the same files in storage, so they can't run in parallel
+                            vendor/bin/pest --compact tests/Feature/IpData
+                            rm -r tests/Feature/IpData
+                            vendor/bin/pest --compact --parallel
 
                     -
                         name: firefly-iii
