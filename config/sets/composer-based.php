@@ -30,6 +30,7 @@ use Rector\TypeDeclaration\ValueObject\AddReturnTypeDeclaration;
 use Rector\ValueObject\Visibility;
 use Rector\Visibility\Rector\Class_\ChangeMethodVisibilityRector;
 use Rector\Visibility\ValueObject\ChangeMethodVisibility;
+use RectorLaravel\Rector\Array_\PostgresSchemaToSearchPathConfigRector;
 use RectorLaravel\Rector\Cast\DatabaseExpressionCastsToMethodCallRector;
 use RectorLaravel\Rector\Class_\AddExtendsAnnotationToModelFactoriesRector;
 use RectorLaravel\Rector\Class_\AddMockConsoleOutputFalseToConsoleTestsRector;
@@ -75,6 +76,7 @@ use RectorLaravel\Rector\Class_\UniqueForPropertyToUniqueForAttributeRector;
 use RectorLaravel\Rector\Class_\VisiblePropertyToVisibleAttributeRector;
 use RectorLaravel\Rector\Class_\WithoutIncrementingPropertyToWithoutIncrementingAttributeRector;
 use RectorLaravel\Rector\Class_\WithoutTimestampsPropertyToWithoutTimestampsAttributeRector;
+use RectorLaravel\Rector\ClassConstFetch\ForwardedAllHeaderToExplicitHeadersRector;
 use RectorLaravel\Rector\ClassMethod\AddArgumentDefaultValueRector;
 use RectorLaravel\Rector\ClassMethod\AddParentBootToModelClassMethodRector;
 use RectorLaravel\Rector\ClassMethod\AddParentRegisterToEventServiceProviderRector;
@@ -87,6 +89,7 @@ use RectorLaravel\Rector\MethodCall\AssertSeeToAssertSeeHtmlRector;
 use RectorLaravel\Rector\MethodCall\ChangeQueryWhereDateValueWithCarbonRector;
 use RectorLaravel\Rector\MethodCall\ContainerBindConcreteWithClosureOnlyRector;
 use RectorLaravel\Rector\MethodCall\DatabaseExpressionToStringToMethodCallRector;
+use RectorLaravel\Rector\MethodCall\PasswordRuleToCurrentPasswordRector;
 use RectorLaravel\Rector\MethodCall\RefactorBlueprintGeometryColumnsRector;
 use RectorLaravel\Rector\MethodCall\ReplaceWithoutJobsEventsAndNotificationsWithFacadeFakeRector;
 use RectorLaravel\Rector\MethodCall\UnsignedDecimalDoubleFloatToUnsignedRector;
@@ -428,9 +431,30 @@ return RectorConfig::configure()
         new MethodCallRename('Illuminate\Mail\Mailer', 'setSwiftMailer', 'setSymfonyTransport'),
         new MethodCallRename('Illuminate\Mail\MailManager', 'createTransport', 'createSymfonyTransport'),
         new MethodCallRename('Illuminate\Testing\TestResponse', 'assertDeleted', 'assertModelMissing'),
+        // Flysystem 1 methods, https://laravel.com/docs/9.x/upgrade#flysystem-3
+        new MethodCallRename('Illuminate\Filesystem\FilesystemAdapter', 'getMimetype', 'mimeType'),
+        new MethodCallRename('Illuminate\Filesystem\FilesystemAdapter', 'getTimestamp', 'lastModified'),
+        new MethodCallRename('Illuminate\Filesystem\FilesystemAdapter', 'getSize', 'size'),
+        new MethodCallRename('Illuminate\Contracts\Filesystem\Filesystem', 'getMimetype', 'mimeType'),
+        new MethodCallRename('Illuminate\Contracts\Filesystem\Filesystem', 'getTimestamp', 'lastModified'),
+        new MethodCallRename('Illuminate\Contracts\Filesystem\Filesystem', 'getSize', 'size'),
+        new MethodCallRename('Illuminate\Support\Facades\Storage', 'getMimetype', 'mimeType'),
+        new MethodCallRename('Illuminate\Support\Facades\Storage', 'getTimestamp', 'lastModified'),
+        new MethodCallRename('Illuminate\Support\Facades\Storage', 'getSize', 'size'),
     ], 'laravel/framework', '>=9.0')
+    // https://laravel.com/docs/9.x/upgrade#trusted-proxies
+    ->withComposerBasedRule(RenameClassRector::class, [
+        'Fideloper\Proxy\TrustProxies' => 'Illuminate\Http\Middleware\TrustProxies',
+    ], 'laravel/framework', '>=9.0')
+    // https://github.com/laravel/framework/tree/v9.2.0/src/Illuminate/Http/Middleware
+    ->withComposerBasedRule(RenameClassRector::class, [
+        'Fruitcake\Cors\HandleCors' => 'Illuminate\Http\Middleware\HandleCors',
+    ], 'laravel/framework', '>=9.2')
     ->withRules([
         MigrateToSimplifiedAttributeRector::class,
+        PasswordRuleToCurrentPasswordRector::class,
+        PostgresSchemaToSearchPathConfigRector::class,
+        ForwardedAllHeaderToExplicitHeadersRector::class,
         // ---------------------------------------------------------------------------------------------
         // Laravel 10.0 — see https://laravel.com/docs/10.x/upgrade
         // ---------------------------------------------------------------------------------------------
