@@ -104,6 +104,8 @@ jobs:
                         composer-options: --no-scripts
                         setup: |
                             cp .env.example .env
+                            # data providers use UTC, so date tests fail around midnight in another timezone
+                            sed -i 's/^TZ=.*/TZ=UTC/' .env .env.testing
                             php artisan key:generate --quiet
                             php artisan package:discover --quiet
                             php artisan passport:keys --no-interaction
