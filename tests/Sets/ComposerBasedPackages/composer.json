@@ -1,0 +1,9 @@
+{
+    "require": {
+        "barryvdh/laravel-dompdf": "^3.0",
+        "laravel/passport": "^13.0",
+        "maatwebsite/excel": "^4.0",
+        "spatie/laravel-activitylog": "^5.0",
+        "spatie/laravel-permission": "^6.0"
+    }
+}

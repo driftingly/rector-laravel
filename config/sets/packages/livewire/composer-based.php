@@ -44,6 +44,8 @@ return RectorConfig::configure()
         new RenameAttribute('Livewire\Attributes\Rule', 'Livewire\Attributes\Validate'),
     ], 'livewire/livewire', '>=3.0')
     ->withComposerBasedRule(RenameClassRector::class, [
+        'Livewire\ImplicitRouteBinding' => 'Livewire\Drawer\ImplicitRouteBinding',
+        'Livewire\Redirector' => 'Livewire\Features\SupportRedirects\Redirector',
         'Livewire\TemporaryUploadedFile' => 'Livewire\Features\SupportFileUploads\TemporaryUploadedFile',
     ], 'livewire/livewire', '>=3.0')
     // ---------------------------------------------------------------------------------------------

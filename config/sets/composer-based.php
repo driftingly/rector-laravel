@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 use PHPStan\Type\ArrayType;
 use PHPStan\Type\BooleanType;
+use PHPStan\Type\IntegerType;
 use PHPStan\Type\MixedType;
+use PHPStan\Type\NullType;
 use PHPStan\Type\ObjectType;
+use PHPStan\Type\StringType;
+use PHPStan\Type\UnionType;
+use PHPStan\Type\VoidType;
 use Rector\Arguments\NodeAnalyzer\ArgumentAddingScope;
 use Rector\Arguments\Rector\ClassMethod\ArgumentAdderRector;
 use Rector\Arguments\ValueObject\ArgumentAdder;
@@ -34,6 +39,7 @@ use RectorLaravel\Rector\Array_\PostgresSchemaToSearchPathConfigRector;
 use RectorLaravel\Rector\Cast\DatabaseExpressionCastsToMethodCallRector;
 use RectorLaravel\Rector\Class_\AddExtendsAnnotationToModelFactoriesRector;
 use RectorLaravel\Rector\Class_\AddMockConsoleOutputFalseToConsoleTestsRector;
+use RectorLaravel\Rector\Class_\AddOAuthenticatableInterfaceToPassportUserRector;
 use RectorLaravel\Rector\Class_\AliasesPropertyToAliasesAttributeRector;
 use RectorLaravel\Rector\Class_\AppendsPropertyToAppendsAttributeRector;
 use RectorLaravel\Rector\Class_\BackoffPropertyToBackoffAttributeRector;
@@ -80,15 +86,18 @@ use RectorLaravel\Rector\ClassConstFetch\ForwardedAllHeaderToExplicitHeadersRect
 use RectorLaravel\Rector\ClassMethod\AddArgumentDefaultValueRector;
 use RectorLaravel\Rector\ClassMethod\AddParentBootToModelClassMethodRector;
 use RectorLaravel\Rector\ClassMethod\AddParentRegisterToEventServiceProviderRector;
+use RectorLaravel\Rector\ClassMethod\MiddlewareResponseHeaderToHeadersSetRector;
 use RectorLaravel\Rector\ClassMethod\MigrateToSimplifiedAttributeRector;
 use RectorLaravel\Rector\ClassMethod\ScopeNamedClassMethodToScopeAttributedClassMethodRector;
 use RectorLaravel\Rector\Expr\PaginationBootstrap3ViewNameRector;
+use RectorLaravel\Rector\Expression\RemovePassportRoutesRector;
 use RectorLaravel\Rector\FuncCall\DispatchNonShouldQueueToDispatchSyncRector;
 use RectorLaravel\Rector\FuncCall\FuncCallToStaticCallRector;
 use RectorLaravel\Rector\MethodCall\AssertSeeToAssertSeeHtmlRector;
 use RectorLaravel\Rector\MethodCall\ChangeQueryWhereDateValueWithCarbonRector;
 use RectorLaravel\Rector\MethodCall\ContainerBindConcreteWithClosureOnlyRector;
 use RectorLaravel\Rector\MethodCall\DatabaseExpressionToStringToMethodCallRector;
+use RectorLaravel\Rector\MethodCall\LarapexChartAddDataArgumentsOrderRector;
 use RectorLaravel\Rector\MethodCall\PasswordRuleToCurrentPasswordRector;
 use RectorLaravel\Rector\MethodCall\RefactorBlueprintGeometryColumnsRector;
 use RectorLaravel\Rector\MethodCall\ReplaceWithoutJobsEventsAndNotificationsWithFacadeFakeRector;
@@ -587,4 +596,110 @@ return RectorConfig::configure()
         new MethodCallRename('Laravel\Cashier\Payment', 'isCancelled', 'isCanceled'),
         new MethodCallRename('Laravel\Cashier\Subscription', 'cancelled', 'canceled'),
         new MethodCallRename('Laravel\Cashier\Subscription', 'markAsCancelled', 'markAsCanceled'),
-    ], 'laravel/cashier', '>=14.0');
+    ], 'laravel/cashier', '>=14.0')
+    // ---------------------------------------------------------------------------------------------
+    // laravel/passport
+    // ---------------------------------------------------------------------------------------------
+    ->withRules([
+        RemovePassportRoutesRector::class,
+        AddOAuthenticatableInterfaceToPassportUserRector::class,
+        MiddlewareResponseHeaderToHeadersSetRector::class,
+    ])
+    // https://github.com/laravel/passport/blob/13.x/UPGRADE.md#renamed-middlewares
+    ->withComposerBasedRule(RenameClassRector::class, [
+        'Laravel\Passport\Http\Middleware\CheckScopes' => 'Laravel\Passport\Http\Middleware\CheckToken',
+        'Laravel\Passport\Http\Middleware\CheckForAnyScope' => 'Laravel\Passport\Http\Middleware\CheckTokenForAnyScope',
+        'Laravel\Passport\Http\Middleware\CheckClientCredentials' => 'Laravel\Passport\Http\Middleware\CheckToken',
+        'Laravel\Passport\Http\Middleware\CheckClientCredentialsForAnyScope' => 'Laravel\Passport\Http\Middleware\CheckTokenForAnyScope',
+        'Laravel\Passport\Http\Middleware\CheckCredentials' => 'Laravel\Passport\Http\Middleware\ValidateToken',
+    ], 'laravel/passport', '>=13.0')
+    // ---------------------------------------------------------------------------------------------
+    // maatwebsite/excel 4.0
+    // ---------------------------------------------------------------------------------------------
+    ->withComposerBasedRule(AddReturnTypeDeclarationRector::class, [
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\FromArray', 'array', new ArrayType(new MixedType, new MixedType)),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\FromCollection', 'collection', new ObjectType('Illuminate\Support\Enumerable')),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\FromGenerator', 'generator', new ObjectType('Generator')),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\FromIterator', 'iterator', new ObjectType('Iterator')),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\FromView', 'view', new ObjectType('Illuminate\Contracts\View\View')),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\ToArray', 'array', new VoidType),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\ToCollection', 'collection', new VoidType),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\ToModel', 'model', new UnionType([new ObjectType('Illuminate\Database\Eloquent\Model'), new ArrayType(new MixedType, new MixedType), new NullType])),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\SkipsOnError', 'onError', new VoidType),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\SkipsOnFailure', 'onFailure', new VoidType),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\SkipsUnknownSheets', 'onUnknownSheet', new VoidType),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithBatchInserts', 'batchSize', new IntegerType),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithChunkReading', 'chunkSize', new IntegerType),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithColumnFormatting', 'columnFormats', new ArrayType(new MixedType, new MixedType)),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithColumnLimit', 'endColumn', new StringType),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithColumnWidths', 'columnWidths', new ArrayType(new MixedType, new MixedType)),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithCustomChunkSize', 'chunkSize', new IntegerType),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithCustomCsvSettings', 'getCsvSettings', new ArrayType(new MixedType, new MixedType)),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithCustomQuerySize', 'querySize', new IntegerType),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithCustomStartCell', 'startCell', new StringType),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithEvents', 'registerEvents', new ArrayType(new MixedType, new MixedType)),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithHeadings', 'headings', new ArrayType(new MixedType, new MixedType)),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithLimit', 'limit', new IntegerType),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithMappedCells', 'mapping', new ArrayType(new MixedType, new MixedType)),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithMapping', 'map', new ArrayType(new MixedType, new MixedType)),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithMultipleSheets', 'sheets', new ArrayType(new MixedType, new MixedType)),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithProperties', 'properties', new ArrayType(new MixedType, new MixedType)),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithStartRow', 'startRow', new IntegerType),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithStyles', 'styles', new UnionType([new ArrayType(new MixedType, new MixedType), new NullType])),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithTitle', 'title', new StringType),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithUpsertColumns', 'upsertColumns', new ArrayType(new MixedType, new MixedType)),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithUpserts', 'uniqueBy', new UnionType([new StringType, new ArrayType(new MixedType, new MixedType)])),
+        new AddReturnTypeDeclaration('Maatwebsite\Excel\Concerns\WithValidation', 'rules', new ArrayType(new MixedType, new MixedType)),
+    ], 'maatwebsite/excel', '>=4.0')
+    // ---------------------------------------------------------------------------------------------
+    // arielmejiadev/larapex-charts 9.0
+    // ---------------------------------------------------------------------------------------------
+    ->withRules([LarapexChartAddDataArgumentsOrderRector::class])
+    // ---------------------------------------------------------------------------------------------
+    // Renamed classes of other packages
+    // ---------------------------------------------------------------------------------------------
+    // https://github.com/barryvdh/laravel-dompdf/releases/tag/v2.0.0
+    ->withComposerBasedRule(RenameClassRector::class, [
+        'Barryvdh\DomPDF\Facade' => 'Barryvdh\DomPDF\Facade\Pdf',
+    ], 'barryvdh/laravel-dompdf', '>=2.0')
+    // https://github.com/fruitcake/laravel-debugbar/releases/tag/v4.0.0
+    ->withComposerBasedRule(RenameClassRector::class, [
+        'Barryvdh\Debugbar\Facade' => 'Fruitcake\LaravelDebugbar\Facades\Debugbar',
+        'Barryvdh\Debugbar\Facades\Debugbar' => 'Fruitcake\LaravelDebugbar\Facades\Debugbar',
+        'Barryvdh\Debugbar\LaravelDebugbar' => 'Fruitcake\LaravelDebugbar\LaravelDebugbar',
+        'Barryvdh\Debugbar\Middleware\DebugbarEnabled' => 'Fruitcake\LaravelDebugbar\Middleware\DebugbarEnabled',
+        'Barryvdh\Debugbar\ServiceProvider' => 'Fruitcake\LaravelDebugbar\ServiceProvider',
+    ], 'fruitcake/laravel-debugbar', '>=4.0')
+    // https://image.intervention.io/v3/getting-started/upgrade
+    ->withComposerBasedRule(RenameClassRector::class, [
+        'Intervention\Image\Facades\Image' => 'Intervention\Image\Laravel\Facades\Image',
+        'Intervention\Image\ImageServiceProvider' => 'Intervention\Image\Laravel\ServiceProvider',
+    ], 'intervention/image-laravel', '>=1.0')
+    // https://github.com/spatie/laravel-permission/blob/main/docs/upgrading.md
+    ->withComposerBasedRule(RenameClassRector::class, [
+        'Spatie\Permission\Middlewares\PermissionMiddleware' => 'Spatie\Permission\Middleware\PermissionMiddleware',
+        'Spatie\Permission\Middlewares\RoleMiddleware' => 'Spatie\Permission\Middleware\RoleMiddleware',
+        'Spatie\Permission\Middlewares\RoleOrPermissionMiddleware' => 'Spatie\Permission\Middleware\RoleOrPermissionMiddleware',
+    ], 'spatie/laravel-permission', '>=6.0')
+    // https://github.com/spatie/laravel-responsecache/releases/tag/8.0.0
+    ->withComposerBasedRule(RenameClassRector::class, [
+        'Spatie\ResponseCache\Serializers\DefaultSerializer' => 'Spatie\ResponseCache\Serializers\JsonSerializer',
+    ], 'spatie/laravel-responsecache', '>=8.0')
+    // https://github.com/spatie/laravel-activitylog/blob/main/UPGRADING.md#namespace-changes
+    ->withComposerBasedRule(RenameClassRector::class, [
+        'Spatie\Activitylog\ActivityLogger' => 'Spatie\Activitylog\Support\ActivityLogger',
+        'Spatie\Activitylog\ActivityLogStatus' => 'Spatie\Activitylog\Support\ActivityLogStatus',
+        'Spatie\Activitylog\CauserResolver' => 'Spatie\Activitylog\Support\CauserResolver',
+        'Spatie\Activitylog\LogOptions' => 'Spatie\Activitylog\Support\LogOptions',
+        'Spatie\Activitylog\PendingActivityLog' => 'Spatie\Activitylog\Support\PendingActivityLog',
+        'Spatie\Activitylog\CleanActivitylogCommand' => 'Spatie\Activitylog\Commands\CleanActivitylogCommand',
+        'Spatie\Activitylog\Traits\CausesActivity' => 'Spatie\Activitylog\Models\Concerns\CausesActivity',
+        'Spatie\Activitylog\Traits\LogsActivity' => 'Spatie\Activitylog\Models\Concerns\LogsActivity',
+    ], 'spatie/laravel-activitylog', '>=5.0')
+    ->withComposerBasedRule(RenameMethodRector::class, [
+        new MethodCallRename('Spatie\Activitylog\Models\Activity', 'getExtraProperty', 'getProperty'),
+        new MethodCallRename('Spatie\Activitylog\Support\LogOptions', 'dontSubmitEmptyLogs', 'dontLogEmptyChanges'),
+        new MethodCallRename('Spatie\Activitylog\Support\LogOptions', 'submitEmptyLogs', 'logEmptyChanges'),
+        new MethodCallRename('Spatie\Activitylog\LogOptions', 'dontSubmitEmptyLogs', 'dontLogEmptyChanges'),
+        new MethodCallRename('Spatie\Activitylog\LogOptions', 'submitEmptyLogs', 'logEmptyChanges'),
+    ], 'spatie/laravel-activitylog', '>=5.0');
