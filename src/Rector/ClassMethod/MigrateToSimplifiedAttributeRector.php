@@ -353,7 +353,11 @@ CODE_SAMPLE
      */
     private function hasMultipleParams(?ClassMethod $classMethod): bool
     {
-        return $classMethod instanceof ClassMethod && count($classMethod->params) > 1;
+        if (! $classMethod instanceof ClassMethod || $classMethod->params === []) {
+            return false;
+        }
+
+        return count($classMethod->params) > 1 || $classMethod->params[0]->variadic;
     }
 
     /**

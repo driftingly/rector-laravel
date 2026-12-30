@@ -45,4 +45,9 @@ class SkipMethodsWithMultipleParameters extends Model
     {
         $this->attributes['title'] = $value;
     }
+
+    public function getTagsAttribute(...$values)
+    {
+        return implode(',', $values);
+    }
 }
