@@ -10,7 +10,7 @@ $configurable = false;
 $ruleName = '';
 
 // Parse options
-foreach ($argv as $i => $arg) {
+foreach ($argv ?? [] as $i => $arg) {
     if ($i === 0) {
         continue;
     } // Skip script name

@@ -60,21 +60,17 @@ CODE_SAMPLE
         }
 
         /** @var FuncCall|null $functionCall */
-        $functionCall = array_values(
-            array_filter([$node->left, $node->right], fn (Expr $node): bool => $node instanceof FuncCall && $this->isName(
-                $node,
-                'substr'
-            ))
-        )[0] ?? null;
+        $functionCall = array_first(array_filter([$node->left, $node->right], fn (Expr $node): bool => $node instanceof FuncCall && $this->isName(
+            $node,
+            'substr'
+        ))) ?? null;
 
         if (! $functionCall instanceof FuncCall) {
             return null;
         }
 
         /** @var Expr $otherNode */
-        $otherNode = array_values(
-            array_filter([$node->left, $node->right], static fn (Expr $node): bool => $node !== $functionCall)
-        )[0] ?? null;
+        $otherNode = array_first(array_filter([$node->left, $node->right], static fn (Expr $node): bool => $node !== $functionCall)) ?? null;
 
         // get the function call second argument value
         if (count($functionCall->getArgs()) < 2) {
