@@ -9,8 +9,11 @@ require __DIR__ . '/../vendor/autoload.php';
 $configurable = false;
 $ruleName = '';
 
+/** @var list<string> $arguments */
+$arguments = $_SERVER['argv'];
+
 // Parse options
-foreach ($argv as $i => $arg) {
+foreach ($arguments as $i => $arg) {
     if ($i === 0) {
         continue;
     } // Skip script name

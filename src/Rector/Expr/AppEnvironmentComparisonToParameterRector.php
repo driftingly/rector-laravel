@@ -111,16 +111,10 @@ CODE_SAMPLE
     /** @return array{0: MethodCall|StaticCall|null, 1: Expr|null} */
     private function handleBinaryOp(BinaryOp $binaryOp): array
     {
-        $methodCall = array_values(
-            array_filter(
-                [$binaryOp->left, $binaryOp->right],
-                $this->validMethodCall(...),
-            )
-        )[0] ?? null;
+        $operands = [$binaryOp->left, $binaryOp->right];
 
-        $otherNode = array_values(
-            array_filter([$binaryOp->left, $binaryOp->right], static fn (Expr $node): bool => $node !== $methodCall)
-        )[0] ?? null;
+        $methodCall = array_find($operands, $this->validMethodCall(...));
+        $otherNode = array_find($operands, static fn (Expr $node): bool => $node !== $methodCall);
 
         return [$methodCall, $otherNode];
     }
