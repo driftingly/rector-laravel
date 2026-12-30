@@ -6,6 +6,7 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrayDimFetch;
+use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
 use PhpParser\Node\Expr\BinaryOp\NotIdentical;
 use PhpParser\Node\Expr\Isset_;
 use PhpParser\Node\Expr\StaticCall;
@@ -41,6 +42,7 @@ $_REQUEST;
 isset($_GET['value']);
 isset($_POST['value']);
 isset($_REQUEST['value']);
+isset($_POST['first'], $_POST['second']);
 CODE_SAMPLE,
                     <<<'CODE_SAMPLE'
 \Illuminate\Support\Facades\Request::query('value');
@@ -52,6 +54,7 @@ CODE_SAMPLE,
 \Illuminate\Support\Facades\Request::query('value') !== null;
 \Illuminate\Support\Facades\Request::post('value') !== null;
 \Illuminate\Support\Facades\Request::exists('value');
+\Illuminate\Support\Facades\Request::post('first') !== null && \Illuminate\Support\Facades\Request::post('second') !== null;
 CODE_SAMPLE
                 ),
             ]
@@ -66,7 +69,7 @@ CODE_SAMPLE
     /**
      * @param  ArrayDimFetch|Variable|Isset_  $node
      */
-    public function refactor(Node $node): StaticCall|NotIdentical|null
+    public function refactor(Node $node): StaticCall|NotIdentical|BooleanAnd|null
     {
         // skip direct assignment targets: $_POST = $data, $_POST['key'] = $value
         if ($node->getAttribute(AttributeKey::IS_BEING_ASSIGNED) === true) {
@@ -162,14 +165,26 @@ CODE_SAMPLE
         };
     }
 
-    private function processIsset(Isset_ $isset): StaticCall|NotIdentical|null
+    private function processIsset(Isset_ $isset): StaticCall|NotIdentical|BooleanAnd|null
     {
-        if (count($isset->vars) !== 1) {
-            return null;
+        $condition = null;
+
+        foreach ($isset->vars as $var) {
+            $issetVar = $this->processIssetVar($var);
+
+            // keep the whole isset(), any other value would be lost
+            if ($issetVar === null) {
+                return null;
+            }
+
+            $condition = $condition === null ? $issetVar : new BooleanAnd($condition, $issetVar);
         }
 
-        $var = $isset->vars[0];
+        return $condition;
+    }
 
+    private function processIssetVar(Expr $var): StaticCall|NotIdentical|null
+    {
         if (! $var instanceof ArrayDimFetch) {
             return null;
         }
@@ -189,7 +204,7 @@ CODE_SAMPLE
 
         $replaceValue = $this->findAllKeys($var);
         if (! $replaceValue instanceof ReplaceRequestKeyAndMethodValue) {
-            return $replaceValue;
+            return null;
         }
 
         $args = [new Arg(new String_($replaceValue->getKey()))];

@@ -13,6 +13,7 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Unset_;
+use Rector\DeadCode\SideEffect\SideEffectNodeDetector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 use RectorLaravel\AbstractRector;
@@ -24,6 +25,10 @@ use RectorLaravel\Tests\Rector\ArrayDimFetch\SessionVariableToSessionFacadeRecto
  */
 final class SessionVariableToSessionFacadeRector extends AbstractRector
 {
+    public function __construct(
+        private readonly SideEffectNodeDetector $sideEffectNodeDetector,
+    ) {}
+
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
@@ -38,7 +43,9 @@ session_unset();
 session_destroy();
 session_start();
 unset($_SESSION['key']);
-isset($_SESSION['key'])
+isset($_SESSION['key']);
+unset($_SESSION['first'], $_SESSION['second']);
+isset($_SESSION['first'], $_SESSION['second']);
 CODE_SAMPLE,
                 <<<'CODE_SAMPLE'
 \Illuminate\Support\Facades\Session::get('key');
@@ -50,6 +57,8 @@ CODE_SAMPLE,
 \Illuminate\Support\Facades\Session::start();
 \Illuminate\Support\Facades\Session::forget('key');
 \Illuminate\Support\Facades\Session::has('key');
+\Illuminate\Support\Facades\Session::forget(['first', 'second']);
+\Illuminate\Support\Facades\Session::has(['first', 'second']);
 CODE_SAMPLE
             )]
         );
@@ -172,6 +181,13 @@ CODE_SAMPLE
 
     private function processIsset(Isset_ $isset): ?StaticCall
     {
+        // isset() stops at the first missing value, but an array evaluates all its keys
+        foreach (array_slice($isset->vars, 1) as $var) {
+            if ($this->sideEffectNodeDetector->detect($var)) {
+                return null;
+            }
+        }
+
         return $this->createSessionCallWithKeys('has', $isset->vars);
     }
 
