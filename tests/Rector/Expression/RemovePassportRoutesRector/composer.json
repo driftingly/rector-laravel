@@ -1,0 +1,5 @@
+{
+    "require": {
+        "laravel/passport": "^11.0"
+    }
+}
