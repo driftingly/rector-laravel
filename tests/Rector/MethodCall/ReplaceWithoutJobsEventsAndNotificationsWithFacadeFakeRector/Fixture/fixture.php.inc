@@ -23,14 +23,17 @@ class SomeTest extends TestCase
 namespace RectorLaravel\Tests\Rector\MethodCall\ReplaceWithoutJobsEventsAndNotificationsWithFacadeFakeRector\Fixture;
 
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 
 class SomeTest extends TestCase
 {
     public function testSomething()
     {
-        \Illuminate\Support\Facades\Bus::fake();
-        \Illuminate\Support\Facades\Event::fake();
-        \Illuminate\Support\Facades\Notification::fake();
+        Bus::fake();
+        Event::fake();
+        Notification::fake();
 
         $this->get('/');
     }

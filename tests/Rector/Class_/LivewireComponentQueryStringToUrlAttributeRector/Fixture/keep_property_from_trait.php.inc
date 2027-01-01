@@ -28,6 +28,7 @@ class KeepInheritedProperty extends Component
 
 namespace RectorLaravel\Tests\Rector\Class_\LivewireComponentQueryStringToUrlAttributeRector\Fixture;
 
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 trait WithSearch
@@ -39,7 +40,7 @@ class KeepInheritedProperty extends Component
 {
     use WithSearch;
 
-    #[\Livewire\Attributes\Url(history: true)]
+    #[Url(history: true)]
     public string $sort = '';
 
     protected $queryString = [

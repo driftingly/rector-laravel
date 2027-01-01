@@ -26,11 +26,12 @@ class SomeProcessor implements ProcessorInterface
 namespace RectorLaravel\Tests\Sets\Laravel100\Fixture;
 
 use Illuminate\Database\Schema\Blueprint;
+use Monolog\LogRecord;
 use Monolog\Processor\ProcessorInterface;
 
 class SomeProcessor implements ProcessorInterface
 {
-    public function __invoke(\Monolog\LogRecord $record): \Monolog\LogRecord
+    public function __invoke(LogRecord $record): LogRecord
     {
         return $record;
     }

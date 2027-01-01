@@ -17,9 +17,10 @@ class User extends Model
 namespace RectorLaravel\Tests\Rector\Class_\AddOAuthenticatableInterfaceToPassportUserRector\Fixture;
 
 use Illuminate\Database\Eloquent\Model;
+use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 
-class User extends Model implements \Laravel\Passport\Contracts\OAuthenticatable
+class User extends Model implements OAuthenticatable
 {
     use HasApiTokens;
 }

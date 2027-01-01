@@ -14,9 +14,10 @@ FooModel::whereHas('posts', function ($query) {
 
 namespace RectorLaravel\Tests\Rector\MethodCall\EloquentWhereRelationTypeHintingParameterRector\Fixture;
 
+use Illuminate\Contracts\Database\Eloquent\Builder;
 use RectorLaravel\Tests\Rector\MethodCall\EloquentWhereRelationTypeHintingParameterRector\Source\FooModel;
 
-FooModel::whereHas('posts', function (\Illuminate\Contracts\Database\Eloquent\Builder $query) {
+FooModel::whereHas('posts', function (Builder $query) {
     $query->where('is_published', true);
 });
 

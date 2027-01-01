@@ -21,6 +21,7 @@ class SelfDispatchedJob implements ShouldQueue
 
 namespace RectorLaravel\Tests\Rector\FuncCall\DispatchNowToDispatchSyncRector\Fixture;
 
+use Illuminate\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 
@@ -30,7 +31,7 @@ class SelfDispatchedJob implements ShouldQueue
 
     public static function run()
     {
-        return app(\Illuminate\Bus\Dispatcher::class)->dispatchNow(new static('value'));
+        return app(Dispatcher::class)->dispatchNow(new static('value'));
     }
 }
 

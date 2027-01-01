@@ -15,9 +15,10 @@ class SendEmails extends Command
 
 namespace RectorLaravel\Tests\Rector\Class_\AliasesPropertyToAliasesAttributeRector\Fixture;
 
+use Illuminate\Console\Attributes\Aliases;
 use Illuminate\Console\Command;
 
-#[\Illuminate\Console\Attributes\Aliases(['email:send'])]
+#[Aliases(['email:send'])]
 class SendEmails extends Command
 {
 }

@@ -23,6 +23,7 @@ class DoesNotDoubleApplyAttributes extends Component
 
 namespace RectorLaravel\Tests\Rector\Class_\LivewireComponentQueryStringToUrlAttributeRector\Fixture;
 
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 class DoesNotDoubleApplyAttributes extends Component
@@ -30,7 +31,7 @@ class DoesNotDoubleApplyAttributes extends Component
     #[\Livewire\Attributes\Url]
     public string $something = '';
 
-    #[\Livewire\Attributes\Url(history: true)]
+    #[Url(history: true)]
     public string $another = '';
 }
 

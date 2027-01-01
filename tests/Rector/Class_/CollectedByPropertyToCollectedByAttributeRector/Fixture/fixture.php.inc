@@ -25,12 +25,13 @@ class User extends Model
 
 namespace RectorLaravel\Tests\Rector\Class_\CollectedByPropertyToCollectedByAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\CollectedBy;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 class UserCollection extends \Illuminate\Database\Eloquent\Collection {}
 
-#[\Illuminate\Database\Eloquent\Attributes\CollectedBy(UserCollection::class)]
+#[CollectedBy(UserCollection::class)]
 class User extends Model
 {
 }

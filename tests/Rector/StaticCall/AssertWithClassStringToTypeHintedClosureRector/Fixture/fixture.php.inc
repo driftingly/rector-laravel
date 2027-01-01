@@ -31,14 +31,14 @@ namespace RectorLaravel\Tests\Rector\StaticCall\AssertWithClassStringToTypeHinte
 
 use RectorLaravel\Tests\Rector\StaticCall\AssertWithClassStringToTypeHintedClosureRector\Source\SomeClass;
 
-\Illuminate\Support\Facades\Bus::assertDispatched(function (\RectorLaravel\Tests\Rector\StaticCall\AssertWithClassStringToTypeHintedClosureRector\Source\SomeClass $job) {
+\Illuminate\Support\Facades\Bus::assertDispatched(function (SomeClass $job) {
     return true;
 });
 
-\Illuminate\Support\Facades\Bus::assertDispatched(function (\RectorLaravel\Tests\Rector\StaticCall\AssertWithClassStringToTypeHintedClosureRector\Source\SomeClass $job) {
+\Illuminate\Support\Facades\Bus::assertDispatched(function (SomeClass $job) {
     return true;
 });
 
-\Illuminate\Support\Facades\Bus::assertDispatched(fn (\RectorLaravel\Tests\Rector\StaticCall\AssertWithClassStringToTypeHintedClosureRector\Source\SomeClass $job) => true);
+\Illuminate\Support\Facades\Bus::assertDispatched(fn (SomeClass $job) => true);
 
 ?>

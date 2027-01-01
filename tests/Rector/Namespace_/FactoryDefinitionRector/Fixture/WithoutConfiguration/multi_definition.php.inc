@@ -30,9 +30,10 @@ namespace RectorLaravel\Tests\Rector\Namespace_\FactoryDefinitionRector\Fixture\
 
 use App\User;
 use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
-class UserFactory extends \Illuminate\Database\Eloquent\Factories\Factory
+class UserFactory extends Factory
 {
     protected $model = User::class;
     public function definition()
@@ -47,7 +48,7 @@ class UserFactory extends \Illuminate\Database\Eloquent\Factories\Factory
     }
 }
 
-class AccountFactory extends \Illuminate\Database\Eloquent\Factories\Factory
+class AccountFactory extends Factory
 {
     protected $model = Account::class;
     public function definition()

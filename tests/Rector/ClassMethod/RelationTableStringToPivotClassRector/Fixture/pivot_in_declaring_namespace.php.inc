@@ -26,7 +26,7 @@ class Article extends Model
 {
     public function labels()
     {
-        return $this->belongsToMany(Label::class, \RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClassRector\Source\ArticleLabel::class);
+        return $this->belongsToMany(Label::class, ArticleLabel::class);
     }
 }
 

@@ -26,12 +26,13 @@ namespace RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClass
 
 use Illuminate\Database\Eloquent\Model;
 use RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClassRector\Source\Tag;
+use RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClassRector\Source\Taggable;
 
 trait HasTags
 {
     public function tags()
     {
-        return $this->morphToMany(Tag::class, 'taggable', \RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClassRector\Source\Taggable::class);
+        return $this->morphToMany(Tag::class, 'taggable', Taggable::class);
     }
 }
 

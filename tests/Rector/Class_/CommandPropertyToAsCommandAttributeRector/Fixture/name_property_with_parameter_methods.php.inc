@@ -23,8 +23,9 @@ class NamePropertyWithParameterMethods extends Command
 namespace RectorLaravel\Tests\Rector\Class_\CommandPropertyToAsCommandAttributeRector\Fixture;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
 
-#[\Symfony\Component\Console\Attribute\AsCommand(name: 'mail:send', description: 'Send the queued emails')]
+#[AsCommand(name: 'mail:send', description: 'Send the queued emails')]
 class NamePropertyWithParameterMethods extends Command
 {
     protected function getArguments(): array

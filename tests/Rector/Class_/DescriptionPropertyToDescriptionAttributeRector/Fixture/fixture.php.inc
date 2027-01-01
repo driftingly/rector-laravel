@@ -15,9 +15,10 @@ class SendEmails extends Command
 
 namespace RectorLaravel\Tests\Rector\Class_\DescriptionPropertyToDescriptionAttributeRector\Fixture;
 
+use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Command;
 
-#[\Illuminate\Console\Attributes\Description('Send marketing emails to users')]
+#[Description('Send marketing emails to users')]
 class SendEmails extends Command
 {
 }

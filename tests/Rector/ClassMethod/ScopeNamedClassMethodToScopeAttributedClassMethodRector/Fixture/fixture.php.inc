@@ -18,11 +18,12 @@ class SomeClass extends Model
 
 namespace RectorLaravel\Tests\Rector\ScopeNamedClassMethodToScopeAttributedClassMethodRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Model;
 
 class SomeClass extends Model
 {
-    #[\Illuminate\Database\Eloquent\Attributes\Scope]
+    #[Scope]
     protected function someMethod($query)
     {
 

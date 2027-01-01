@@ -17,9 +17,10 @@ class User extends Model
 
 namespace RectorLaravel\Tests\Rector\Class_\AppendsPropertyToAppendsAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Model;
 
-#[\Illuminate\Database\Eloquent\Attributes\Appends([
+#[Appends([
     'full_name',
 ])]
 class User extends Model

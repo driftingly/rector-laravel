@@ -19,12 +19,13 @@ class WithAdaptation extends Model
 namespace RectorLaravel\Tests\Rector\Class_\HasUuidsToHasVersion4UuidsRector\Fixture;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Concerns\HasVersion4Uuids;
 use Illuminate\Database\Eloquent\Model;
 
 class WithAdaptation extends Model
 {
-    use \Illuminate\Database\Eloquent\Concerns\HasVersion4Uuids {
-        \Illuminate\Database\Eloquent\Concerns\HasVersion4Uuids::newUniqueId as createUuid;
+    use HasVersion4Uuids {
+        HasVersion4Uuids::newUniqueId as createUuid;
     }
 }
 

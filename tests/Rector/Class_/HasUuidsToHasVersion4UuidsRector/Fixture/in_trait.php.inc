@@ -16,10 +16,11 @@ trait InTrait
 namespace RectorLaravel\Tests\Rector\Class_\HasUuidsToHasVersion4UuidsRector\Fixture;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Concerns\HasVersion4Uuids;
 
 trait InTrait
 {
-    use \Illuminate\Database\Eloquent\Concerns\HasVersion4Uuids;
+    use HasVersion4Uuids;
 }
 
 ?>

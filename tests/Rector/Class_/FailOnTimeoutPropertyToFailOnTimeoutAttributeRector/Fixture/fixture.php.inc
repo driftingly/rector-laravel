@@ -16,8 +16,9 @@ final class SomeJob implements ShouldQueue
 namespace RectorLaravel\Tests\Rector\Class_\FailOnTimeoutPropertyToFailOnTimeoutAttributeRector\Fixture;
 
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\FailOnTimeout;
 
-#[\Illuminate\Queue\Attributes\FailOnTimeout(true)]
+#[FailOnTimeout(true)]
 final class SomeJob implements ShouldQueue
 {
 }

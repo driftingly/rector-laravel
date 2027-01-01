@@ -21,12 +21,13 @@ class ParentHasAttributeWithMethod extends BaseModelWithBuilderAttribute
 
 namespace RectorLaravel\Tests\Rector\Class_\NewEloquentBuilderMethodToUseEloquentBuilderAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Builder;
 use RectorLaravel\Tests\Rector\Class_\NewEloquentBuilderMethodToUseEloquentBuilderAttributeRector\Source\BaseModelWithBuilderAttribute;
 
 class ParentHasAttributeBuilder extends Builder {}
 
-#[\Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder(ParentHasAttributeBuilder::class)]
+#[UseEloquentBuilder(ParentHasAttributeBuilder::class)]
 class ParentHasAttributeWithMethod extends BaseModelWithBuilderAttribute
 {
 }

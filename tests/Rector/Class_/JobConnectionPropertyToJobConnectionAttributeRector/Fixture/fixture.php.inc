@@ -16,8 +16,9 @@ final class SomeJob implements ShouldQueue
 namespace RectorLaravel\Tests\Rector\Class_\JobConnectionPropertyToJobConnectionAttributeRector\Fixture;
 
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
 
-#[\Illuminate\Queue\Attributes\Connection('redis')]
+#[Connection('redis')]
 final class SomeJob implements ShouldQueue
 {
 }

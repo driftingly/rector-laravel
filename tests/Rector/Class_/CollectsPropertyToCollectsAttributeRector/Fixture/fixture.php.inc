@@ -15,9 +15,10 @@ class UserCollection extends JsonResource
 
 namespace RectorLaravel\Tests\Rector\Class_\CollectsPropertyToCollectsAttributeRector\Fixture;
 
+use Illuminate\Http\Resources\Attributes\Collects;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-#[\Illuminate\Http\Resources\Attributes\Collects(\RectorLaravel\Tests\Rector\Class_\CollectsPropertyToCollectsAttributeRector\Fixture\UserResource::class)]
+#[Collects(\RectorLaravel\Tests\Rector\Class_\CollectsPropertyToCollectsAttributeRector\Fixture\UserResource::class)]
 class UserCollection extends JsonResource
 {
 }

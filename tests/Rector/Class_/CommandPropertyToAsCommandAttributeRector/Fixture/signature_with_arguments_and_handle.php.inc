@@ -22,8 +22,11 @@ class SignatureWithArgumentsAndHandle extends Command
 namespace RectorLaravel\Tests\Rector\Class_\CommandPropertyToAsCommandAttributeRector\Fixture;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputOption;
 
-#[\Symfony\Component\Console\Attribute\AsCommand(name: 'mail:send', description: 'Send the queued emails')]
+#[AsCommand(name: 'mail:send', description: 'Send the queued emails')]
 class SignatureWithArgumentsAndHandle extends Command
 {
     public function handle(): void
@@ -32,13 +35,13 @@ class SignatureWithArgumentsAndHandle extends Command
     protected function getArguments(): array
     {
         return [
-            new \Symfony\Component\Console\Input\InputArgument('user', \Symfony\Component\Console\Input\InputArgument::REQUIRED),
+            new InputArgument('user', InputArgument::REQUIRED),
         ];
     }
     protected function getOptions(): array
     {
         return [
-            new \Symfony\Component\Console\Input\InputOption('queue', null, \Symfony\Component\Console\Input\InputOption::VALUE_NONE),
+            new InputOption('queue', null, InputOption::VALUE_NONE),
         ];
     }
 }

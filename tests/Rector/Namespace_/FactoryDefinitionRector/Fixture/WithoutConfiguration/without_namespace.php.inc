@@ -14,8 +14,8 @@ $factory->define(RectorLaravel\Tests\Rector\Namespace_\FactoryDefinitionRector\S
 <?php
 
 use App;
-
-class ModelFactory extends \Illuminate\Database\Eloquent\Factories\Factory
+use Illuminate\Database\Eloquent\Factories\Factory;
+class ModelFactory extends Factory
 {
     protected $model = RectorLaravel\Tests\Rector\Namespace_\FactoryDefinitionRector\Source\Model::class;
     public function definition()

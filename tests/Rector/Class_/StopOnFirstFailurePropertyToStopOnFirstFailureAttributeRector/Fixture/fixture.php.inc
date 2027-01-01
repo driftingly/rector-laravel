@@ -15,9 +15,10 @@ class StorePostRequest extends FormRequest
 
 namespace RectorLaravel\Tests\Rector\Class_\StopOnFirstFailurePropertyToStopOnFirstFailureAttributeRector\Fixture;
 
+use Illuminate\Foundation\Http\Attributes\StopOnFirstFailure;
 use Illuminate\Foundation\Http\FormRequest;
 
-#[\Illuminate\Foundation\Http\Attributes\StopOnFirstFailure]
+#[StopOnFirstFailure]
 class StorePostRequest extends FormRequest
 {
 }

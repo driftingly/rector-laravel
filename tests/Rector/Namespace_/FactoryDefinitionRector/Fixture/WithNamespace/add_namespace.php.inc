@@ -27,17 +27,19 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 use RectorLaravel\Tests\Rector\Namespace_\FactoryDefinitionRector\Source\Model;
-class ModelFactory extends \Illuminate\Database\Eloquent\Factories\Factory
+class ModelFactory extends Factory
 {
-    protected $model = \RectorLaravel\Tests\Rector\Namespace_\FactoryDefinitionRector\Source\Model::class;
+    protected $model = Model::class;
     public function definition()
     {
         return [
             'name' => $this->faker->name,
             'verified_at' => now(),
             'is_admin' => false,
-            'slug' => \Illuminate\Support\Str::random(10),
+            'slug' => Str::random(10),
         ];
     }
     public function configure()

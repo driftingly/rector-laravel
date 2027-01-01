@@ -16,8 +16,9 @@ final class SomeJob implements ShouldQueue
 namespace RectorLaravel\Tests\Rector\Class_\MaxExceptionsPropertyToMaxExceptionsAttributeRector\Fixture;
 
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\MaxExceptions;
 
-#[\Illuminate\Queue\Attributes\MaxExceptions(3)]
+#[MaxExceptions(3)]
 final class SomeJob implements ShouldQueue
 {
 }

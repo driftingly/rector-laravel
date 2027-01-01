@@ -28,8 +28,8 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 class User extends Model
 {
     /**
-     * @param \Illuminate\Database\Eloquent\Builder<static> $query
-     * @return \Illuminate\Database\Eloquent\Builder<static>
+     * @param Builder<static> $query
+     * @return Builder<static>
      */
     #[Scope]
     public function popular(Builder $query): Builder

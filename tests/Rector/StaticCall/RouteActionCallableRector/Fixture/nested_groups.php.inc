@@ -19,10 +19,11 @@ Route::group(['namespace' => 'SomeNamespace'], function () {
 namespace RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Fixture;
 
 use Illuminate\Support\Facades\Route;
+use RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeNamespace\SomeOtherNamespace\SomeController;
 
 Route::group(['namespace' => 'SomeNamespace'], function () {
     Route::group(['namespace' => 'SomeOtherNamespace'], function () {
-        Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeNamespace\SomeOtherNamespace\SomeController::class, 'index']);
+        Route::get('/users', [SomeController::class, 'index']);
     });
 
     Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeNamespace\SomeController::class, 'index']);

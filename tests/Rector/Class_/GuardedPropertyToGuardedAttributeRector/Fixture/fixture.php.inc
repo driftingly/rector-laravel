@@ -17,9 +17,10 @@ class User extends Model
 
 namespace RectorLaravel\Tests\Rector\Class_\GuardedPropertyToGuardedAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Model;
 
-#[\Illuminate\Database\Eloquent\Attributes\Guarded([
+#[Guarded([
     'is_admin',
 ])]
 class User extends Model

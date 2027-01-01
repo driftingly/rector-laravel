@@ -41,6 +41,7 @@ class DropStaleDocTags extends Model
 
 namespace RectorLaravel\Tests\Rector\ClassMethod\MigrateToSimplifiedAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class DropStaleDocTags extends Model
@@ -48,9 +49,9 @@ class DropStaleDocTags extends Model
     /**
      * Get the option labels.
      */
-    protected function optionLabels(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function optionLabels(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function (): array {
+        return Attribute::make(get: function (): array {
             return array_values(array_map('strval', (array) $this->getAttributeValue('options')));
         });
     }
@@ -58,16 +59,16 @@ class DropStaleDocTags extends Model
     /**
      * Set the first name.
      */
-    protected function firstName(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function firstName(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(set: function ($value) {
+        return Attribute::make(set: function ($value) {
             return ['first_name' => strtolower($value)];
         });
     }
 
-    protected function lastName(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function lastName(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function (): string {
+        return Attribute::make(get: function (): string {
             return 'last';
         });
     }

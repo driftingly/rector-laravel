@@ -33,7 +33,7 @@ class User extends Model
 {
     /**
      * This is a dummy comment about this method.
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\RectorLaravel\Tests\Rector\ClassMethod\AddGenericReturnTypeToRelationsRector\Fixture\NewGenerics\Account, $this>
+     * @return HasMany<Account, $this>
      */
     public function accounts(): HasMany
     {

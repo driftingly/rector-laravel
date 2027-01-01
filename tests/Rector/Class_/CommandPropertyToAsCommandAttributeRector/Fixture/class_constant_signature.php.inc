@@ -18,8 +18,10 @@ class ClassConstantSignature extends Command
 namespace RectorLaravel\Tests\Rector\Class_\CommandPropertyToAsCommandAttributeRector\Fixture;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Input\InputArgument;
 
-#[\Symfony\Component\Console\Attribute\AsCommand(name: 'mail:send')]
+#[AsCommand(name: 'mail:send')]
 class ClassConstantSignature extends Command
 {
     private const PREFIX = 'mail';
@@ -27,7 +29,7 @@ class ClassConstantSignature extends Command
     protected function getArguments(): array
     {
         return [
-            new \Symfony\Component\Console\Input\InputArgument('user', \Symfony\Component\Console\Input\InputArgument::REQUIRED),
+            new InputArgument('user', InputArgument::REQUIRED),
         ];
     }
 }

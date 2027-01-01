@@ -33,7 +33,7 @@ trait HasComments
 {
     public function comments()
     {
-        return $this->belongsToMany(Comment::class, \RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClassRector\Source\CommentUser::class)->using(CommentUser::class);
+        return $this->belongsToMany(Comment::class, CommentUser::class)->using(CommentUser::class);
     }
 }
 

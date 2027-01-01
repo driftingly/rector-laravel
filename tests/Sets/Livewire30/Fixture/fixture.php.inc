@@ -20,14 +20,16 @@ class FixtureComponent extends Component
 
 namespace RectorLaravel\Tests\Sets\Livewire30;
 
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Validate;
 use Livewire\Component;
 
 class FixtureComponent extends Component
 {
-    #[\Livewire\Attributes\Validate]
+    #[Validate]
     public $email;
 
-    #[\Livewire\Attributes\Computed]
+    #[Computed]
     public function fooBar()
     {
     }

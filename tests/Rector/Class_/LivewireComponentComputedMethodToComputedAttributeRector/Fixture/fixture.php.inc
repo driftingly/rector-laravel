@@ -23,17 +23,18 @@ class MyComponent extends Component
 
 namespace RectorLaravel\Tests\Rector\Class_\LivewireComponentComputedMethodToComputedAttributeRector\Fixture;
 
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 class MyComponent extends Component
 {
-    #[\Livewire\Attributes\Computed]
+    #[Computed]
     public function fooBar()
     {
 
     }
 
-    #[\Livewire\Attributes\Computed]
+    #[Computed]
     public function barFoo()
     {
 

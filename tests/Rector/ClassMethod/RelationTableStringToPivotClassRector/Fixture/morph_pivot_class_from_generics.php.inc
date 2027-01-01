@@ -36,7 +36,7 @@ class MorphGenericsPivotClass extends Model
      */
     public function tags(): MorphToMany
     {
-        return $this->morphToMany(Tag::class, 'taggable', \RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClassRector\Source\TaggedItem::class);
+        return $this->morphToMany(Tag::class, 'taggable', TaggedItem::class);
     }
 }
 

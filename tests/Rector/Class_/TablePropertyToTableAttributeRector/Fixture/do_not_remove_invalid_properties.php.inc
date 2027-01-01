@@ -16,9 +16,10 @@ class DoNotRemoveInvalidProperties extends Model
 
 namespace RectorLaravel\Tests\Rector\Class_\TablePropertyToTableAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
-#[\Illuminate\Database\Eloquent\Attributes\Table(name: 'users')]
+#[Table(name: 'users')]
 class DoNotRemoveInvalidProperties extends Model
 {
     public $primaryKey = 'user_id';

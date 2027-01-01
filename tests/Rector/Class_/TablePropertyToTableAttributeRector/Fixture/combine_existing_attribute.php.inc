@@ -16,9 +16,10 @@ class CombineExistingAttribute extends Model
 
 namespace RectorLaravel\Tests\Rector\Class_\TablePropertyToTableAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
-#[\Illuminate\Database\Eloquent\Attributes\Table(name: 'users', key: 'user_id')]
+#[Table(name: 'users', key: 'user_id')]
 class CombineExistingAttribute extends Model
 {
 }

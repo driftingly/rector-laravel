@@ -26,13 +26,14 @@ class SomeTrustProxies extends Middleware
 
 namespace RectorLaravel\Tests\Sets\ComposerBased\Fixture;
 
-use Fideloper\Proxy\TrustProxies as Middleware;
 use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Http\Middleware\HandleCors;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\UploadedFile;
 
-class SomeTrustProxies extends \Illuminate\Http\Middleware\TrustProxies
+class SomeTrustProxies extends TrustProxies
 {
-    private $cors = \Illuminate\Http\Middleware\HandleCors::class;
+    private $cors = HandleCors::class;
 
     public function run(FilesystemAdapter $filesystemAdapter, UploadedFile $uploadedFile)
     {

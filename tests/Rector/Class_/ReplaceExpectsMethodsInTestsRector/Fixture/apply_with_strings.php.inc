@@ -21,18 +21,20 @@ class ApplyWithStringsTest extends TestCase
 namespace RectorLaravel\Tests\Rector\Class_\ReplaceExpectsMethodsInTestsRector\Fixture;
 
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Event;
 
 class ApplyWithStringsTest extends TestCase
 {
     public function testSomething()
     {
-        \Illuminate\Support\Facades\Bus::fake(['\App\Jobs\SomeJob', '\App\Jobs\SomeOtherJob']);
-        \Illuminate\Support\Facades\Event::fake(['\App\Events\SomeEvent']);
+        Bus::fake(['\App\Jobs\SomeJob', '\App\Jobs\SomeOtherJob']);
+        Event::fake(['\App\Events\SomeEvent']);
 
         $this->get('/');
-        \Illuminate\Support\Facades\Bus::assertDispatched('\App\Jobs\SomeJob');
-        \Illuminate\Support\Facades\Bus::assertDispatched('\App\Jobs\SomeOtherJob');
-        \Illuminate\Support\Facades\Event::assertDispatched('\App\Events\SomeEvent');
+        Bus::assertDispatched('\App\Jobs\SomeJob');
+        Bus::assertDispatched('\App\Jobs\SomeOtherJob');
+        Event::assertDispatched('\App\Events\SomeEvent');
     }
 }
 ?>
