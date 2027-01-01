@@ -27,6 +27,7 @@ class User extends BaseModel
 
 namespace RectorLaravel\Tests\Rector\Class_\NewFactoryMethodToUseFactoryAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,7 +39,7 @@ class BaseModel extends Model
     use HasFactory;
 }
 
-#[\Illuminate\Database\Eloquent\Attributes\UseFactory(UserFactory::class)]
+#[UseFactory(UserFactory::class)]
 class User extends BaseModel
 {
 }

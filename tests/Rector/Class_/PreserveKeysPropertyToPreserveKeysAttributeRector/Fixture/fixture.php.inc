@@ -15,9 +15,10 @@ class UserResource extends JsonResource
 
 namespace RectorLaravel\Tests\Rector\Class_\PreserveKeysPropertyToPreserveKeysAttributeRector\Fixture;
 
+use Illuminate\Http\Resources\Attributes\PreserveKeys;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-#[\Illuminate\Http\Resources\Attributes\PreserveKeys]
+#[PreserveKeys]
 class UserResource extends JsonResource
 {
 }

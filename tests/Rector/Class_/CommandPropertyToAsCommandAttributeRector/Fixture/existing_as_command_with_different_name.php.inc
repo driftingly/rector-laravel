@@ -19,6 +19,7 @@ namespace RectorLaravel\Tests\Rector\Class_\CommandPropertyToAsCommandAttributeR
 
 use Illuminate\Console\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Input\InputArgument;
 
 #[AsCommand(name: 'mail:send', help: 'Sends mail')]
 class ExistingAsCommandWithDifferentName extends Command
@@ -26,7 +27,7 @@ class ExistingAsCommandWithDifferentName extends Command
     protected function getArguments(): array
     {
         return [
-            new \Symfony\Component\Console\Input\InputArgument('user', \Symfony\Component\Console\Input\InputArgument::REQUIRED),
+            new InputArgument('user', InputArgument::REQUIRED),
         ];
     }
 }

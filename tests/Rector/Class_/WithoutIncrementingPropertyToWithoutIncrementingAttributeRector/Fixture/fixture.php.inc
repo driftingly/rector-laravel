@@ -15,9 +15,10 @@ class User extends Model
 
 namespace RectorLaravel\Tests\Rector\Class_\WithoutIncrementingPropertyToWithoutIncrementingAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\WithoutIncrementing;
 use Illuminate\Database\Eloquent\Model;
 
-#[\Illuminate\Database\Eloquent\Attributes\WithoutIncrementing]
+#[WithoutIncrementing]
 class User extends Model
 {
 }

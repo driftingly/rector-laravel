@@ -15,9 +15,10 @@ class SendEmails extends Command
 
 namespace RectorLaravel\Tests\Rector\Class_\SignaturePropertyToSignatureAttributeRector\Fixture;
 
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[\Illuminate\Console\Attributes\Signature('mail:send {user}')]
+#[Signature('mail:send {user}')]
 class SendEmails extends Command
 {
 }

@@ -15,9 +15,10 @@ class StorePostRequest extends FormRequest
 
 namespace RectorLaravel\Tests\Rector\Class_\ErrorBagPropertyToErrorBagAttributeRector\Fixture;
 
+use Illuminate\Foundation\Http\Attributes\ErrorBag;
 use Illuminate\Foundation\Http\FormRequest;
 
-#[\Illuminate\Foundation\Http\Attributes\ErrorBag('custom')]
+#[ErrorBag('custom')]
 class StorePostRequest extends FormRequest
 {
 }

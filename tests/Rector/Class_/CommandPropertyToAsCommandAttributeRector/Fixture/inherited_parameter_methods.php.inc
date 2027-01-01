@@ -26,6 +26,7 @@ class InheritedParameterMethods extends InheritedParameterMethodsCommand
 namespace RectorLaravel\Tests\Rector\Class_\CommandPropertyToAsCommandAttributeRector\Fixture;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 abstract class InheritedParameterMethodsCommand extends Command
 {
@@ -37,7 +38,7 @@ abstract class InheritedParameterMethodsCommand extends Command
 
 // The signature keeps specifyParameters() from running, so the inherited
 // getArguments() is dormant. Declaring an empty one shadows it.
-#[\Symfony\Component\Console\Attribute\AsCommand(name: 'mail:send')]
+#[AsCommand(name: 'mail:send')]
 class InheritedParameterMethods extends InheritedParameterMethodsCommand
 {
     protected function getArguments(): array

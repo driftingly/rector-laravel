@@ -29,7 +29,7 @@ class Account extends Model {}
 class User extends Model
 {
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\RectorLaravel\Tests\Rector\ClassMethod\AddGenericReturnTypeToRelationsRector\Fixture\OldGenerics\Account>
+     * @return HasMany<Account>
      */
     public function accounts(): HasMany
     {

@@ -21,7 +21,7 @@ use RectorLaravel\Tests\Rector\FuncCall\TypeHintTappableCallRector\Source\Tappab
 
 function run(TappableExample $example)
 {
-    tap($example, function (\RectorLaravel\Tests\Rector\FuncCall\TypeHintTappableCallRector\Source\TappableExample $example) {
+    tap($example, function (TappableExample $example) {
 
     });
 }

@@ -30,15 +30,15 @@ use RectorLaravel\Tests\Rector\MethodCall\ContainerBindConcreteWithClosureOnlyRe
 use RectorLaravel\Tests\Rector\MethodCall\ContainerBindConcreteWithClosureOnlyRector\Source\SomeInterface;
 
 /** @var Container $app */
-$app->bind(function (): \RectorLaravel\Tests\Rector\MethodCall\ContainerBindConcreteWithClosureOnlyRector\Source\SomeInterface {
+$app->bind(function (): SomeInterface {
     return new SomeClass();
 });
 
-$app->singleton(function (): \RectorLaravel\Tests\Rector\MethodCall\ContainerBindConcreteWithClosureOnlyRector\Source\SomeInterface {
+$app->singleton(function (): SomeInterface {
     return new SomeClass();
 });
 
-$app->bind(function (): \RectorLaravel\Tests\Rector\MethodCall\ContainerBindConcreteWithClosureOnlyRector\Source\SomeInterface {
+$app->bind(function (): SomeInterface {
     return new SomeClass();
 });
 

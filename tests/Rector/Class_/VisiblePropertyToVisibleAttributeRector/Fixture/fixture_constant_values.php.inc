@@ -22,9 +22,10 @@ class UserWithConstantVisibleValues extends Model
 
 namespace RectorLaravel\Tests\Rector\Class_\VisiblePropertyToVisibleAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\Visible;
 use Illuminate\Database\Eloquent\Model;
 
-#[\Illuminate\Database\Eloquent\Attributes\Visible([
+#[Visible([
     self::FIELD_NAME,
     self::FIELD_EMAIL,
 ])]

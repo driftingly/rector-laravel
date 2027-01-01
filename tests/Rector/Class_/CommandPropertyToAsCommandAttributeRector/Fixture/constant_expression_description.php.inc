@@ -20,8 +20,9 @@ class ConstantExpressionDescription extends Command
 namespace RectorLaravel\Tests\Rector\Class_\CommandPropertyToAsCommandAttributeRector\Fixture;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
 
-#[\Symfony\Component\Console\Attribute\AsCommand(name: 'mail:send', description: self::DEFAULT_DESCRIPTION)]
+#[AsCommand(name: 'mail:send', description: self::DEFAULT_DESCRIPTION)]
 class ConstantExpressionDescription extends Command
 {
     private const DEFAULT_DESCRIPTION = 'Send the queued emails';

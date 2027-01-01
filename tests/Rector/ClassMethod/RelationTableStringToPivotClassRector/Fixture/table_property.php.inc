@@ -23,12 +23,13 @@ namespace RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClass
 
 use Illuminate\Database\Eloquent\Model;
 use RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClassRector\Source\Role;
+use RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClassRector\Source\RoleUser;
 
 class User extends Model
 {
     public function roles()
     {
-        return $this->belongsToMany(Role::class, \RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClassRector\Source\RoleUser::class, 'user_id', 'role_id')
+        return $this->belongsToMany(Role::class, RoleUser::class, 'user_id', 'role_id')
             ->withPivot('expires_at')
             ->orderBy('role_user.expires_at');
     }

@@ -16,8 +16,9 @@ final class SomeJob implements ShouldQueue
 namespace RectorLaravel\Tests\Rector\Class_\UniqueForPropertyToUniqueForAttributeRector\Fixture;
 
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\UniqueFor;
 
-#[\Illuminate\Queue\Attributes\UniqueFor(1800)]
+#[UniqueFor(1800)]
 final class SomeJob implements ShouldQueue
 {
 }

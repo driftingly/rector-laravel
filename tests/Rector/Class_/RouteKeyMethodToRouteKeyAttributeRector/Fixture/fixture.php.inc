@@ -18,9 +18,10 @@ class Post extends Model
 
 namespace RectorLaravel\Tests\Rector\Class_\RouteKeyMethodToRouteKeyAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Model;
 
-#[\Illuminate\Database\Eloquent\Attributes\RouteKey('slug')]
+#[RouteKey('slug')]
 class Post extends Model
 {
 }

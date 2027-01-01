@@ -17,9 +17,10 @@ class User extends Model
 
 namespace RectorLaravel\Tests\Rector\Class_\TouchesPropertyToTouchesAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\Touches;
 use Illuminate\Database\Eloquent\Model;
 
-#[\Illuminate\Database\Eloquent\Attributes\Touches([
+#[Touches([
     'posts',
 ])]
 class User extends Model

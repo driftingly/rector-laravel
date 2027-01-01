@@ -18,11 +18,12 @@ namespace RectorLaravel\Tests\Rector\Class_\AddUseAnnotationToHasFactoryTraitRec
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use RectorLaravel\Tests\Rector\Class_\AddUseAnnotationToHasFactoryTraitRector\Source\UserFactory;
 
 class User extends Model
 {
     /**
-     * @use \Illuminate\Database\Eloquent\Factories\HasFactory<\RectorLaravel\Tests\Rector\Class_\AddUseAnnotationToHasFactoryTraitRector\Source\UserFactory>
+     * @use HasFactory<UserFactory>
      */
     use HasFactory;
 }

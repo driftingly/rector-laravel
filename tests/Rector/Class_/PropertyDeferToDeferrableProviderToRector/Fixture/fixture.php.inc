@@ -18,9 +18,10 @@ final class SomeServiceProvider extends ServiceProvider
 
 namespace RectorLaravel\Tests\Rector\Class_\PropertyDeferToDeferrableProviderToRector\Fixture;
 
+use Illuminate\Contracts\Support\DeferrableProvider;
 use Illuminate\Support\ServiceProvider;
 
-final class SomeServiceProvider extends ServiceProvider implements \Illuminate\Contracts\Support\DeferrableProvider
+final class SomeServiceProvider extends ServiceProvider implements DeferrableProvider
 {
 }
 

@@ -23,6 +23,7 @@ class User extends Model
 
 namespace RectorLaravel\Tests\Rector\ClassMethod\MigrateToSimplifiedAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class User extends Model
@@ -30,9 +31,9 @@ class User extends Model
     /**
      * Set the user's first name.
      */
-    protected function firstName(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function firstName(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(set: function ($value) {
+        return Attribute::make(set: function ($value) {
             $someCalculation = $value * 2;
             $this->test = 'asdf';
             return ['first_name' => strtolower($value), 'first_name_upper' => strtoupper($value)];

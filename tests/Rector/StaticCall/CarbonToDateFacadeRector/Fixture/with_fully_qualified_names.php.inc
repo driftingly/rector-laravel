@@ -20,13 +20,14 @@ class WithFullyQualifiedNames
 namespace RectorLaravel\Tests\Rector\StaticCall\CarbonToDateFacadeRector\Fixture;
 
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Date;
 
 class WithFullyQualifiedNames
 {
     public function run()
     {
-        $now = \Illuminate\Support\Facades\Date::now();
-        $today = \Illuminate\Support\Facades\Date::today();
+        $now = Date::now();
+        $today = Date::today();
     }
 }
 

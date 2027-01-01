@@ -24,17 +24,18 @@ class CarbonCarbon
 namespace RectorLaravel\Tests\Rector\StaticCall\CarbonToDateFacadeRector\Fixture;
 
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Date;
 
 class CarbonCarbon
 {
     public function run()
     {
-        $now = \Illuminate\Support\Facades\Date::now();
-        $today = \Illuminate\Support\Facades\Date::today();
-        $yesterday = \Illuminate\Support\Facades\Date::yesterday();
-        $tomorrow = \Illuminate\Support\Facades\Date::tomorrow();
-        $parsed = \Illuminate\Support\Facades\Date::parse('2024-01-01');
-        $created = \Illuminate\Support\Facades\Date::create(2024, 1, 1);
+        $now = Date::now();
+        $today = Date::today();
+        $yesterday = Date::yesterday();
+        $tomorrow = Date::tomorrow();
+        $parsed = Date::parse('2024-01-01');
+        $created = Date::create(2024, 1, 1);
     }
 }
 

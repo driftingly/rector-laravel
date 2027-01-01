@@ -17,9 +17,10 @@ class ExistingAttributeGroup extends Command
 namespace RectorLaravel\Tests\Rector\Class_\CommandPropertyToAsCommandAttributeRector\Fixture;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
 
 #[\Attribute]
-#[\Symfony\Component\Console\Attribute\AsCommand(name: 'mail:send')]
+#[AsCommand(name: 'mail:send')]
 class ExistingAttributeGroup extends Command
 {
 }

@@ -15,9 +15,10 @@ class SendEmails extends Command
 
 namespace RectorLaravel\Tests\Rector\Class_\HelpPropertyToHelpAttributeRector\Fixture;
 
+use Illuminate\Console\Attributes\Help;
 use Illuminate\Console\Command;
 
-#[\Illuminate\Console\Attributes\Help('This command sends emails to all users')]
+#[Help('This command sends emails to all users')]
 class SendEmails extends Command
 {
 }

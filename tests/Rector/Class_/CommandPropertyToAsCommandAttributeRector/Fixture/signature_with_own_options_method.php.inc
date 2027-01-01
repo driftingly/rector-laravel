@@ -23,10 +23,11 @@ class SignatureWithOwnOptionsMethod extends Command
 namespace RectorLaravel\Tests\Rector\Class_\CommandPropertyToAsCommandAttributeRector\Fixture;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 
-#[\Symfony\Component\Console\Attribute\AsCommand(name: 'mail:send')]
+#[AsCommand(name: 'mail:send')]
 class SignatureWithOwnOptionsMethod extends Command
 {
     protected function getOptions(): array
@@ -36,7 +37,7 @@ class SignatureWithOwnOptionsMethod extends Command
     protected function getArguments(): array
     {
         return [
-            new \Symfony\Component\Console\Input\InputArgument('user', \Symfony\Component\Console\Input\InputArgument::REQUIRED),
+            new InputArgument('user', InputArgument::REQUIRED),
         ];
     }
 }

@@ -18,7 +18,7 @@ namespace RectorLaravel\Tests\Rector\Class_\AddExtendsAnnotationToModelFactories
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * @extends Factory<\App\Models\User>
  */
 class UserFactory extends Factory
 {

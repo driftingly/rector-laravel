@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Builder;
 class Comment extends Model
 {
     /**
-     * @param \Illuminate\Database\Eloquent\Builder<static> $query
+     * @param Builder<static> $query
      */
     public function scopeApproved(Builder $query)
     {

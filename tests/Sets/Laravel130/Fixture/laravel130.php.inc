@@ -61,43 +61,58 @@ final class ProcessPodcast implements \Illuminate\Contracts\Queue\ShouldQueue
 
 namespace RectorLaravel\Tests\Sets\Laravel130\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\Appends;
+use Illuminate\Database\Eloquent\Attributes\Connection;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Guarded;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\Touches;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\FailOnTimeout;
+use Illuminate\Queue\Attributes\MaxExceptions;
+use Illuminate\Queue\Attributes\Queue;
+use Illuminate\Queue\Attributes\Timeout;
+use Illuminate\Queue\Attributes\Tries;
+use Illuminate\Queue\Attributes\UniqueFor;
 
-#[\Illuminate\Database\Eloquent\Attributes\Appends([
+#[Appends([
     'full_name',
 ])]
-#[\Illuminate\Database\Eloquent\Attributes\Connection('sqlite')]
-#[\Illuminate\Database\Eloquent\Attributes\Fillable([
+#[Connection('sqlite')]
+#[Fillable([
     'name',
     'email',
 ])]
-#[\Illuminate\Database\Eloquent\Attributes\Guarded([
+#[Guarded([
     'is_admin',
 ])]
-#[\Illuminate\Database\Eloquent\Attributes\Hidden([
+#[Hidden([
     'password',
 ])]
-#[\Illuminate\Database\Eloquent\Attributes\Table(name: 'users', key: 'user_id', keyType: 'string', incrementing: false)]
-#[\Illuminate\Database\Eloquent\Attributes\Touches([
+#[Table(name: 'users', key: 'user_id', keyType: 'string', incrementing: false)]
+#[Touches([
     'posts',
 ])]
 class User extends Model
 {
 }
 
-#[\Illuminate\Database\Eloquent\Attributes\Unguarded]
+#[Unguarded]
 final class Settings extends Model
 {
 }
 
-#[\Illuminate\Queue\Attributes\Backoff([10, 20, 30])]
-#[\Illuminate\Queue\Attributes\FailOnTimeout(true)]
+#[Backoff([10, 20, 30])]
+#[FailOnTimeout(true)]
 #[\Illuminate\Queue\Attributes\Connection('redis')]
-#[\Illuminate\Queue\Attributes\MaxExceptions(3)]
-#[\Illuminate\Queue\Attributes\Queue('podcasts')]
-#[\Illuminate\Queue\Attributes\Timeout(120)]
-#[\Illuminate\Queue\Attributes\Tries(3)]
-#[\Illuminate\Queue\Attributes\UniqueFor(600)]
+#[MaxExceptions(3)]
+#[Queue('podcasts')]
+#[Timeout(120)]
+#[Tries(3)]
+#[UniqueFor(600)]
 final class ProcessPodcast implements \Illuminate\Contracts\Queue\ShouldQueue
 {
 }

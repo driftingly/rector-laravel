@@ -12,8 +12,9 @@ Route::get('/users', ['as' => 'users.index', 'uses' => 'SomeController@index']);
 
 namespace RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Fixture;
 
+use RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController;
 use Route;
 
-Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index'])->name('users.index');
+Route::get('/users', [SomeController::class, 'index'])->name('users.index');
 
 ?>

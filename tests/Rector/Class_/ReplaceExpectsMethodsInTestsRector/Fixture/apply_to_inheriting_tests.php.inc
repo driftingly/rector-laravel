@@ -20,19 +20,21 @@ class ApplyByInheritanceTest extends TestCase
 
 namespace RectorLaravel\Tests\Rector\Class_\ReplaceExpectsMethodsInTestsRector\Fixture;
 
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Event;
 use RectorLaravel\Tests\Rector\Class_\ReplaceExpectsMethodsInTestsRector\Source\TestCase;
 
 class ApplyByInheritanceTest extends TestCase
 {
     public function testSomething()
     {
-        \Illuminate\Support\Facades\Bus::fake([\App\Jobs\SomeJob::class, \App\Jobs\SomeOtherJob::class]);
-        \Illuminate\Support\Facades\Event::fake([\App\Events\SomeEvent::class]);
+        Bus::fake([\App\Jobs\SomeJob::class, \App\Jobs\SomeOtherJob::class]);
+        Event::fake([\App\Events\SomeEvent::class]);
 
         $this->get('/');
-        \Illuminate\Support\Facades\Bus::assertDispatched(\App\Jobs\SomeJob::class);
-        \Illuminate\Support\Facades\Bus::assertDispatched(\App\Jobs\SomeOtherJob::class);
-        \Illuminate\Support\Facades\Event::assertDispatched(\App\Events\SomeEvent::class);
+        Bus::assertDispatched(\App\Jobs\SomeJob::class);
+        Bus::assertDispatched(\App\Jobs\SomeOtherJob::class);
+        Event::assertDispatched(\App\Events\SomeEvent::class);
     }
 }
 ?>

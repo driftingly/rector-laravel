@@ -14,6 +14,6 @@ namespace RectorLaravel\Tests\Rector\Cast\DatabaseExpressionCastsToMethodCall\Fi
 
 use Illuminate\Support\Facades\DB;
 
-$string = DB::raw('select 1')->getValue(\Illuminate\Support\Facades\DB::connection()->getQueryGrammar());
+$string = DB::raw('select 1')->getValue(DB::connection()->getQueryGrammar());
 
 ?>

@@ -28,8 +28,8 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 final class Team extends Model
 {
     /**
-     * @param \Illuminate\Database\Eloquent\Builder<self> $query
-     * @return \Illuminate\Database\Eloquent\Builder<self>
+     * @param Builder<self> $query
+     * @return Builder<self>
      */
     #[Scope]
     public function active(Builder $query): Builder

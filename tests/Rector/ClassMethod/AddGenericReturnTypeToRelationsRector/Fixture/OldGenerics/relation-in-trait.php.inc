@@ -34,7 +34,7 @@ class Account extends Model {}
 trait AccountTrait
 {
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\RectorLaravel\Tests\Rector\ClassMethod\AddGenericReturnTypeToRelationsRector\Fixture\OldGenerics\Account>
+     * @return HasMany<Account>
      */
     public function accounts(): HasMany
     {

@@ -24,18 +24,19 @@ class UploadPhoto extends Component
 
 namespace RectorLaravel\Tests\Sets\ComposerBasedLivewire30\Fixture;
 
+use Livewire\Attributes\Computed;
 use Livewire\Component;
-use Livewire\TemporaryUploadedFile;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class UploadPhoto extends Component
 {
-    #[\Livewire\Attributes\Computed]
+    #[Computed]
     public function total()
     {
         return 1;
     }
 
-    public function save(\Livewire\Features\SupportFileUploads\TemporaryUploadedFile $file)
+    public function save(TemporaryUploadedFile $file)
     {
         unset($this->total);
     }

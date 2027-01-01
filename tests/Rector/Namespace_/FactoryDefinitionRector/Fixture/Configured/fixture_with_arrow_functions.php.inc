@@ -24,8 +24,9 @@ $factory->afterCreating(Model::class, fn (Model $user, $faker) => $user->name = 
 
 namespace RectorLaravel\Tests\Rector\Namespace_\FactoryDefinitionRector\Fixture\Configured;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use RectorLaravel\Tests\Rector\Namespace_\FactoryDefinitionRector\Source\Model;
-class ModelFactory extends \Illuminate\Database\Eloquent\Factories\Factory
+class ModelFactory extends Factory
 {
     protected $model = Model::class;
     public function definition()

@@ -20,7 +20,7 @@ use RectorLaravel\Tests\Rector\FuncCall\TypeHintTappableCallRector\Source\Tappab
 
 $example = new TappableExample();
 
-$example->tap(function (\RectorLaravel\Tests\Rector\FuncCall\TypeHintTappableCallRector\Source\TappableExample $example) {
+$example->tap(function (TappableExample $example) {
 
 });
 

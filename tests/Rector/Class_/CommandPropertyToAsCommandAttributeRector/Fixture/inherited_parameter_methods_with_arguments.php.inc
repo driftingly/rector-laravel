@@ -29,6 +29,8 @@ class InheritedParameterMethodsWithArguments extends GeneratorLikeCommand
 namespace RectorLaravel\Tests\Rector\Class_\CommandPropertyToAsCommandAttributeRector\Fixture;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Input\InputArgument;
 
 abstract class GeneratorLikeCommand extends Command
 {
@@ -43,13 +45,13 @@ abstract class GeneratorLikeCommand extends Command
     }
 }
 
-#[\Symfony\Component\Console\Attribute\AsCommand(name: 'make:thing')]
+#[AsCommand(name: 'make:thing')]
 class InheritedParameterMethodsWithArguments extends GeneratorLikeCommand
 {
     protected function getArguments(): array
     {
         return [
-            new \Symfony\Component\Console\Input\InputArgument('user', \Symfony\Component\Console\Input\InputArgument::REQUIRED),
+            new InputArgument('user', InputArgument::REQUIRED),
         ];
     }
     protected function getOptions(): array

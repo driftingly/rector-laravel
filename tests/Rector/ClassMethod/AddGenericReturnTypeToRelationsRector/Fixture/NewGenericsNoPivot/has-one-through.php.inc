@@ -40,7 +40,7 @@ class Car extends Model {}
 class Mechanic extends Model
 {
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasOneThrough<\RectorLaravel\Tests\Rector\ClassMethod\AddGenericReturnTypeToRelationsRector\Fixture\NewGenericsNoPivot\Owner, \RectorLaravel\Tests\Rector\ClassMethod\AddGenericReturnTypeToRelationsRector\Fixture\NewGenericsNoPivot\Car, $this>
+     * @return HasOneThrough<Owner, Car, $this>
      */
     public function carOwner(): HasOneThrough
     {

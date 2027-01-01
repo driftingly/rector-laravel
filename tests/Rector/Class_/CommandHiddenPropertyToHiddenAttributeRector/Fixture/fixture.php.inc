@@ -15,9 +15,10 @@ class SendEmails extends Command
 
 namespace RectorLaravel\Tests\Rector\Class_\CommandHiddenPropertyToHiddenAttributeRector\Fixture;
 
+use Illuminate\Console\Attributes\Hidden;
 use Illuminate\Console\Command;
 
-#[\Illuminate\Console\Attributes\Hidden]
+#[Hidden]
 class SendEmails extends Command
 {
 }

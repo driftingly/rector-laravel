@@ -20,13 +20,14 @@ class Post extends Model
 namespace RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClassRector\Fixture;
 
 use Illuminate\Database\Eloquent\Model;
+use RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClassRector\Source\PostTag;
 use RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClassRector\Source\Tag;
 
 class Post extends Model
 {
     public function tags()
     {
-        return $this->belongsToMany(Tag::class, \RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClassRector\Source\PostTag::class);
+        return $this->belongsToMany(Tag::class, PostTag::class);
     }
 }
 

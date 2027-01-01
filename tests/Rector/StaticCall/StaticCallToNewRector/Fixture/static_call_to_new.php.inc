@@ -26,9 +26,9 @@ class StaticCallToNew
 {
     public function run()
     {
-        $empty = new \Illuminate\Support\Collection();
+        $empty = new Collection();
 
-        return new \Illuminate\Support\Collection([1, 2, 3]);
+        return new Collection([1, 2, 3]);
     }
 }
 

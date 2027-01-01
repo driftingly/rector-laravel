@@ -22,15 +22,16 @@ class IlluminateSupportCarbon
 namespace RectorLaravel\Tests\Rector\StaticCall\CarbonToDateFacadeRector\Fixture;
 
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 
 class IlluminateSupportCarbon
 {
     public function run()
     {
-        $now = \Illuminate\Support\Facades\Date::now();
-        $today = \Illuminate\Support\Facades\Date::today();
-        $parsed = \Illuminate\Support\Facades\Date::parse('2024-01-01');
-        $created = \Illuminate\Support\Facades\Date::createFromFormat('Y-m-d', '2024-01-01');
+        $now = Date::now();
+        $today = Date::today();
+        $parsed = Date::parse('2024-01-01');
+        $created = Date::createFromFormat('Y-m-d', '2024-01-01');
     }
 }
 

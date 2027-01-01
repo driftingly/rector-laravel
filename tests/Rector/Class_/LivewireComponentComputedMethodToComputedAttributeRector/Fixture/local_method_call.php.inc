@@ -31,11 +31,12 @@ class LocalMethodCall extends Component
 
 namespace RectorLaravel\Tests\Rector\Class_\LivewireComponentComputedMethodToComputedAttributeRector\Fixture;
 
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 class LocalMethodCall extends Component
 {
-    #[\Livewire\Attributes\Computed]
+    #[Computed]
     public function total()
     {
         return 1;

@@ -21,12 +21,13 @@ abstract class BaseModel extends Model
 
 namespace RectorLaravel\Tests\Rector\Class_\NewEloquentBuilderMethodToUseEloquentBuilderAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class UserBuilder extends Builder {}
 
-#[\Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder(UserBuilder::class)]
+#[UseEloquentBuilder(UserBuilder::class)]
 abstract class BaseModel extends Model
 {
 }

@@ -16,8 +16,9 @@ final class SomeJob implements ShouldQueue
 namespace RectorLaravel\Tests\Rector\Class_\BackoffPropertyToBackoffAttributeRector\Fixture;
 
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Backoff;
 
-#[\Illuminate\Queue\Attributes\Backoff(3)]
+#[Backoff(3)]
 final class SomeJob implements ShouldQueue
 {
 }

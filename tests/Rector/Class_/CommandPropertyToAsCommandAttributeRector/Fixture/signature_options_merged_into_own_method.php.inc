@@ -25,16 +25,17 @@ class SignatureOptionsMergedIntoOwnMethod extends Command
 namespace RectorLaravel\Tests\Rector\Class_\CommandPropertyToAsCommandAttributeRector\Fixture;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 
-#[\Symfony\Component\Console\Attribute\AsCommand(name: 'mail:send')]
+#[AsCommand(name: 'mail:send')]
 class SignatureOptionsMergedIntoOwnMethod extends Command
 {
     protected function getOptions(): array
     {
         return [
-            new \Symfony\Component\Console\Input\InputOption('queue', null, \Symfony\Component\Console\Input\InputOption::VALUE_NONE),
+            new InputOption('queue', null, InputOption::VALUE_NONE),
             ['delay', 'd', InputOption::VALUE_REQUIRED, 'Delay in seconds'],
         ];
     }

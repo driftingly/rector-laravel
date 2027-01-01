@@ -18,9 +18,10 @@ class ParentWithoutOverride extends BaseModelWithoutRouteKey
 
 namespace RectorLaravel\Tests\Rector\Class_\RouteKeyMethodToRouteKeyAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use RectorLaravel\Tests\Rector\Class_\RouteKeyMethodToRouteKeyAttributeRector\Source\BaseModelWithoutRouteKey;
 
-#[\Illuminate\Database\Eloquent\Attributes\RouteKey('slug')]
+#[RouteKey('slug')]
 class ParentWithoutOverride extends BaseModelWithoutRouteKey
 {
 }

@@ -27,7 +27,7 @@ use RectorLaravel\Tests\Rector\ClassMethod\AddGenericReturnTypeToRelationsRector
 class User extends Model
 {
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\RectorLaravel\Tests\Rector\ClassMethod\AddGenericReturnTypeToRelationsRector\Source\SomeModel, $this>
+     * @return BelongsToMany<SomeModel, $this>
      */
     public function models(): BelongsToMany
     {

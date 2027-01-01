@@ -22,7 +22,7 @@ use Illuminate\Http\Request;
 
 class SomeClass
 {
-    public function store(\Illuminate\Http\Request $request)
+    public function store(Request $request)
     {
         $validatedData = $request->validate(['some_attribute' => 'required']);
     }

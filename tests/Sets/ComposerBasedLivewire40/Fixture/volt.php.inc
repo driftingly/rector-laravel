@@ -16,12 +16,14 @@ Volt::withQueryParams(['page' => 2])->test('counter');
 
 namespace RectorLaravel\Tests\Sets\ComposerBasedLivewire40\Fixture;
 
+use Illuminate\Support\Facades\Route;
+use Livewire\Livewire;
 use Livewire\Volt\Volt;
 
-\Illuminate\Support\Facades\Route::livewire('/dashboard', 'dashboard')->name('dashboard');
+Route::livewire('/dashboard', 'dashboard')->name('dashboard');
 
-\Livewire\Livewire::test('counter')->call('increment');
-\Livewire\Livewire::actingAs($user)->test('counter');
-\Livewire\Livewire::withQueryParams(['page' => 2])->test('counter');
+Livewire::test('counter')->call('increment');
+Livewire::actingAs($user)->test('counter');
+Livewire::withQueryParams(['page' => 2])->test('counter');
 
 ?>

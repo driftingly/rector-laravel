@@ -24,18 +24,19 @@ Route::get('/users', ['middleware' => ['auth', 'throttle:20,1'], 'as' => 'users.
 namespace RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Fixture;
 
 use Illuminate\Support\Facades\Route;
+use RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController;
 
-Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index'])->name('users.index')->middleware('auth');
-Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index'])->name('users.index')->middleware('auth');
-Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index'])->name('users.index')->middleware('auth');
-Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index'])->name('users.index')->middleware('auth');
-Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index'])->name('users.index')->middleware('auth');
-Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index'])->name('users.index')->middleware('auth');
-Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index'])->name('users.index')->middleware(['auth', 'throttle:20,1']);
-Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index'])->name('users.index')->middleware(['auth', 'throttle:20,1']);
-Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index'])->name('users.index')->middleware(['auth', 'throttle:20,1']);
-Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index'])->name('users.index')->middleware(['auth', 'throttle:20,1']);
-Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index'])->name('users.index')->middleware(['auth', 'throttle:20,1']);
-Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index'])->name('users.index')->middleware(['auth', 'throttle:20,1']);
+Route::get('/users', [SomeController::class, 'index'])->name('users.index')->middleware('auth');
+Route::get('/users', [SomeController::class, 'index'])->name('users.index')->middleware('auth');
+Route::get('/users', [SomeController::class, 'index'])->name('users.index')->middleware('auth');
+Route::get('/users', [SomeController::class, 'index'])->name('users.index')->middleware('auth');
+Route::get('/users', [SomeController::class, 'index'])->name('users.index')->middleware('auth');
+Route::get('/users', [SomeController::class, 'index'])->name('users.index')->middleware('auth');
+Route::get('/users', [SomeController::class, 'index'])->name('users.index')->middleware(['auth', 'throttle:20,1']);
+Route::get('/users', [SomeController::class, 'index'])->name('users.index')->middleware(['auth', 'throttle:20,1']);
+Route::get('/users', [SomeController::class, 'index'])->name('users.index')->middleware(['auth', 'throttle:20,1']);
+Route::get('/users', [SomeController::class, 'index'])->name('users.index')->middleware(['auth', 'throttle:20,1']);
+Route::get('/users', [SomeController::class, 'index'])->name('users.index')->middleware(['auth', 'throttle:20,1']);
+Route::get('/users', [SomeController::class, 'index'])->name('users.index')->middleware(['auth', 'throttle:20,1']);
 
 ?>

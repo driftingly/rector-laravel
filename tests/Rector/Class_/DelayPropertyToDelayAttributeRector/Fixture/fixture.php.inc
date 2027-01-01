@@ -16,8 +16,9 @@ final class ProcessPodcast implements ShouldQueue
 namespace RectorLaravel\Tests\Rector\Class_\DelayPropertyToDelayAttributeRector\Fixture;
 
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Delay;
 
-#[\Illuminate\Queue\Attributes\Delay(10)]
+#[Delay(10)]
 final class ProcessPodcast implements ShouldQueue
 {
 }

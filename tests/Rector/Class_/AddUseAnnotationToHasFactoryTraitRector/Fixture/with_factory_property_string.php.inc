@@ -20,11 +20,12 @@ namespace RectorLaravel\Tests\Rector\Class_\AddUseAnnotationToHasFactoryTraitRec
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use RectorLaravel\Tests\Rector\Class_\AddUseAnnotationToHasFactoryTraitRector\Source\ProductFactory;
 
 class ProductString extends Model
 {
     /**
-     * @use \Illuminate\Database\Eloquent\Factories\HasFactory<\RectorLaravel\Tests\Rector\Class_\AddUseAnnotationToHasFactoryTraitRector\Source\ProductFactory>
+     * @use HasFactory<ProductFactory>
      */
     use HasFactory;
 

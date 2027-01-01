@@ -16,19 +16,21 @@ class SignatureWithOptions extends Command
 namespace RectorLaravel\Tests\Rector\Class_\CommandPropertyToAsCommandAttributeRector\Fixture;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Input\InputOption;
 
-#[\Symfony\Component\Console\Attribute\AsCommand(name: 'mail:send')]
+#[AsCommand(name: 'mail:send')]
 class SignatureWithOptions extends Command
 {
     protected function getOptions(): array
     {
         return [
-            new \Symfony\Component\Console\Input\InputOption('queue', null, \Symfony\Component\Console\Input\InputOption::VALUE_NONE),
-            new \Symfony\Component\Console\Input\InputOption('subject', null, \Symfony\Component\Console\Input\InputOption::VALUE_OPTIONAL),
-            new \Symfony\Component\Console\Input\InputOption('body', null, \Symfony\Component\Console\Input\InputOption::VALUE_OPTIONAL, '', 'hello'),
-            new \Symfony\Component\Console\Input\InputOption('tags', null, \Symfony\Component\Console\Input\InputOption::VALUE_OPTIONAL | \Symfony\Component\Console\Input\InputOption::VALUE_IS_ARRAY),
-            new \Symfony\Component\Console\Input\InputOption('cc', null, \Symfony\Component\Console\Input\InputOption::VALUE_OPTIONAL | \Symfony\Component\Console\Input\InputOption::VALUE_IS_ARRAY, '', ['a', 'b']),
-            new \Symfony\Component\Console\Input\InputOption('quiet', 'Q', \Symfony\Component\Console\Input\InputOption::VALUE_NONE),
+            new InputOption('queue', null, InputOption::VALUE_NONE),
+            new InputOption('subject', null, InputOption::VALUE_OPTIONAL),
+            new InputOption('body', null, InputOption::VALUE_OPTIONAL, '', 'hello'),
+            new InputOption('tags', null, InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY),
+            new InputOption('cc', null, InputOption::VALUE_OPTIONAL | InputOption::VALUE_IS_ARRAY, '', ['a', 'b']),
+            new InputOption('quiet', 'Q', InputOption::VALUE_NONE),
         ];
     }
 }

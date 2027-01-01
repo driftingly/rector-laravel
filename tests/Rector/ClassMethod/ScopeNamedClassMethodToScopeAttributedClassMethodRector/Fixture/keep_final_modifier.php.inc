@@ -19,12 +19,13 @@ class KeepFinalModifier extends Model
 
 namespace RectorLaravel\Tests\Rector\ScopeNamedClassMethodToScopeAttributedClassMethodRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class KeepFinalModifier extends Model
 {
-    #[\Illuminate\Database\Eloquent\Attributes\Scope]
+    #[Scope]
     final protected function archived(Builder $query): void
     {
         $query->whereNotNull('archived_at');

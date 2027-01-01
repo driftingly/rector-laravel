@@ -27,18 +27,19 @@ Route::group(['namespace' => 'SomeNamespace'], function () {
 namespace RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Fixture;
 
 use Illuminate\Support\Facades\Route;
+use RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController;
 
+Route::get('/users', [SomeController::class, 'index']);
 Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index']);
-Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index']);
-Route::post('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index']);
-Route::patch('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index']);
-Route::put('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index']);
-Route::delete('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index']);
-Route::any('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index']);
-Route::match(['GET', 'POST'], '/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index']);
-Route::fallback([\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index']);
-Route::options('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index']);
-Route::middleware([])->options('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeController::class, 'index']);
+Route::post('/users', [SomeController::class, 'index']);
+Route::patch('/users', [SomeController::class, 'index']);
+Route::put('/users', [SomeController::class, 'index']);
+Route::delete('/users', [SomeController::class, 'index']);
+Route::any('/users', [SomeController::class, 'index']);
+Route::match(['GET', 'POST'], '/users', [SomeController::class, 'index']);
+Route::fallback([SomeController::class, 'index']);
+Route::options('/users', [SomeController::class, 'index']);
+Route::middleware([])->options('/users', [SomeController::class, 'index']);
 
 Route::group(['namespace' => 'SomeNamespace'], function () {
     Route::get('/users', [\RectorLaravel\Tests\Rector\StaticCall\RouteActionCallableRector\Source\SomeNamespace\SomeController::class, 'index']);

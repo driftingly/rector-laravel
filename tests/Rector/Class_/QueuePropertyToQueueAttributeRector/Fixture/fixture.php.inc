@@ -16,8 +16,9 @@ final class SomeJob implements ShouldQueue
 namespace RectorLaravel\Tests\Rector\Class_\QueuePropertyToQueueAttributeRector\Fixture;
 
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Queue;
 
-#[\Illuminate\Queue\Attributes\Queue('podcasts')]
+#[Queue('podcasts')]
 final class SomeJob implements ShouldQueue
 {
 }

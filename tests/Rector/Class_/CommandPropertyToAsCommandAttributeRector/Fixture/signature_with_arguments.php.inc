@@ -16,19 +16,21 @@ class SignatureWithArguments extends Command
 namespace RectorLaravel\Tests\Rector\Class_\CommandPropertyToAsCommandAttributeRector\Fixture;
 
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Input\InputArgument;
 
-#[\Symfony\Component\Console\Attribute\AsCommand(name: 'mail:send')]
+#[AsCommand(name: 'mail:send')]
 class SignatureWithArguments extends Command
 {
     protected function getArguments(): array
     {
         return [
-            new \Symfony\Component\Console\Input\InputArgument('user', \Symfony\Component\Console\Input\InputArgument::REQUIRED),
-            new \Symfony\Component\Console\Input\InputArgument('subject', \Symfony\Component\Console\Input\InputArgument::OPTIONAL),
-            new \Symfony\Component\Console\Input\InputArgument('body', \Symfony\Component\Console\Input\InputArgument::OPTIONAL, '', 'hello'),
-            new \Symfony\Component\Console\Input\InputArgument('tags', \Symfony\Component\Console\Input\InputArgument::IS_ARRAY, '', ['a', 'b']),
-            new \Symfony\Component\Console\Input\InputArgument('cc', \Symfony\Component\Console\Input\InputArgument::IS_ARRAY | \Symfony\Component\Console\Input\InputArgument::REQUIRED),
-            new \Symfony\Component\Console\Input\InputArgument('bcc', \Symfony\Component\Console\Input\InputArgument::IS_ARRAY),
+            new InputArgument('user', InputArgument::REQUIRED),
+            new InputArgument('subject', InputArgument::OPTIONAL),
+            new InputArgument('body', InputArgument::OPTIONAL, '', 'hello'),
+            new InputArgument('tags', InputArgument::IS_ARRAY, '', ['a', 'b']),
+            new InputArgument('cc', InputArgument::IS_ARRAY | InputArgument::REQUIRED),
+            new InputArgument('bcc', InputArgument::IS_ARRAY),
         ];
     }
 }

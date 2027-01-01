@@ -36,7 +36,7 @@ class GenericsPivotClass extends Model
      */
     public function comments(): BelongsToMany
     {
-        return $this->belongsToMany(Comment::class, \RectorLaravel\Tests\Rector\ClassMethod\RelationTableStringToPivotClassRector\Source\CommentUser::class);
+        return $this->belongsToMany(Comment::class, CommentUser::class);
     }
 }
 

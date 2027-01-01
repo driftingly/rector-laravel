@@ -15,9 +15,10 @@ class User extends Model
 
 namespace RectorLaravel\Tests\Rector\Class_\DateFormatPropertyToDateFormatAttributeRector\Fixture;
 
+use Illuminate\Database\Eloquent\Attributes\DateFormat;
 use Illuminate\Database\Eloquent\Model;
 
-#[\Illuminate\Database\Eloquent\Attributes\DateFormat('U')]
+#[DateFormat('U')]
 class User extends Model
 {
 }

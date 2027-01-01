@@ -22,18 +22,20 @@ class Fixture extends TestCase
 namespace RectorLaravel\Tests\Rector\Class_\ReplaceExpectsMethodsInTestsRector\Fixture;
 
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Event;
 
 class Fixture extends TestCase
 {
     public function testSomething()
     {
-        \Illuminate\Support\Facades\Bus::fake([\App\Jobs\SomeJob::class, \App\Jobs\SomeOtherJob::class]);
-        \Illuminate\Support\Facades\Event::fake([\App\Events\SomeEvent::class, \App\Events\SomeOtherEvent::class]);
+        Bus::fake([\App\Jobs\SomeJob::class, \App\Jobs\SomeOtherJob::class]);
+        Event::fake([\App\Events\SomeEvent::class, \App\Events\SomeOtherEvent::class]);
         $this->get('/');
-        \Illuminate\Support\Facades\Bus::assertDispatched(\App\Jobs\SomeJob::class);
-        \Illuminate\Support\Facades\Bus::assertDispatched(\App\Jobs\SomeOtherJob::class);
-        \Illuminate\Support\Facades\Event::assertDispatched(\App\Events\SomeEvent::class);
-        \Illuminate\Support\Facades\Event::assertNotDispatched(\App\Events\SomeOtherEvent::class);
+        Bus::assertDispatched(\App\Jobs\SomeJob::class);
+        Bus::assertDispatched(\App\Jobs\SomeOtherJob::class);
+        Event::assertDispatched(\App\Events\SomeEvent::class);
+        Event::assertNotDispatched(\App\Events\SomeOtherEvent::class);
     }
 }
 ?>
