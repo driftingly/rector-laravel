@@ -15,6 +15,7 @@ use PhpParser\Node\Expr\BinaryOp\NotIdentical;
 use PhpParser\Node\Expr\BinaryOp\Smaller;
 use PhpParser\Node\Expr\BinaryOp\SmallerOrEqual;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Scalar\Int_;
 use PHPStan\Type\ObjectType;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -115,7 +116,10 @@ CODE_SAMPLE
             return null;
         }
 
-        return $this->nodeFactory->createMethodCall($countCall->var, $method);
+        // rename the existing call, a new one would lose the line breaks and comments of the chain
+        $countCall->name = new Identifier($method);
+
+        return $countCall;
     }
 
     private function isCollectionCountCall(MethodCall $methodCall): bool
